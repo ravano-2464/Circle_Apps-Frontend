@@ -1,4 +1,4 @@
-import { Box, Flex, Text, Link, Image, useBreakpointValue } from "@chakra-ui/react";
+import { Box, Flex, Text, Link, Image, useBreakpointValue, useDisclosure } from "@chakra-ui/react";
 import React, { useEffect } from "react";
 import { BiLogOut } from "react-icons/bi";
 import { BsPersonCircle } from "react-icons/bs";
@@ -9,6 +9,7 @@ import { Link as ChakraLink } from "@chakra-ui/react";
 import { useAppDispatch } from "@/store";
 import { SET_LOGOUT } from "@/store/slice/auth";
 import PostThreadModal from "./Modals/Modal_PostThread";
+import Modal_Logout from "./Modals/Modal_Logout";
 import { getThreads } from "@/libs/api/call/thread";
 
 const Component_Sidebar = (): React.JSX.Element => {
@@ -38,9 +39,10 @@ const Component_Sidebar = (): React.JSX.Element => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const location = useLocation();
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
-  const handleLogout = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleLogout = () => {
+    onClose();
     dispatch(SET_LOGOUT());
     navigate("/login");
   };
@@ -122,14 +124,16 @@ const Component_Sidebar = (): React.JSX.Element => {
           alignItems={"center"}
           fontWeight={"semibold"}
           fontSize={"18px"}
-          color={"white"}
-          _hover={{ color: "#949494", fontWeight: "bold" }}
-          onClick={handleLogout}
+          color={"#f31f1f"}
+          _hover={{ color: "#ff4d4d", fontWeight: "bold" }}
+          cursor={"pointer"}
+          onClick={onOpen}
         >
           <BiLogOut />
           <Text marginLeft={"8px"}>Logout</Text>
         </Link>
       </Box>
+      <Modal_Logout isOpen={isOpen} onClose={onClose} onConfirm={handleLogout} />
     </Box>
   );
 };

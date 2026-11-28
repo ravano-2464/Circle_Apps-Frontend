@@ -1,10 +1,11 @@
-import { Box, Flex, Link, Image } from "@chakra-ui/react";
+import { Box, Flex, Link, Image, useDisclosure } from "@chakra-ui/react";
 import React, { useEffect } from "react";
 import { Link as ReactRouterLink, useNavigate } from "react-router-dom";
 import { Link as ChakraLink } from "@chakra-ui/react";
 import { useAppDispatch } from "@/store";
 import { SET_LOGOUT } from "@/store/slice/auth";
 import PostThreadModal from "./Modals/Modal_PostThread";
+import Modal_Logout from "./Modals/Modal_Logout";
 import { getThreads } from "@/libs/api/call/thread";
 // import { IThread } from "@/type/app";
 import { IoHeartOutline, IoHomeOutline, IoLogOutOutline, IoPersonOutline, IoSearchOutline } from "react-icons/io5";
@@ -36,10 +37,10 @@ const Component_SidebarMobile = (): React.JSX.Element => {
   // const [threads, setThreads] = useState<IThread[] | []>([]);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
-  const handleLogout = async (e: React.FormEvent) => {
-    e.preventDefault();
-
+  const handleLogout = () => {
+    onClose();
     dispatch(SET_LOGOUT());
     navigate("/login");
   };
@@ -104,12 +105,14 @@ const Component_SidebarMobile = (): React.JSX.Element => {
           fontWeight={"semibold"}
           fontSize={"28px"}
           color={"#f31f1f"}
-          _hover={{ color: "#f52f5f" }}
-          onClick={handleLogout}
+          _hover={{ color: "#ff4d4d" }}
+          cursor={"pointer"}
+          onClick={onOpen}
         >
           <IoLogOutOutline />
         </Link>
       </Flex>
+      <Modal_Logout isOpen={isOpen} onClose={onClose} onConfirm={handleLogout} />
     </Box>
   );
 };
