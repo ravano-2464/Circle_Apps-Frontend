@@ -87,8 +87,9 @@ const Page_Home = (): React.JSX.Element => {
             display={isLargeScreen ? "block" : "none"}
             color="white"
             fontSize="24px"
-            marginTop="8px"
+            paddingBottom="12px"
             marginBottom="12px"
+            borderBottom="1px solid #424242"
             fontWeight="semibold"
           >
             Home

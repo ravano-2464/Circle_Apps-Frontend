@@ -2,7 +2,7 @@ import { Box, Flex, Text, Link, Image, useBreakpointValue, useDisclosure } from 
 import React, { useEffect } from "react";
 import { BiLogOut } from "react-icons/bi";
 import { BsPersonCircle } from "react-icons/bs";
-import { FaHome, FaRegBell, FaRegHeart } from "react-icons/fa";
+import { FaHome, FaRegBell, FaRegBookmark, FaRegHeart } from "react-icons/fa";
 import { MdPersonSearch } from "react-icons/md";
 import { Link as ReactRouterLink, useNavigate, useLocation } from "react-router-dom";
 import { Link as ChakraLink } from "@chakra-ui/react";
@@ -35,6 +35,11 @@ const Component_Sidebar = (): React.JSX.Element => {
       title: "Notifications",
       link: "/notifications",
       icon: <FaRegBell />,
+    },
+    {
+      title: "Bookmarks",
+      link: "/bookmarks",
+      icon: <FaRegBookmark />,
     },
     {
       title: "Profile",

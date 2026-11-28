@@ -19,6 +19,7 @@ import { getReplies, getThreadById } from "@/libs/api/call/thread";
 import Component_ThreadPost from "@/components/Component_ThreadPost";
 import Component_ThreadCard from "@/components/Component_ThreadCard";
 import Component_LikeButton from "@/components/Buttons/Component_LikeButton";
+import Component_BookmarkButton from "@/components/Buttons/Component_BookmarkButton";
 import { format } from "date-fns";
 import { TfiCommentAlt } from "react-icons/tfi";
 
@@ -223,6 +224,9 @@ const Page_ThreadDetail = (): React.JSX.Element => {
                     {threadDetail._count?.replies} Reply
                   </Text>
                 </Flex>
+                {threadDetail.id ? (
+                  <Component_BookmarkButton threadId={threadDetail.id as number} />
+                ) : null}
               </Flex>
             </Flex>
           </Box>

@@ -2,6 +2,7 @@ import { IThread } from "@/type/app";
 import { Avatar, Box, Flex, Image, Text, useBreakpointValue } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import Component_LikeButton from "./Buttons/Component_LikeButton";
+import Component_BookmarkButton from "./Buttons/Component_BookmarkButton";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import Modal_DeleteThread from "./Modals/Modal_DeleteThread";
 import { formatDistanceToNow } from "date-fns";
@@ -175,15 +176,20 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
             <Text color="#858585">{thread._count?.like}</Text>
           </Flex>
           {isReply ? null : (
-            <Flex
-              gap={2}
-              alignItems="center"
-              cursor={"pointer"}
-              onClick={() => navigate(`../detail/${thread.id}`)}
-            >
-              <TfiCommentAlt style={{ fontSize: "18px", color: "gray" }} />
-              <Text color="#858585">{thread._count?.replies} Reply</Text>
-            </Flex>
+            <>
+              <Flex
+                gap={2}
+                alignItems="center"
+                cursor={"pointer"}
+                onClick={() => navigate(`../detail/${thread.id}`)}
+              >
+                <TfiCommentAlt style={{ fontSize: "18px", color: "gray" }} />
+                <Text color="#858585">{thread._count?.replies} Reply</Text>
+              </Flex>
+              {thread.id ? (
+                <Component_BookmarkButton threadId={thread.id as number} />
+              ) : null}
+            </>
           )}
         </Flex>
       </Box>

@@ -1,0 +1,75 @@
+import React from "react";
+import {
+  Box,
+  Flex,
+  Heading,
+  Spinner,
+  Text,
+  useBreakpointValue,
+} from "@chakra-ui/react";
+import { useQuery } from "@tanstack/react-query";
+import Component_ThreadCard from "@/components/Component_ThreadCard";
+import { getMyBookmarks } from "@/libs/api/call/bookmark";
+import { IThread } from "@/type/app";
+import nav from "../../src/css/home.module.css";
+
+const Page_Bookmarks = (): React.JSX.Element => {
+  const padding = useBreakpointValue({ base: "12px", md: "14px", lg: "16px" });
+
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ["bookmarks"],
+    queryFn: async () => {
+      const response = await getMyBookmarks();
+      return response.data;
+    },
+  });
+
+  const bookmarks: IThread[] = data?.data ?? [];
+
+  return (
+    <Box minHeight="100vh" bg="brand.900">
+      <div className={nav.navv}>
+        <Box
+          borderBottom="1px solid #424242"
+          borderLeft={{ base: "1px solid #424242", md: "none" }}
+          bg="#1d1d1d"
+          style={{ padding }}
+        >
+          <Heading
+            color="white"
+            fontSize={{ base: "20px", lg: "24px" }}
+            fontWeight="semibold"
+          >
+            Bookmarks
+          </Heading>
+        </Box>
+      </div>
+
+      {isLoading ? (
+        <Flex justifyContent="center" py={10}>
+          <Spinner color="#04a51e" size="lg" />
+        </Flex>
+      ) : bookmarks.length === 0 ? (
+        <Flex justifyContent="center" alignItems="center" py={16} px={4}>
+          <Text color="gray.500" fontSize="sm">
+            No saved threads yet. Click the bookmark icon on any thread to save
+            it here.
+          </Text>
+        </Flex>
+      ) : (
+        bookmarks.map((thread) => (
+          <Component_ThreadCard
+            key={thread.id}
+            thread={thread}
+            isProfile={false}
+            userId={thread.userId as number}
+            isReply={false}
+            callback={refetch}
+          />
+        ))
+      )}
+    </Box>
+  );
+};
+
+export default Page_Bookmarks;

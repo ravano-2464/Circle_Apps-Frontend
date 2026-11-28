@@ -14,6 +14,7 @@ import Page_Follow from "./pages/Page_Follow";
 import Page_ProfileDetail from "./pages/Page_ProfileDetail";
 import Page_MyProfile from "./pages/Page_MyProfile";
 import Page_Notifications from "./pages/Page_Notifications";
+import Page_Bookmarks from "./pages/Page_Bookmarks";
 import { useDispatch } from "react-redux";
 import Page_ThreadImageDetail from "./pages/Page_ThreadImageDetail";
 import Page_Login from "./pages/Page_Login";
@@ -83,6 +84,7 @@ const App: React.FC = () => {
           <Route path="search" element={<Search />} />
           <Route path="follow" element={<Page_Follow />} />
           <Route path="notifications" element={<Page_Notifications />} />
+          <Route path="bookmarks" element={<Page_Bookmarks />} />
         </Route>
         <Route path="/" element={<Layout isFull={false} />}>
           <Route path="my-profile" element={<Page_MyProfile />} />

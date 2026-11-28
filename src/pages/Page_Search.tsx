@@ -61,7 +61,11 @@ const Page_Search = () => {
   return (
     <Box minHeight={"100vh"} bg={"brand.900"}>
       <div className={nav.navv}>
-        <Box padding={isLargeScreen ? "24px 16px 4px" : "16px"}>
+        <Box
+          padding={isLargeScreen ? "24px 16px 16px" : "16px"}
+          borderBottom="1px solid #424242"
+          bg="#1d1d1d"
+        >
           <Heading
             color="white"
             fontSize={isLargeScreen ? "22px" : "18px"}

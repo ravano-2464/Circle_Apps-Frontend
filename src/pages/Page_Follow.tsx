@@ -24,8 +24,7 @@ const Page_Follow = () => {
     <Box minHeight={"100vh"} bg={"brand.900"}>
       <div className={nav.navv}>
         <Box
-          height="128px"
-          padding={isLargeScreen ? "24px 16px 4px" : "16px"}
+          padding={isLargeScreen ? "24px 0 0" : "16px 0 0"}
           pos="relative"
           position={"static"}
           bg={"#1d1d1d"}
@@ -34,6 +33,7 @@ const Page_Follow = () => {
           <Heading
             color="white"
             fontSize={isLargeScreen ? "22px" : "18px"}
+            px={4}
             marginTop="8px"
             marginBottom="12px"
             fontWeight="semibold"
@@ -43,7 +43,7 @@ const Page_Follow = () => {
           </Heading>
           <Flex padding="0">
             <Tabs width={"100%"} color={"white"} variant="unstyled">
-              <TabList mb={"12px"}>
+              <TabList mb={0} borderBottom="1px solid #424242">
                 <Tab
                   width={"100%"}
                   fontWeight={"bold"}
@@ -69,10 +69,10 @@ const Page_Follow = () => {
               </TabList>
 
               <TabPanels padding={0}>
-                <TabPanel color={"white"} padding={0}>
+                <TabPanel color={"white"} px={4} py={3}>
                   <Component_Follower />
                 </TabPanel>
-                <TabPanel color={"white"} padding={0}>
+                <TabPanel color={"white"} px={4} py={3}>
                   <Component_Following />
                 </TabPanel>
               </TabPanels>

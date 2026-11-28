@@ -8,7 +8,7 @@ import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
 import { getThreads } from "@/libs/api/call/thread";
 // import { IThread } from "@/type/app";
-import { IoHeartOutline, IoHomeOutline, IoLogOutOutline, IoNotificationsOutline, IoPersonOutline, IoSearchOutline } from "react-icons/io5";
+import { IoBookmarkOutline, IoHeartOutline, IoHomeOutline, IoLogOutOutline, IoNotificationsOutline, IoPersonOutline, IoSearchOutline } from "react-icons/io5";
 import { getNotifications } from "@/libs/api/call/notification";
 import { useQuery } from "@tanstack/react-query";
 
@@ -29,6 +29,10 @@ const Component_SidebarMobile = (): React.JSX.Element => {
     {
       link: "/notifications",
       icon: <IoNotificationsOutline />,
+    },
+    {
+      link: "/bookmarks",
+      icon: <IoBookmarkOutline />,
     },
     {
       link: `/my-profile`,

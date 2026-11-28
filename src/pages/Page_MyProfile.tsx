@@ -50,11 +50,14 @@ const Page_MyProfile: FC = (): React.JSX.Element => {
 
   return (
     <Box minHeight={"100vh"} bg={"brand.900"}>
-      <Box padding="16px 16px 4px">
+      <Box
+        padding="16px"
+        borderBottom="1px solid #424242"
+        bg="#1d1d1d"
+      >
         <Heading
           color="white"
           fontSize={isLargeScreen ? "22px" : "20px"}
-          marginTop="8px"
           fontWeight="semibold"
           display="flex"
           alignItems="center"
