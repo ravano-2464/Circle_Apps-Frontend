@@ -24,6 +24,7 @@ import {
   TbCircleDashedNumber4,
 } from "react-icons/tb";
 import HashLoader from "react-spinners/HashLoader";
+import { useQueryClient } from "@tanstack/react-query";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -39,6 +40,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
 }) => {
   const profile = useAppSelector((state: RootState) => state.auth.user);
   const dispatch = useAppDispatch();
+  const queryClient = useQueryClient();
 
   const { loading, successMessage } = useAppSelector(
     (state: RootState) => state.thread
@@ -102,6 +104,12 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
         callback();
       }
 
+      await queryClient.invalidateQueries({ queryKey: ["threads"] });
+      if (threadId) {
+        await queryClient.invalidateQueries({
+          queryKey: ["replies", String(threadId)],
+        });
+      }
       await dispatch(getThreadAsync());
       await dispatch(getThreadReplyAsync(threadId!));
 

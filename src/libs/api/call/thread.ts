@@ -1,7 +1,9 @@
 import {API} from "..";
 
-export const getThreads = async () => {
-  return await API.get("threads");
+export const getThreads = async (page = 1, limit = 10) => {
+  return await API.get("threads", {
+    params: { page, limit },
+  });
 };
 
 export const getMyThreads = async () => {
@@ -43,8 +45,9 @@ export const getThreadByUserId = async (userId: number) => {
   return await API.get(`thread-user/${userId}`);
 };
 
-export const getReplies = async (threadId: number) => {
+export const getReplies = async (threadId: number, page = 1, limit = 10) => {
   return await API.get(`replies/${threadId}`, {
+    params: { page, limit },
     headers: {
       Authorization: `Bearer ${localStorage.getItem("token")}`,
     },

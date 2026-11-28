@@ -7,6 +7,7 @@ import Modal_DeleteThread from "./Modals/Modal_DeleteThread";
 import { formatDistanceToNow } from "date-fns";
 import { TfiCommentAlt } from "react-icons/tfi";
 import { getThreads } from "@/libs/api/call/thread";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { getThreadByIdAsync, getThreadReplyAsync } from "@/store/async/thread";
 
@@ -30,9 +31,12 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   async function getThreadFunc() {
     try {
+      await queryClient.invalidateQueries({ queryKey: ["threads"] });
+      await queryClient.invalidateQueries({ queryKey: ["replies"] });
       await getThreads();
       if (callback) {
         callback();

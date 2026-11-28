@@ -1,14 +1,17 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import nav from "../../src/css/home.module.css";
 import {
   Avatar,
   Box,
+  Button,
   Flex,
   Heading,
   Image,
+  Spinner,
   Text,
   useBreakpointValue,
 } from "@chakra-ui/react";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import ArrowBackIcon from "@/assets/iconsSvg/ArrowBackIcon";
 import { useNavigate, useParams } from "react-router-dom";
 import { IThread } from "@/type/app";
@@ -29,15 +32,54 @@ const Page_ThreadDetail = (): React.JSX.Element => {
     image: [],
     id: 0,
   });
-  const [replies, setReplies] = useState<IThread[]>([]);
+  const loadMoreRepliesRef = useRef<HTMLDivElement | null>(null);
+
+  interface IPaginatedRepliesResponse {
+    status: boolean;
+    message: string;
+    data: IThread[];
+    pagination?: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+      hasNextPage: boolean;
+    };
+  }
+
+  const {
+    data: repliesData,
+    isLoading: isLoadingReplies,
+    isFetchingNextPage: isFetchingNextReplies,
+    hasNextPage: hasNextReplies,
+    fetchNextPage: fetchNextReplies,
+    refetch: refetchReplies,
+  } = useInfiniteQuery<IPaginatedRepliesResponse>({
+    queryKey: ["replies", threadId],
+    queryFn: async ({ pageParam }) => {
+      const response = await getReplies(
+        Number(threadId),
+        pageParam as number,
+        10
+      );
+      return response.data;
+    },
+    initialPageParam: 1,
+    enabled: Boolean(threadId),
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination?.hasNextPage
+        ? lastPage.pagination.page + 1
+        : undefined,
+  });
+
+  const replies: IThread[] =
+    repliesData?.pages.flatMap((page) => page.data) ?? [];
 
   const fetchThreadDetail = async () => {
     try {
       const response = await getThreadById(Number(threadId));
-      const resReplies = await getReplies(Number(threadId));
-
       setThreadDetail(response.data.data);
-      setReplies(resReplies.data.data);
+      await refetchReplies();
     } catch (error) {
       console.log(error);
     }
@@ -46,6 +88,27 @@ const Page_ThreadDetail = (): React.JSX.Element => {
   useEffect(() => {
     fetchThreadDetail();
   }, [threadId]);
+
+  useEffect(() => {
+    const target = loadMoreRepliesRef.current;
+    if (!target || !hasNextReplies) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (
+          entries[0]?.isIntersecting &&
+          hasNextReplies &&
+          !isFetchingNextReplies
+        ) {
+          fetchNextReplies();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasNextReplies, isFetchingNextReplies, fetchNextReplies]);
 
   const height = useBreakpointValue({ base: "36px", md: "40px", lg: "42px" });
   const width = useBreakpointValue({ base: "36px", md: "40px", lg: "42px" });
@@ -176,16 +239,43 @@ const Page_ThreadDetail = (): React.JSX.Element => {
             callback={fetchThreadDetail}
           />
         </Box>
-        {replies.map((reply) => (
-          <Component_ThreadCard
-            key={reply.id}
-            thread={reply}
-            isProfile={false}
-            userId={reply.id!}
-            isReply={true}
-            callback={fetchThreadDetail}
-          />
-        ))}
+        {isLoadingReplies ? (
+          <Flex justifyContent="center" py={6}>
+            <Spinner color="#04a51e" size="md" />
+          </Flex>
+        ) : (
+          replies.map((reply) => (
+            <Component_ThreadCard
+              key={reply.id}
+              thread={reply}
+              isProfile={false}
+              userId={reply.id!}
+              isReply={true}
+              callback={fetchThreadDetail}
+            />
+          ))
+        )}
+        <Box ref={loadMoreRepliesRef} py={4}>
+          {isFetchingNextReplies && (
+            <Flex justifyContent="center" py={2}>
+              <Spinner color="#04a51e" size="sm" />
+            </Flex>
+          )}
+          {hasNextReplies && !isFetchingNextReplies && (
+            <Flex justifyContent="center">
+              <Button
+                size="sm"
+                variant="outline"
+                color="#04a51e"
+                borderColor="#04a51e"
+                _hover={{ bg: "#04a51e", color: "white" }}
+                onClick={() => fetchNextReplies()}
+              >
+                Load More Replies
+              </Button>
+            </Flex>
+          )}
+        </Box>
       </>
     </Box>
   );

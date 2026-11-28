@@ -1,20 +1,74 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import nav from "../../src/css/home.module.css";
-import { Box, Heading, useBreakpointValue } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  Flex,
+  Heading,
+  Spinner,
+  Text,
+  useBreakpointValue,
+} from "@chakra-ui/react";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import Component_ThreadCard from "@/components/Component_ThreadCard";
 import Component_ThreadPost from "@/components/Component_ThreadPost";
-import { getThreadAsync } from "@/store/async/thread";
-import { useAppDispatch, useAppSelector } from "@/store";
+import { getThreads } from "@/libs/api/call/thread";
+import { IThread } from "@/type/app";
+
+interface IPaginatedThreadsResponse {
+  status: boolean;
+  message: string;
+  data: IThread[];
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNextPage: boolean;
+  };
+}
 
 const Page_Home = (): React.JSX.Element => {
   const isLargeScreen = useBreakpointValue({ base: false, lg: true });
-  const threads = useAppSelector((state) => state.thread.threads);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
-  const dispatch = useAppDispatch();
+  const {
+    data,
+    isLoading,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+  } = useInfiniteQuery<IPaginatedThreadsResponse>({
+    queryKey: ["threads"],
+    queryFn: async ({ pageParam }) => {
+      const response = await getThreads(pageParam as number, 10);
+      return response.data;
+    },
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination?.hasNextPage
+        ? lastPage.pagination.page + 1
+        : undefined,
+  });
 
   useEffect(() => {
-    dispatch(getThreadAsync());
-  }, []);
+    const target = loadMoreRef.current;
+    if (!target || !hasNextPage) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const threads = data?.pages.flatMap((page) => page.data) ?? [];
 
   const padding = useBreakpointValue({ base: "12px", md: "14px", lg: "16px" });
 
@@ -42,15 +96,47 @@ const Page_Home = (): React.JSX.Element => {
           <Component_ThreadPost isComment={false} />
         </Box>
       </div>
-      {threads?.map((thread) => (
-        <Component_ThreadCard
-          key={thread.id}
-          thread={thread}
-          isProfile={false}
-          userId={thread.userId as number}
-          isReply={false}
-        />
-      ))}
+      {isLoading ? (
+        <Flex justifyContent="center" py={8}>
+          <Spinner color="#04a51e" size="lg" />
+        </Flex>
+      ) : (
+        threads.map((thread) => (
+          <Component_ThreadCard
+            key={thread.id}
+            thread={thread}
+            isProfile={false}
+            userId={thread.userId as number}
+            isReply={false}
+          />
+        ))
+      )}
+      <Box ref={loadMoreRef} py={4}>
+        {isFetchingNextPage && (
+          <Flex justifyContent="center" py={2}>
+            <Spinner color="#04a51e" size="md" />
+          </Flex>
+        )}
+        {hasNextPage && !isFetchingNextPage && (
+          <Flex justifyContent="center">
+            <Button
+              size="sm"
+              variant="outline"
+              color="#04a51e"
+              borderColor="#04a51e"
+              _hover={{ bg: "#04a51e", color: "white" }}
+              onClick={() => fetchNextPage()}
+            >
+              Load More
+            </Button>
+          </Flex>
+        )}
+        {!isLoading && !hasNextPage && threads.length > 0 && (
+          <Text textAlign="center" color="gray.500" fontSize="xs">
+            No more threads to load
+          </Text>
+        )}
+      </Box>
     </Box>
   );
 };
