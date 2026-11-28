@@ -5,9 +5,9 @@ import {
   FormControl,
   Heading,
   Image,
-  Input,
   Text,
 } from "@chakra-ui/react";
+import Component_PasswordInput from "@/components/Component_PasswordInput";
 
 const Page_ResetPassword = () => {
   return (
@@ -31,20 +31,8 @@ const Page_ResetPassword = () => {
           Reset password
         </Text>
         <FormControl>
-          <Input
-            type="password"
-            color="white"
-            borderColor="gray"
-            marginBottom={2}
-            placeholder="New Password"
-          />
-          <Input
-            type="password"
-            color="white"
-            borderColor="gray"
-            marginBottom={2}
-            placeholder="Confirm New Password"
-          />
+          <Component_PasswordInput placeholder="New Password" />
+          <Component_PasswordInput placeholder="Confirm New Password" />
           <Button
             borderRadius="20px"
             bg={"#00a013"}

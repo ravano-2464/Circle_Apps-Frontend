@@ -5,6 +5,7 @@ import { useState } from "react";
 import { registerAsync } from "@/store/async/auth";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import HashLoader from "react-spinners/HashLoader";
+import Component_PasswordInput from "@/components/Component_PasswordInput";
 
 const Page_Register = () => {
   const dispatch = useAppDispatch();
@@ -103,13 +104,9 @@ const Page_Register = () => {
               setRegisterForm({ ...registerForm, email: e.target.value })
             }
           />
-          <Input
-            type="password"
+          <Component_PasswordInput
             autoComplete="off"
             required
-            color="white"
-            borderColor="gray"
-            marginBottom={2}
             placeholder="Password"
             name="password"
             value={registerForm.password}

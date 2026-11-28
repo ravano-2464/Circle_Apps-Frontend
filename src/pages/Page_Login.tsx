@@ -13,6 +13,7 @@ import { useState } from "react";
 import { getProfileAsync, loginAsync } from "@/store/async/auth";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import HashLoader from "react-spinners/HashLoader";
+import Component_PasswordInput from "@/components/Component_PasswordInput";
 
 const Page_Login: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -77,12 +78,8 @@ const Page_Login: React.FC = () => {
               setFormInput({ ...formInput, username: e.target.value })
             }
           />
-          <Input
-            type={"password"}
+          <Component_PasswordInput
             required
-            color={"white"}
-            borderColor={"gray"}
-            marginBottom={2}
             placeholder={"Password"}
             name={"password"}
             autoComplete={"off"}
