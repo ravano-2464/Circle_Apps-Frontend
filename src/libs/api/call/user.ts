@@ -54,3 +54,14 @@ export const getUserSuggest = async () => {
     },
   })
 }
+
+export const forgotPasswordApi = async (email: string) => {
+  return await API.post("forgot-password", { email });
+};
+
+export const resetPasswordApi = async (body: {
+  token: string;
+  newPassword: string;
+}) => {
+  return await API.post("reset-password", body);
+};

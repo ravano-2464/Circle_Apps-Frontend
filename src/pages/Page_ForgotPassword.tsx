@@ -1,17 +1,46 @@
+import { useState } from "react";
 import {
   Box,
   Button,
   Flex,
-  FormControl,
   Heading,
   Image,
   Input,
+  Link as ChakraLink,
   Text,
 } from "@chakra-ui/react";
 import { Link as ReactRouterLink } from "react-router-dom";
-import { Link as ChakraLink } from "@chakra-ui/react";
+import HashLoader from "react-spinners/HashLoader";
+import { forgotPasswordApi } from "@/libs/api/call/user";
 
 const Page_ForgotPassword = () => {
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage("");
+    setSuccessMessage("");
+    setLoading(true);
+
+    try {
+      const response = await forgotPasswordApi(email);
+      setSuccessMessage(
+        response.data?.message || "Reset password instructions sent to email"
+      );
+      setEmail("");
+    } catch (error: any) {
+      const msg =
+        error?.response?.data?.message ||
+        "Failed to send reset password instructions";
+      setErrorMessage(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Box bg={"#1d1d1d"}>
       <Flex
@@ -32,24 +61,43 @@ const Page_ForgotPassword = () => {
         <Text color="white" fontSize={"20px"} marginBottom={3}>
           Forgot password
         </Text>
-        <FormControl>
+        <form onSubmit={handleForgotPassword}>
           <Input
             type={"email"}
+            required
             color={"white"}
             borderColor={"gray"}
             marginBottom={2}
             placeholder={"Email"}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
           />
           <Button
+            type={"submit"}
+            isDisabled={loading}
             borderRadius={"20px"}
             bg={"#00a013"}
             color={"white"}
             width={"100%"}
             _hover={{ bg: "green" }}
           >
-            Send Instruction
+            {loading ? (
+              <HashLoader color={"#fff"} loading={loading} size={24} />
+            ) : (
+              "Send Instruction"
+            )}
           </Button>
-        </FormControl>
+        </form>
+        {errorMessage ? (
+          <Text textAlign={"center"} mt={2} fontSize={"14px"} color={"red.400"}>
+            {errorMessage}
+          </Text>
+        ) : null}
+        {successMessage ? (
+          <Text textAlign={"center"} mt={2} fontSize={"14px"} color={"#00a013"}>
+            {successMessage}
+          </Text>
+        ) : null}
         <Flex
           gap={2}
           marginTop={2}
