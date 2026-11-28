@@ -2,7 +2,7 @@ import { Box, Flex, Text, Link, Image, useBreakpointValue, useDisclosure } from 
 import React, { useEffect } from "react";
 import { BiLogOut } from "react-icons/bi";
 import { BsPersonCircle } from "react-icons/bs";
-import { FaHome, FaRegHeart } from "react-icons/fa";
+import { FaHome, FaRegBell, FaRegHeart } from "react-icons/fa";
 import { MdPersonSearch } from "react-icons/md";
 import { Link as ReactRouterLink, useNavigate, useLocation } from "react-router-dom";
 import { Link as ChakraLink } from "@chakra-ui/react";
@@ -11,6 +11,8 @@ import { SET_LOGOUT } from "@/store/slice/auth";
 import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
 import { getThreads } from "@/libs/api/call/thread";
+import { getNotifications } from "@/libs/api/call/notification";
+import { useQuery } from "@tanstack/react-query";
 
 const Component_Sidebar = (): React.JSX.Element => {
   const MENU = [
@@ -30,6 +32,11 @@ const Component_Sidebar = (): React.JSX.Element => {
       icon: <FaRegHeart />,
     },
     {
+      title: "Notifications",
+      link: "/notifications",
+      icon: <FaRegBell />,
+    },
+    {
       title: "Profile",
       link: `/my-profile`,
       icon: <BsPersonCircle />,
@@ -40,6 +47,17 @@ const Component_Sidebar = (): React.JSX.Element => {
   const dispatch = useAppDispatch();
   const location = useLocation();
   const { isOpen, onOpen, onClose } = useDisclosure();
+
+  const { data: notifData } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: async () => {
+      const response = await getNotifications();
+      return response.data;
+    },
+    enabled: Boolean(localStorage.getItem("token")),
+    refetchInterval: 10000,
+  });
+  const unreadCount = notifData?.unreadCount ?? 0;
 
   const handleLogout = () => {
     onClose();
@@ -112,6 +130,21 @@ const Component_Sidebar = (): React.JSX.Element => {
             >
               {menu.icon}
               <Text marginLeft={"8px"}>{menu.title}</Text>
+              {menu.link === "/notifications" && unreadCount > 0 && (
+                <Box
+                  ml={2}
+                  px={1.5}
+                  py={0.5}
+                  fontSize="11px"
+                  fontWeight="bold"
+                  borderRadius="full"
+                  bg="#04a51e"
+                  color="white"
+                  lineHeight="1"
+                >
+                  {unreadCount}
+                </Box>
+              )}
             </ChakraLink>
           );
         })}

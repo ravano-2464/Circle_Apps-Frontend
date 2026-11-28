@@ -1,0 +1,194 @@
+import React from "react";
+import {
+  Avatar,
+  Box,
+  Button,
+  Flex,
+  Heading,
+  Spinner,
+  Text,
+  useBreakpointValue,
+} from "@chakra-ui/react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { formatDistanceToNow } from "date-fns";
+import { FaHeart, FaRegCommentDots, FaUserPlus } from "react-icons/fa";
+import {
+  getNotifications,
+  INotificationItem,
+  markAllNotificationsAsRead,
+  markNotificationAsRead,
+} from "@/libs/api/call/notification";
+import nav from "../../src/css/home.module.css";
+
+const Page_Notifications = (): React.JSX.Element => {
+  const isLargeScreen = useBreakpointValue({ base: false, lg: true });
+  const padding = useBreakpointValue({ base: "12px", md: "14px", lg: "16px" });
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: async () => {
+      const response = await getNotifications();
+      return response.data;
+    },
+    refetchInterval: 10000,
+  });
+
+  const markOneMutation = useMutation({
+    mutationFn: (id: number) => markNotificationAsRead(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
+
+  const markAllMutation = useMutation({
+    mutationFn: () => markAllNotificationsAsRead(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
+
+  const notifications = data?.data ?? [];
+  const unreadCount = data?.unreadCount ?? 0;
+
+  const handleNotificationClick = (item: INotificationItem) => {
+    if (!item.isRead) {
+      markOneMutation.mutate(item.id);
+    }
+
+    if (item.type === "FOLLOW") {
+      navigate(`/profile/${item.actorId}`);
+    } else if (item.threadId) {
+      navigate(`/detail/${item.threadId}`);
+    }
+  };
+
+  const renderIcon = (type: INotificationItem["type"]) => {
+    switch (type) {
+      case "LIKE":
+        return <FaHeart color="#f43f5e" size={16} />;
+      case "REPLY":
+        return <FaRegCommentDots color="#38bdf8" size={16} />;
+      case "FOLLOW":
+        return <FaUserPlus color="#04a51e" size={16} />;
+    }
+  };
+
+  const renderActionText = (type: INotificationItem["type"]) => {
+    switch (type) {
+      case "LIKE":
+        return "liked your thread";
+      case "REPLY":
+        return "replied to your thread";
+      case "FOLLOW":
+        return "started following you";
+    }
+  };
+
+  return (
+    <Box minHeight="100vh" bg="brand.900">
+      <div className={nav.navv}>
+        <Box
+          borderBottom="1px solid #424242"
+          borderLeft={{ base: "1px solid #424242", md: "none" }}
+          bg="#1d1d1d"
+          style={{ padding }}
+        >
+          <Flex justifyContent="space-between" alignItems="center">
+            <Heading
+              display={isLargeScreen ? "block" : "block"}
+              color="white"
+              fontSize={{ base: "20px", lg: "24px" }}
+              fontWeight="semibold"
+            >
+              Notifications
+            </Heading>
+            {unreadCount > 0 && (
+              <Button
+                size="xs"
+                variant="outline"
+                color="#04a51e"
+                borderColor="#04a51e"
+                _hover={{ bg: "#04a51e", color: "white" }}
+                isLoading={markAllMutation.isPending}
+                onClick={() => markAllMutation.mutate()}
+              >
+                Mark all as read ({unreadCount})
+              </Button>
+            )}
+          </Flex>
+        </Box>
+      </div>
+
+      {isLoading ? (
+        <Flex justifyContent="center" py={10}>
+          <Spinner color="#04a51e" size="lg" />
+        </Flex>
+      ) : notifications.length === 0 ? (
+        <Flex justifyContent="center" alignItems="center" py={16} px={4}>
+          <Text color="gray.500" fontSize="sm">
+            No notifications yet. When someone likes, replies, or follows you,
+            it will appear here.
+          </Text>
+        </Flex>
+      ) : (
+        notifications.map((item) => (
+          <Flex
+            key={item.id}
+            onClick={() => handleNotificationClick(item)}
+            cursor="pointer"
+            padding={padding}
+            borderBottom="1px solid #424242"
+            bg={item.isRead ? "transparent" : "rgba(4, 165, 30, 0.08)"}
+            _hover={{ bg: "#262626" }}
+            alignItems="flex-start"
+            gap={3}
+          >
+            <Box mt={1}>{renderIcon(item.type)}</Box>
+            <Avatar
+              size="sm"
+              src={item.actor?.profile?.avatar || ""}
+              name={item.actor?.fullname}
+            />
+            <Box flex={1}>
+              <Flex justifyContent="space-between" alignItems="center" gap={2}>
+                <Text color="white" fontSize="sm">
+                  <Text as="span" fontWeight="bold">
+                    {item.actor?.fullname}
+                  </Text>{" "}
+                  <Text as="span" color="gray.400">
+                    @{item.actor?.username}
+                  </Text>{" "}
+                  {renderActionText(item.type)}
+                </Text>
+                {!item.isRead && (
+                  <Box
+                    w="8px"
+                    h="8px"
+                    borderRadius="full"
+                    bg="#04a51e"
+                    flexShrink={0}
+                  />
+                )}
+              </Flex>
+              {item.thread?.content && (
+                <Text color="gray.400" fontSize="xs" mt={1} noOfLines={2}>
+                  "{item.thread.content}"
+                </Text>
+              )}
+              <Text color="gray.500" fontSize="xs" mt={1}>
+                {formatDistanceToNow(new Date(item.createdAt), {
+                  addSuffix: true,
+                })}
+              </Text>
+            </Box>
+          </Flex>
+        ))
+      )}
+    </Box>
+  );
+};
+
+export default Page_Notifications;

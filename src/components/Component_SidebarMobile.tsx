@@ -8,7 +8,9 @@ import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
 import { getThreads } from "@/libs/api/call/thread";
 // import { IThread } from "@/type/app";
-import { IoHeartOutline, IoHomeOutline, IoLogOutOutline, IoPersonOutline, IoSearchOutline } from "react-icons/io5";
+import { IoHeartOutline, IoHomeOutline, IoLogOutOutline, IoNotificationsOutline, IoPersonOutline, IoSearchOutline } from "react-icons/io5";
+import { getNotifications } from "@/libs/api/call/notification";
+import { useQuery } from "@tanstack/react-query";
 
 const Component_SidebarMobile = (): React.JSX.Element => {
   const MENU = [
@@ -25,6 +27,10 @@ const Component_SidebarMobile = (): React.JSX.Element => {
       icon: <IoHeartOutline />,
     },
     {
+      link: "/notifications",
+      icon: <IoNotificationsOutline />,
+    },
+    {
       link: `/my-profile`,
       icon: <IoPersonOutline />,
     },
@@ -38,6 +44,17 @@ const Component_SidebarMobile = (): React.JSX.Element => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { isOpen, onOpen, onClose } = useDisclosure();
+
+  const { data: notifData } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: async () => {
+      const response = await getNotifications();
+      return response.data;
+    },
+    enabled: Boolean(localStorage.getItem("token")),
+    refetchInterval: 10000,
+  });
+  const unreadCount = notifData?.unreadCount ?? 0;
 
   const handleLogout = () => {
     onClose();
@@ -87,6 +104,7 @@ const Component_SidebarMobile = (): React.JSX.Element => {
             key={menu.link}
             as={ReactRouterLink}
             to={menu.link}
+            position={"relative"}
             display={"flex"}
             alignItems={"center"}
             fontWeight={"semibold"}
@@ -95,6 +113,17 @@ const Component_SidebarMobile = (): React.JSX.Element => {
             _hover={{ color: "#949494" }}
           >
             {menu.icon}
+            {menu.link === "/notifications" && unreadCount > 0 && (
+              <Box
+                position="absolute"
+                top="-2px"
+                right="-4px"
+                w="10px"
+                h="10px"
+                borderRadius="full"
+                bg="#04a51e"
+              />
+            )}
           </ChakraLink>
         ))}
 
