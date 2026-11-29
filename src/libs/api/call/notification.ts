@@ -2,7 +2,7 @@ import { API } from "..";
 
 export interface INotificationItem {
   id: number;
-  type: "LIKE" | "REPLY" | "FOLLOW";
+  type: "LIKE" | "REPLY" | "FOLLOW" | "REPOST";
   isRead: boolean;
   recipientId: number;
   actorId: number;

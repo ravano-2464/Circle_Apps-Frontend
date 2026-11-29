@@ -26,6 +26,9 @@ export const translations = {
     noThreads: "No threads yet.",
     reply: "Reply",
     edited: "Edited",
+    repost: "Repost",
+    quoteThread: "Quote Thread",
+    repostedBy: "reposted",
 
     // Search
     searchTitle: "Search",
@@ -42,6 +45,7 @@ export const translations = {
     likedThread: "liked your thread",
     repliedThread: "replied to your thread",
     followedYou: "started following you",
+    repostedThread: "reposted your thread",
     noNotifications:
       "No notifications yet. When someone likes, replies, or follows you, it will appear here.",
 
@@ -108,6 +112,9 @@ export const translations = {
     noThreads: "Belum ada thread.",
     reply: "Balas",
     edited: "Diedit",
+    repost: "Repost",
+    quoteThread: "Kutip Thread",
+    repostedBy: "membagikan ulang",
 
     // Search
     searchTitle: "Pencarian",
@@ -124,6 +131,7 @@ export const translations = {
     likedThread: "menyukai thread kamu",
     repliedThread: "membalas thread kamu",
     followedYou: "mulai mengikuti kamu",
+    repostedThread: "membagikan ulang thread kamu",
     noNotifications:
       "Belum ada notifikasi. Saat seseorang menyukai, membalas, atau mengikutimu, akan muncul di sini.",
 

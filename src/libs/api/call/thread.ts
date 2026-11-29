@@ -102,3 +102,15 @@ export const updateThread = async (threadId: number, content: string) => {
     }
   );
 };
+
+export const repostThread = async (threadId: number, content?: string) => {
+  return await API.post(
+    "thread/repost",
+    { threadId, content },
+    {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    }
+  );
+};

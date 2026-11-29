@@ -5,11 +5,14 @@ export interface IThread {
   userId?: number;
   threadId?: number;
   author?: IUser;
+  repostOfId?: number | null;
+  repostOf?: IThread | null;
   isEdited?: boolean;
   create?: number;
   _count?: {
     replies: number;
     like: number;
+    reposts?: number;
   };
 }
 

@@ -13,7 +13,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
-import { FaHeart, FaRegCommentDots, FaUserPlus } from "react-icons/fa";
+import { FaHeart, FaRegCommentDots, FaRetweet, FaUserPlus } from "react-icons/fa";
 import {
   getNotifications,
   INotificationItem,
@@ -89,6 +89,8 @@ const Page_Notifications = (): React.JSX.Element => {
         return <FaRegCommentDots color="#38bdf8" size={16} />;
       case "FOLLOW":
         return <FaUserPlus color="#04a51e" size={16} />;
+      case "REPOST":
+        return <FaRetweet color="#04a51e" size={18} />;
     }
   };
 
@@ -100,6 +102,8 @@ const Page_Notifications = (): React.JSX.Element => {
         return t("repliedThread");
       case "FOLLOW":
         return t("followedYou");
+      case "REPOST":
+        return t("repostedThread");
     }
   };
 

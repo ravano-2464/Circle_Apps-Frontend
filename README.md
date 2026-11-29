@@ -33,7 +33,7 @@ This is the frontend client for **Circle App**, a responsive, real-time thread-b
 
 - 🏠 **Infinite Scroll Feed (`For You` vs `Following`)**
   - Tabbed Home feed powered by **TanStack React Query** `useInfiniteQuery` and `IntersectionObserver` auto-loading.
-  - Publish, **Edit** (`• Edited` label), and **Delete** threads (with confirmation modal) across all feeds.
+  - Publish, **Edit** (`• Edited` label), **Delete** (with confirmation modal), and **Repost / Quote Thread** across all feeds.
   - Auto-detected clickable **`#hashtags`** and **`@mentions`**, plus a **Trending Topics** widget in the right sidebar.
 
 - 🔔 **Real-Time Notifications & 💬 1-on-1 Direct Messages (`Socket.io`)**

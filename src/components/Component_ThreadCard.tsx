@@ -3,6 +3,8 @@ import { Avatar, Box, Flex, Image, Text, useBreakpointValue } from "@chakra-ui/r
 import { useNavigate } from "react-router-dom";
 import Component_LikeButton from "./Buttons/Component_LikeButton";
 import Component_BookmarkButton from "./Buttons/Component_BookmarkButton";
+import Component_RepostButton from "./Buttons/Component_RepostButton";
+import { FaRetweet } from "react-icons/fa";
 import Component_RichThreadText from "./Component_RichThreadText";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import Modal_DeleteThread from "./Modals/Modal_DeleteThread";
@@ -35,6 +37,9 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  const isPureRepost = Boolean(thread.repostOf && !thread.content);
+  const displayThread = isPureRepost && thread.repostOf ? thread.repostOf : thread;
+
   async function getThreadFunc() {
     try {
       await queryClient.invalidateQueries({ queryKey: ["threads"] });
@@ -50,13 +55,13 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
 
   function threadDetailFunc() {
     if (!isReply) {
-      navigate(`../detail/${thread.id}`);
+      navigate(`../detail/${displayThread.id}`);
     }
   }
 
   function threadAuthorDetailFunc() {
     if (!isReply) {
-      navigate(`../profile/${userId}`);
+      navigate(`../profile/${displayThread.author?.id ?? userId}`);
     }
   }
 
@@ -85,8 +90,8 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
     >
       <Avatar
         src={
-          thread.author?.profile?.avatar
-            ? thread.author?.profile?.avatar
+          displayThread.author?.profile?.avatar
+            ? displayThread.author?.profile?.avatar
             : "https://www.iprcenter.gov/image-repository/blank-profile-picture.png/@@images/image.png"
         }
         objectFit={"cover"}
@@ -97,6 +102,12 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
         sx={{zIndex: 0}}
       />
       <Box width={"100%"}>
+        {isPureRepost && (
+          <Flex alignItems="center" gap={1.5} color="gray.400" fontSize="xs" mb={1}>
+            <FaRetweet color="#04a51e" />
+            <Text fontWeight="semibold">{thread.author?.fullname} reposted</Text>
+          </Flex>
+        )}
         <Flex alignItems={"center"} justifyContent="space-between">
           <Flex
             cursor={isReply ? "default" : "pointer"}
@@ -107,7 +118,7 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                 fontWeight="semibold"
                 fontSize={{ base: "15px", md: "16px", lg: "16px" }}
               >
-                {thread.author?.fullname}
+                {displayThread.author?.fullname}
               </Text>
               <Flex>
                 <Text
@@ -115,7 +126,7 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                   color="grey"
                   fontSize={{ base: "15px", md: "16px" }}
                 >
-                  @{thread.author?.username}
+                  @{displayThread.author?.username}
                 </Text>
                 <Text
                   ms="2"
@@ -123,12 +134,12 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                   fontSize={{ base: "15px", md: "16px", }}
                 >
                   •{" "}
-                  {thread.create
-                    ? formatDistanceToNow(new Date(thread.create), {
+                  {displayThread.create
+                    ? formatDistanceToNow(new Date(displayThread.create), {
                         addSuffix: false,
                       }).replace("about", "")
                     : ""}
-                  {thread.isEdited ? " • Edited" : ""}
+                  {displayThread.isEdited ? " • Edited" : ""}
                 </Text>
               </Flex>
             </Flex>
@@ -155,7 +166,7 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
             cursor={isReply ? "default" : "pointer"}
             fontSize={{ base: "14px", md: "15px" }}
           >
-            <Component_RichThreadText content={thread.content} />
+            <Component_RichThreadText content={displayThread.content} />
           </Text>
           <div
             style={{
@@ -165,8 +176,8 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
               margin: "6px 0",
             }}
           >
-            {thread.image &&
-              thread.image.map((image, index: number) => (
+            {displayThread.image &&
+              displayThread.image.map((image, index: number) => (
                 <Image
                   key={index}
                   src={image.image}
@@ -178,14 +189,57 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                 />
               ))}
           </div>
+          {!isPureRepost && thread.repostOf && (
+            <Box
+              mt={2}
+              mb={2}
+              p={3}
+              borderRadius="10px"
+              border="1px solid var(--circle-border)"
+              bg="var(--circle-card)"
+              cursor="pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`../detail/${thread.repostOf?.id}`);
+              }}
+            >
+              <Flex alignItems="center" gap={2} mb={1}>
+                <Avatar
+                  size="xs"
+                  src={thread.repostOf.author?.profile?.avatar || ""}
+                  name={thread.repostOf.author?.fullname}
+                />
+                <Text fontSize="xs" fontWeight="bold" color="var(--circle-text)">
+                  {thread.repostOf.author?.fullname}
+                </Text>
+                <Text fontSize="xs" color="gray.400">
+                  @{thread.repostOf.author?.username}
+                </Text>
+              </Flex>
+              {thread.repostOf.content && (
+                <Text fontSize="sm" color="var(--circle-text)">
+                  <Component_RichThreadText content={thread.repostOf.content} />
+                </Text>
+              )}
+              {thread.repostOf.image && thread.repostOf.image.length > 0 && (
+                <Image
+                  src={thread.repostOf.image[0].image}
+                  mt={2}
+                  maxHeight="200px"
+                  objectFit="contain"
+                  borderRadius="8px"
+                />
+              )}
+            </Box>
+          )}
         </Box>
         <Flex gap={6} marginTop={"0"}>
           <Flex gap={2} alignItems="center" cursor={"pointer"}>
             <Component_LikeButton
-              threadId={thread.id as number}
+              threadId={displayThread.id as number}
               callback={getThreadFunc}
             />
-            <Text color="#858585">{thread._count?.like}</Text>
+            <Text color="#858585">{displayThread._count?.like}</Text>
           </Flex>
           {isReply ? null : (
             <>
@@ -193,13 +247,19 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                 gap={2}
                 alignItems="center"
                 cursor={"pointer"}
-                onClick={() => navigate(`../detail/${thread.id}`)}
+                onClick={() => navigate(`../detail/${displayThread.id}`)}
               >
                 <TfiCommentAlt style={{ fontSize: "18px", color: "gray" }} />
-                <Text color="#858585">{thread._count?.replies} Reply</Text>
+                <Text color="#858585">{displayThread._count?.replies} Reply</Text>
               </Flex>
-              {thread.id ? (
-                <Component_BookmarkButton threadId={thread.id as number} />
+              {displayThread.id ? (
+                <Component_RepostButton
+                  thread={displayThread}
+                  callback={getThreadFunc}
+                />
+              ) : null}
+              {displayThread.id ? (
+                <Component_BookmarkButton threadId={displayThread.id as number} />
               ) : null}
             </>
           )}
