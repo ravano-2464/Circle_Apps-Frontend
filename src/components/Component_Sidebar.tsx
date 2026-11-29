@@ -17,7 +17,8 @@ import { toast } from "react-toastify";
 import { getThreads } from "@/libs/api/call/thread";
 import { getNotifications } from "@/libs/api/call/notification";
 import { getConversations } from "@/libs/api/call/message";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getSocket } from "@/libs/socket";
 
 const Component_Sidebar = (): React.JSX.Element => {
   const { t } = useLanguage();
@@ -63,6 +64,7 @@ const Component_Sidebar = (): React.JSX.Element => {
   const dispatch = useAppDispatch();
   const location = useLocation();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const queryClient = useQueryClient();
 
   const { data: notifData } = useQuery({
     queryKey: ["notifications"],
@@ -71,8 +73,21 @@ const Component_Sidebar = (): React.JSX.Element => {
       return response.data;
     },
     enabled: Boolean(localStorage.getItem("token")),
-    refetchInterval: 10000,
   });
+
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const onNewNotification = () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    };
+
+    socket.on("new_notification", onNewNotification);
+    return () => {
+      socket.off("new_notification", onNewNotification);
+    };
+  }, [queryClient]);
   const unreadCount = notifData?.unreadCount ?? 0;
 
   const { data: msgData } = useQuery({

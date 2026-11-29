@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { getSocket } from "@/libs/socket";
 import {
   Avatar,
   Box,
@@ -35,8 +36,21 @@ const Page_Notifications = (): React.JSX.Element => {
       const response = await getNotifications();
       return response.data;
     },
-    refetchInterval: 10000,
   });
+
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const onNewNotification = () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    };
+
+    socket.on("new_notification", onNewNotification);
+    return () => {
+      socket.off("new_notification", onNewNotification);
+    };
+  }, [queryClient]);
 
   const markOneMutation = useMutation({
     mutationFn: (id: number) => markNotificationAsRead(id),

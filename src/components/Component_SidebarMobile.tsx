@@ -14,7 +14,8 @@ import { getThreads } from "@/libs/api/call/thread";
 import { IoBookmarkOutline, IoHeartOutline, IoHomeOutline, IoLogOutOutline, IoMailOutline, IoNotificationsOutline, IoPersonOutline, IoSearchOutline } from "react-icons/io5";
 import { getConversations } from "@/libs/api/call/message";
 import { getNotifications } from "@/libs/api/call/notification";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getSocket } from "@/libs/socket";
 
 const Component_SidebarMobile = (): React.JSX.Element => {
   const MENU = [
@@ -56,6 +57,7 @@ const Component_SidebarMobile = (): React.JSX.Element => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const queryClient = useQueryClient();
 
   const { data: notifData } = useQuery({
     queryKey: ["notifications"],
@@ -64,8 +66,21 @@ const Component_SidebarMobile = (): React.JSX.Element => {
       return response.data;
     },
     enabled: Boolean(localStorage.getItem("token")),
-    refetchInterval: 10000,
   });
+
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const onNewNotification = () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    };
+
+    socket.on("new_notification", onNewNotification);
+    return () => {
+      socket.off("new_notification", onNewNotification);
+    };
+  }, [queryClient]);
   const unreadCount = notifData?.unreadCount ?? 0;
 
   const { data: msgData } = useQuery({
