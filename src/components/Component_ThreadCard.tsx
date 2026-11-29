@@ -24,7 +24,6 @@ interface IThreadCardProps {
 
 const Component_ThreadCard: React.FC<IThreadCardProps> = ({
   thread,
-  isProfile,
   userId,
   isReply,
   callback,
@@ -142,8 +141,11 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                 callback={getThreadFunc}
               />
             ) : null}
-            {isProfile && userId === myId ? (
-              <Modal_DeleteThread threadId={thread.id} />
+            {thread.userId === myId ? (
+              <Modal_DeleteThread
+                threadId={thread.id}
+                callback={getThreadFunc}
+              />
             ) : null}
           </Flex>
         </Flex>

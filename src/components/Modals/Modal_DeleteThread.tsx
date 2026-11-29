@@ -1,11 +1,14 @@
 import {
+  Box,
   Button,
+  Flex,
   Modal,
   ModalBody,
   ModalCloseButton,
   ModalContent,
   ModalHeader,
   ModalOverlay,
+  Text,
   useDisclosure,
 } from "@chakra-ui/react";
 import React from "react";
@@ -14,70 +17,106 @@ import { GoTrash } from "react-icons/go";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { getMyProfileAsync } from "@/store/async/profile";
 import { getMyThreadAsync } from "@/store/async/thread";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-toastify";
 
-interface IThreadPostProps {
+interface IThreadDeleteProps {
   threadId?: number;
+  callback?: () => void;
 }
 
-const Modal_DeleteThread: React.FC<IThreadPostProps> = ({ threadId }) => {
+const Modal_DeleteThread: React.FC<IThreadDeleteProps> = ({
+  threadId,
+  callback,
+}) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const initialRef = React.useRef(null);
-  const finalRef = React.useRef(null);
   const dispatch = useAppDispatch();
+  const queryClient = useQueryClient();
 
   const profile = useAppSelector((state) => state.auth.user);
 
-  const handleDeleteThread = async () => {
-    try {
-      await deleteThread(Number(threadId));
+  const mutation = useMutation({
+    mutationFn: () => deleteThread(Number(threadId)),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["threads"] }),
+        queryClient.invalidateQueries({ queryKey: ["replies"] }),
+        queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
+        queryClient.invalidateQueries({ queryKey: ["hashtag-threads"] }),
+        queryClient.invalidateQueries({ queryKey: ["trending-hashtags"] }),
+      ]);
       await dispatch(getMyProfileAsync());
       if (profile?.id) {
-        await dispatch(getMyThreadAsync(profile?.id));
+        await dispatch(getMyThreadAsync(profile.id));
       }
-
+      if (callback) callback();
+      toast.success("Thread deleted");
       onClose();
-    } catch (error) {
-      console.log(error);
-    }
-  };
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || "Failed to delete thread");
+    },
+  });
 
   return (
     <>
-      <GoTrash
-        onClick={onOpen}
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-end",
-          cursor: "pointer",
+      <Box
+        as="button"
+        type="button"
+        onClick={(e: React.MouseEvent) => {
+          e.stopPropagation();
+          onOpen();
         }}
-      />
-
-      <Modal
-        initialFocusRef={initialRef}
-        finalFocusRef={finalRef}
-        isOpen={isOpen}
-        onClose={onClose}
+        color="gray.400"
+        _hover={{ color: "#e11616" }}
+        cursor="pointer"
+        display="flex"
+        alignItems="center"
+        aria-label="Delete thread"
       >
+        <GoTrash size={16} />
+      </Box>
+
+      <Modal isOpen={isOpen} onClose={onClose} isCentered>
         <ModalOverlay />
-        <ModalContent bg="var(--circle-input)" borderRadius={"12px"}>
-          <ModalHeader color="var(--circle-text)">
-            Are you sure to delete this thread?
-          </ModalHeader>
+        <ModalContent
+          bg="var(--circle-card)"
+          borderRadius="12px"
+          border="1px solid var(--circle-border)"
+        >
+          <ModalHeader color="var(--circle-text)">Delete Thread</ModalHeader>
           <ModalCloseButton color="var(--circle-text)" />
           <ModalBody pb={6}>
-            <Button
-              type="submit"
-              bg="#e11616"
-              mr={3}
-              width={"100%"}
-              borderRadius="30px"
-              color="white"
-              _hover={{ bg: "#c51111" }}
-              onClick={handleDeleteThread}
-            >
-              Delete now
-            </Button>
+            <Text color="gray.400" mb={5} fontSize="sm">
+              This action cannot be undone. Are you sure you want to delete this
+              thread?
+            </Text>
+            <Flex gap={3}>
+              <Button
+                type="button"
+                variant="outline"
+                borderColor="gray.500"
+                color="var(--circle-text)"
+                width="50%"
+                borderRadius="30px"
+                _hover={{ bg: "var(--circle-input)" }}
+                onClick={onClose}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                bg="#e11616"
+                width="50%"
+                borderRadius="30px"
+                color="white"
+                _hover={{ bg: "#c51111" }}
+                isLoading={mutation.isPending}
+                onClick={() => mutation.mutate()}
+              >
+                Delete
+              </Button>
+            </Flex>
           </ModalBody>
         </ModalContent>
       </Modal>
