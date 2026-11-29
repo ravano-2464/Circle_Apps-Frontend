@@ -14,6 +14,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { store } from "./store";
 import { LanguageProvider } from "./libs/i18n/LanguageContext";
+import Component_ErrorBoundary from "./components/Component_ErrorBoundary";
 
 const queryClient = new QueryClient();
 
@@ -77,7 +78,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <LanguageProvider>
           <BrowserRouter>
             <Provider store={store}>
-              <App />
+              <Component_ErrorBoundary>
+                <App />
+              </Component_ErrorBoundary>
               <ToastContainer position="top-right" />
             </Provider>
           </BrowserRouter>

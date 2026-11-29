@@ -1,11 +1,12 @@
 import React, { lazy, Suspense, useEffect } from "react";
-import { Navigate, Outlet, Route, Routes, useNavigate } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Flex, Spinner } from "@chakra-ui/react";
 import { useDispatch } from "react-redux";
 import "@fontsource/raleway";
 import Layout from "./layouts/Layout";
 import { SET_AUTH_ERROR, SET_LOGIN } from "./store/slice/auth";
 import { getProfile } from "./libs/api/call/profile";
+import Component_ErrorBoundary from "./components/Component_ErrorBoundary";
 
 const Home = lazy(() => import("@/pages/Page_Home"));
 const Search = lazy(() => import("./pages/Page_Search"));
@@ -49,6 +50,7 @@ const PageLoader = () => (
 const App: React.FC = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const checkToken = React.useCallback(async () => {
     try {
@@ -66,7 +68,8 @@ const App: React.FC = () => {
     checkToken();
   }, [checkToken]);
   return (
-    <Suspense fallback={<PageLoader />}>
+    <Component_ErrorBoundary resetKey={location.pathname}>
+      <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/" element={<IsLogin />}>
           <Route path="/" element={<Layout isFull={true} />}>
@@ -94,7 +97,8 @@ const App: React.FC = () => {
           <Route path="register" element={<Page_Register />} />
         </Route>
       </Routes>
-    </Suspense>
+      </Suspense>
+    </Component_ErrorBoundary>
   );
 };
 
