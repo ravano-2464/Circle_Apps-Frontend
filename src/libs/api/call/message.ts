@@ -1,0 +1,71 @@
+import { API } from "..";
+
+export interface IDirectMessage {
+  id: number;
+  content: string;
+  senderId: number;
+  receiverId: number;
+  isRead: boolean;
+  createdAt: string;
+  sender?: {
+    id: number;
+    username: string;
+    fullname: string;
+    profile?: { avatar?: string | null } | null;
+  };
+}
+
+export interface IConversationSummary {
+  partner: {
+    id: number;
+    username: string;
+    fullname: string;
+    profile?: { avatar?: string | null } | null;
+  };
+  lastMessage: {
+    id: number;
+    content: string;
+    senderId: number;
+    createdAt: string;
+  };
+  unreadCount: number;
+}
+
+const getAuthHeaders = () => ({
+  Authorization: `Bearer ${localStorage.getItem("token")}`,
+});
+
+export const getConversations = async () => {
+  return await API.get<{
+    status: boolean;
+    message: string;
+    data: IConversationSummary[];
+    totalUnread: number;
+  }>("messages/conversations", {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const getMessagesWithUser = async (partnerId: number) => {
+  return await API.get<{
+    status: boolean;
+    message: string;
+    partner: IConversationSummary["partner"] | null;
+    data: IDirectMessage[];
+  }>(`messages/${partnerId}`, {
+    headers: getAuthHeaders(),
+  });
+};
+
+export const sendDirectMessage = async (
+  receiverId: number,
+  content: string
+) => {
+  return await API.post(
+    "messages",
+    { receiverId, content },
+    {
+      headers: getAuthHeaders(),
+    }
+  );
+};

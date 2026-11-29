@@ -2,7 +2,7 @@ import { Box, Flex, Text, Link, Image, useBreakpointValue, useDisclosure } from 
 import React, { useEffect } from "react";
 import { BiLogOut } from "react-icons/bi";
 import { BsPersonCircle } from "react-icons/bs";
-import { FaHome, FaRegBell, FaRegBookmark, FaRegHeart } from "react-icons/fa";
+import { FaHome, FaRegBell, FaRegBookmark, FaRegEnvelope, FaRegHeart } from "react-icons/fa";
 import { MdPersonSearch } from "react-icons/md";
 import { Link as ReactRouterLink, useNavigate, useLocation } from "react-router-dom";
 import { Link as ChakraLink } from "@chakra-ui/react";
@@ -12,6 +12,7 @@ import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
 import { getThreads } from "@/libs/api/call/thread";
 import { getNotifications } from "@/libs/api/call/notification";
+import { getConversations } from "@/libs/api/call/message";
 import { useQuery } from "@tanstack/react-query";
 
 const Component_Sidebar = (): React.JSX.Element => {
@@ -42,6 +43,11 @@ const Component_Sidebar = (): React.JSX.Element => {
       icon: <FaRegBookmark />,
     },
     {
+      title: "Messages",
+      link: "/messages",
+      icon: <FaRegEnvelope />,
+    },
+    {
       title: "Profile",
       link: `/my-profile`,
       icon: <BsPersonCircle />,
@@ -63,6 +69,17 @@ const Component_Sidebar = (): React.JSX.Element => {
     refetchInterval: 10000,
   });
   const unreadCount = notifData?.unreadCount ?? 0;
+
+  const { data: msgData } = useQuery({
+    queryKey: ["conversations"],
+    queryFn: async () => {
+      const response = await getConversations();
+      return response.data;
+    },
+    enabled: Boolean(localStorage.getItem("token")),
+    refetchInterval: 10000,
+  });
+  const unreadMessages = msgData?.totalUnread ?? 0;
 
   const handleLogout = () => {
     onClose();
@@ -148,6 +165,21 @@ const Component_Sidebar = (): React.JSX.Element => {
                   lineHeight="1"
                 >
                   {unreadCount}
+                </Box>
+              )}
+              {menu.link === "/messages" && unreadMessages > 0 && (
+                <Box
+                  ml={2}
+                  px={1.5}
+                  py={0.5}
+                  fontSize="11px"
+                  fontWeight="bold"
+                  borderRadius="full"
+                  bg="#04a51e"
+                  color="white"
+                  lineHeight="1"
+                >
+                  {unreadMessages}
                 </Box>
               )}
             </ChakraLink>

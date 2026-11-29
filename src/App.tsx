@@ -16,6 +16,7 @@ import Page_MyProfile from "./pages/Page_MyProfile";
 import Page_Notifications from "./pages/Page_Notifications";
 import Page_Bookmarks from "./pages/Page_Bookmarks";
 import Page_Hashtag from "./pages/Page_Hashtag";
+import Page_Messages from "./pages/Page_Messages";
 import { useDispatch } from "react-redux";
 import Page_ThreadImageDetail from "./pages/Page_ThreadImageDetail";
 import Page_Login from "./pages/Page_Login";
@@ -87,6 +88,8 @@ const App: React.FC = () => {
           <Route path="notifications" element={<Page_Notifications />} />
           <Route path="bookmarks" element={<Page_Bookmarks />} />
           <Route path="hashtag/:tag" element={<Page_Hashtag />} />
+          <Route path="messages" element={<Page_Messages />} />
+          <Route path="messages/:userId" element={<Page_Messages />} />
         </Route>
         <Route path="/" element={<Layout isFull={false} />}>
           <Route path="my-profile" element={<Page_MyProfile />} />

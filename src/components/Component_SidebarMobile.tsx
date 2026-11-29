@@ -8,7 +8,8 @@ import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
 import { getThreads } from "@/libs/api/call/thread";
 // import { IThread } from "@/type/app";
-import { IoBookmarkOutline, IoHeartOutline, IoHomeOutline, IoLogOutOutline, IoNotificationsOutline, IoPersonOutline, IoSearchOutline } from "react-icons/io5";
+import { IoBookmarkOutline, IoHeartOutline, IoHomeOutline, IoLogOutOutline, IoMailOutline, IoNotificationsOutline, IoPersonOutline, IoSearchOutline } from "react-icons/io5";
+import { getConversations } from "@/libs/api/call/message";
 import { getNotifications } from "@/libs/api/call/notification";
 import { useQuery } from "@tanstack/react-query";
 
@@ -35,6 +36,10 @@ const Component_SidebarMobile = (): React.JSX.Element => {
       icon: <IoBookmarkOutline />,
     },
     {
+      link: "/messages",
+      icon: <IoMailOutline />,
+    },
+    {
       link: `/my-profile`,
       icon: <IoPersonOutline />,
     },
@@ -59,6 +64,17 @@ const Component_SidebarMobile = (): React.JSX.Element => {
     refetchInterval: 10000,
   });
   const unreadCount = notifData?.unreadCount ?? 0;
+
+  const { data: msgData } = useQuery({
+    queryKey: ["conversations"],
+    queryFn: async () => {
+      const response = await getConversations();
+      return response.data;
+    },
+    enabled: Boolean(localStorage.getItem("token")),
+    refetchInterval: 10000,
+  });
+  const unreadMessages = msgData?.totalUnread ?? 0;
 
   const handleLogout = () => {
     onClose();
@@ -118,6 +134,17 @@ const Component_SidebarMobile = (): React.JSX.Element => {
           >
             {menu.icon}
             {menu.link === "/notifications" && unreadCount > 0 && (
+              <Box
+                position="absolute"
+                top="-2px"
+                right="-4px"
+                w="10px"
+                h="10px"
+                borderRadius="full"
+                bg="#04a51e"
+              />
+            )}
+            {menu.link === "/messages" && unreadMessages > 0 && (
               <Box
                 position="absolute"
                 top="-2px"
