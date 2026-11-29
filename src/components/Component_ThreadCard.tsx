@@ -12,11 +12,12 @@ import Component_RichThreadText from "./Component_RichThreadText";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import Modal_DeleteThread from "./Modals/Modal_DeleteThread";
 import Modal_EditThread from "./Modals/Modal_EditThread";
+import Modal_ImageLightbox from "./Modals/Modal_ImageLightbox";
 import { formatDistanceToNow } from "date-fns";
 import { TfiCommentAlt } from "react-icons/tfi";
 import { getThreads } from "@/libs/api/call/thread";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { getThreadByIdAsync, getThreadReplyAsync } from "@/store/async/thread";
 
 interface IThreadCardProps {
@@ -41,6 +42,11 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { t } = useLanguage();
+  const [lightboxState, setLightboxState] = useState<{
+    isOpen: boolean;
+    images: string[];
+    index: number;
+  }>({ isOpen: false, images: [], index: 0 });
 
   const isPureRepost = Boolean(thread.repostOf && !thread.content);
   const displayThread = isPureRepost && thread.repostOf ? thread.repostOf : thread;
@@ -204,6 +210,16 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                   maxHeight={"300px"}
                   objectFit={"contain"}
                   borderRadius="8px"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxState({
+                      isOpen: true,
+                      images: (displayThread.image || [])
+                        .map((img) => img.image)
+                        .filter((src): src is string => Boolean(src)),
+                      index,
+                    });
+                  }}
                 />
               ))}
           </div>
@@ -246,6 +262,17 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                   maxHeight="200px"
                   objectFit="contain"
                   borderRadius="8px"
+                  cursor="pointer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxState({
+                      isOpen: true,
+                      images: (thread.repostOf?.image || [])
+                        .map((img) => img.image)
+                        .filter((src): src is string => Boolean(src)),
+                      index: 0,
+                    });
+                  }}
                 />
               )}
             </Box>
@@ -283,6 +310,14 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
           )}
         </Flex>
       </Box>
+      <Modal_ImageLightbox
+        isOpen={lightboxState.isOpen}
+        images={lightboxState.images}
+        initialIndex={lightboxState.index}
+        onClose={() =>
+          setLightboxState((prev) => ({ ...prev, isOpen: false }))
+        }
+      />
     </Flex>
   );
 };

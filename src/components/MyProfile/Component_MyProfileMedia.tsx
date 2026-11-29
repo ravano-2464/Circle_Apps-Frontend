@@ -1,20 +1,22 @@
 import { getMyThreads } from "@/libs/api/call/thread";
-import { AspectRatio, Image} from "@chakra-ui/react";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { AspectRatio, Image } from "@chakra-ui/react";
+import React, { useEffect, useMemo, useState } from "react";
+import Modal_ImageLightbox from "../Modals/Modal_ImageLightbox";
 
 interface IProps {
   userId: number;
-  image?: [];
+  image?: IImage[];
 }
 
 interface IImage {
+  id?: number;
   image: string;
 }
 
 const Component_MyProfileMedia: React.FC<IProps> = () => {
   const [threadUser, setThreadUser] = useState<IProps[]>([]);
-  const navigate = useNavigate();
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   const getThreadByUserIdFunc = async () => {
     try {
@@ -29,30 +31,58 @@ const Component_MyProfileMedia: React.FC<IProps> = () => {
     getThreadByUserIdFunc();
   }, []);
 
+  const allImages = useMemo(
+    () =>
+      threadUser.flatMap((post) =>
+        (post.image || []).map((img) => img.image)
+      ),
+    [threadUser]
+  );
+
+  let runningIndex = 0;
+
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "auto auto auto",
-        gap: "4px",
-      }}
-    >
-      {threadUser?.map((post) => (
-        <>
-          {post &&
-            post.image &&
-            post.image.map((img: IImage) => (
-              <AspectRatio ratio={16 / 9}>
-                <Image
-                  cursor={"pointer"}
-                  src={img.image}
-                  onClick={() => navigate(`../image/${post.userId}`)}
-                />
-              </AspectRatio>
-            ))}
-        </>
-      ))}
-    </div>
+    <>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "auto auto auto",
+          gap: "4px",
+        }}
+      >
+        {threadUser?.map((post, postIdx) => (
+          <React.Fragment key={post.userId ?? postIdx}>
+            {post?.image?.map((img: IImage, idx: number) => {
+              const currentIdx = runningIndex++;
+              return (
+                <AspectRatio
+                  key={img.id ?? `${postIdx}-${idx}`}
+                  ratio={16 / 9}
+                >
+                  <Image
+                    cursor="pointer"
+                    objectFit="cover"
+                    src={img.image}
+                    _hover={{ opacity: 0.85 }}
+                    onClick={() => {
+                      setLightboxIndex(currentIdx);
+                      setLightboxOpen(true);
+                    }}
+                  />
+                </AspectRatio>
+              );
+            })}
+          </React.Fragment>
+        ))}
+      </div>
+
+      <Modal_ImageLightbox
+        isOpen={lightboxOpen}
+        images={allImages}
+        initialIndex={lightboxIndex}
+        onClose={() => setLightboxOpen(false)}
+      />
+    </>
   );
 };
 
