@@ -84,3 +84,9 @@ export const getFollowingThreads = async (page = 1, limit = 10) => {
     },
   });
 };
+
+export const searchThreads = async (query: string, mediaOnly = false) => {
+  return await API.get("search-threads", {
+    params: { query, media: mediaOnly },
+  });
+};

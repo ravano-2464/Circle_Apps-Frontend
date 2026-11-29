@@ -1,45 +1,37 @@
 import SearchIcon from "@/assets/iconsSvg/SearchIcon";
 import {
   Box,
+  Flex,
   Heading,
   Input,
   InputGroup,
   InputLeftElement,
+  Spinner,
+  Tab,
+  TabList,
+  Tabs,
   Text,
   useBreakpointValue,
 } from "@chakra-ui/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { searchUsers } from "@/libs/api/call/user";
+import { searchThreads } from "@/libs/api/call/thread";
 import Component_UserCard from "@/components/Component_UserCard";
-import { IUser } from "@/type/app";
+import Component_ThreadCard from "@/components/Component_ThreadCard";
+import { IThread, IUser } from "@/type/app";
 import nav from "../../src/css/home.module.css";
 import { useAppSelector } from "@/store";
 
+type SearchTab = "users" | "threads" | "media";
+
 const Page_Search = () => {
   const [query, setQuery] = useState("");
-  const [users, setUsers] = useState<IUser[]>([])
+  const [activeTab, setActiveTab] = useState<SearchTab>("users");
+  const [users, setUsers] = useState<IUser[]>([]);
+  const [threads, setThreads] = useState<IThread[]>([]);
+  const [loading, setLoading] = useState(false);
   const [searchStatus, setSearchStatus] = useState("");
-  const {user:loginUser} = useAppSelector(state=> state.auth)
-
-  
-
-  const handleSearch = async (searchQuery: string) => {
-    try {
-      console.log(searchQuery);
-      const foundUsers = await searchUsers(query);
-      if (foundUsers.data.length === 0) {
-        setSearchStatus("User tidak ditemukan");
-        setUsers([]);
-      } else {
-        const tempUsers:IUser[] = foundUsers.data.data
-        const filteredUser:IUser[] = loginUser ? tempUsers?.filter(usr => usr.id !== loginUser?.id) : []
-        setUsers(filteredUser);
-        setSearchStatus("");
-      }
-    } catch (error) {
-      console.error("Error searching users:", error);
-    }
-  };
+  const { user: loginUser } = useAppSelector((state) => state.auth);
 
   const isLargeScreen = useBreakpointValue({
     base: false,
@@ -47,68 +39,231 @@ const Page_Search = () => {
     lg: true,
   });
 
-  const handleChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const searchQuery = event.target.value;
-    setQuery(searchQuery);
-    if (searchQuery === "") {
-      setSearchStatus("Silahkan cari user");
+  const executeSearch = async (
+    searchQuery: string,
+    tab: SearchTab,
+    isCancelled?: () => boolean
+  ) => {
+    const trimmed = searchQuery.trim();
+
+    if (tab === "users") {
+      if (!trimmed) {
+        setUsers([]);
+        setSearchStatus("Silahkan cari user berdasarkan nama atau username");
+        return;
+      }
+      setLoading(true);
       setUsers([]);
-    } else {
-      await handleSearch(searchQuery);
+      setSearchStatus("");
+      try {
+        const foundUsers = await searchUsers(trimmed);
+        if (isCancelled?.()) return;
+        const tempUsers: IUser[] = foundUsers.data?.data ?? [];
+        const filteredUsers: IUser[] = loginUser
+          ? tempUsers.filter((usr) => usr.id !== loginUser.id)
+          : tempUsers;
+        setUsers(filteredUsers);
+        setSearchStatus(
+          filteredUsers.length === 0
+            ? `User "${trimmed}" tidak ditemukan.`
+            : ""
+        );
+      } catch (error) {
+        console.error("Error searching users:", error);
+        if (!isCancelled?.()) {
+          setUsers([]);
+          setSearchStatus("Gagal mencari user. Coba lagi.");
+        }
+      } finally {
+        if (!isCancelled?.()) setLoading(false);
+      }
+      return;
+    }
+
+    if (!trimmed && tab === "threads") {
+      setThreads([]);
+      setSearchStatus("Silahkan cari thread berdasarkan teks atau #hashtag");
+      return;
+    }
+
+    setLoading(true);
+    setThreads([]);
+    setSearchStatus("");
+    try {
+      const response = await searchThreads(trimmed, tab === "media");
+      if (isCancelled?.()) return;
+      const foundThreads: IThread[] = response.data?.data ?? [];
+      setThreads(foundThreads);
+      setSearchStatus(
+        foundThreads.length === 0
+          ? tab === "media"
+            ? trimmed
+              ? `Thread media dengan kata kunci "${trimmed}" tidak ditemukan.`
+              : "Belum ada thread dengan media."
+            : `Thread dengan kata kunci "${trimmed}" tidak ditemukan.`
+          : ""
+      );
+    } catch (error) {
+      console.error("Error searching threads:", error);
+      if (!isCancelled?.()) {
+        setThreads([]);
+        setSearchStatus("Gagal mencari thread. Coba lagi.");
+      }
+    } finally {
+      if (!isCancelled?.()) setLoading(false);
     }
   };
+
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      executeSearch(query, activeTab, () => cancelled);
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query, activeTab]);
 
   return (
     <Box minHeight={"100vh"} bg={"brand.900"}>
       <div className={nav.navv}>
-        <Box
-          padding={isLargeScreen ? "24px 16px 16px" : "16px"}
-          borderBottom="1px solid #424242"
-          bg="#1d1d1d"
-        >
-          <Heading
-            color="white"
-            fontSize={isLargeScreen ? "22px" : "18px"}
-            marginTop="8px"
-            marginBottom="12px"
-            fontWeight="semibold"
-            textAlign={isLargeScreen ? "left" : "center"}
-          >
-            Search User
-          </Heading>
-          <InputGroup marginBottom={"20px"}>
-            <InputLeftElement pointerEvents="none" paddingLeft="12px">
-              <SearchIcon />
-            </InputLeftElement>
-            <Input
-              type="text"
-              placeholder="Search"
-              color={"white"}
-              borderRadius={"24px"}
-              border={"none"}
-              bg={"#424242"}
-              paddingLeft="48px"
-              focusBorderColor={"transparent"}
-              value={query}
-              onChange={handleChange}
-            />
-          </InputGroup>
-
-          {searchStatus && <Text color="gray">{searchStatus}</Text>}
-
-          <Box>
-            {users.map((user, index) => (
-              <Component_UserCard
-                key={index}
-                fullname={user.fullname}
-                username={user.username}
-                avatar={user.profile?.avatar || ""}
-                followingId={user.id}
+        <Box padding={isLargeScreen ? "24px 0 0" : "16px 0 0"} bg="#1d1d1d">
+          <Box px={4}>
+            <Heading
+              color="white"
+              fontSize={isLargeScreen ? "22px" : "18px"}
+              marginTop="8px"
+              marginBottom="12px"
+              fontWeight="semibold"
+              textAlign={isLargeScreen ? "left" : "center"}
+            >
+              Search
+            </Heading>
+            <InputGroup marginBottom={"16px"}>
+              <InputLeftElement pointerEvents="none" paddingLeft="12px">
+                <SearchIcon />
+              </InputLeftElement>
+              <Input
+                type="text"
+                placeholder={
+                  activeTab === "users"
+                    ? "Search users..."
+                    : activeTab === "threads"
+                    ? "Search threads or #hashtags..."
+                    : "Search media threads..."
+                }
+                color={"white"}
+                borderRadius={"24px"}
+                border={"none"}
+                bg={"#424242"}
+                paddingLeft="48px"
+                focusBorderColor={"transparent"}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
               />
-            ))}
+            </InputGroup>
           </Box>
+
+          <Tabs
+            index={activeTab === "users" ? 0 : activeTab === "threads" ? 1 : 2}
+            onChange={(index) =>
+              setActiveTab(
+                index === 0 ? "users" : index === 1 ? "threads" : "media"
+              )
+            }
+            variant="unstyled"
+            width="100%"
+            color="white"
+          >
+            <TabList borderBottom="1px solid #424242" mb={0}>
+              <Tab
+                width="33.33%"
+                fontWeight="bold"
+                fontSize="14px"
+                py={3}
+                color="gray.400"
+                borderBottom="3px solid transparent"
+                _selected={{
+                  color: "white",
+                  borderBottom: "3px solid #04a51e",
+                }}
+              >
+                Users
+              </Tab>
+              <Tab
+                width="33.33%"
+                fontWeight="bold"
+                fontSize="14px"
+                py={3}
+                color="gray.400"
+                borderBottom="3px solid transparent"
+                _selected={{
+                  color: "white",
+                  borderBottom: "3px solid #04a51e",
+                }}
+              >
+                Threads
+              </Tab>
+              <Tab
+                width="33.33%"
+                fontWeight="bold"
+                fontSize="14px"
+                py={3}
+                color="gray.400"
+                borderBottom="3px solid transparent"
+                _selected={{
+                  color: "white",
+                  borderBottom: "3px solid #04a51e",
+                }}
+              >
+                Media
+              </Tab>
+            </TabList>
+          </Tabs>
         </Box>
       </div>
+
+      {loading ? (
+        <Flex justifyContent="center" py={10}>
+          <Spinner color="#04a51e" size="lg" />
+        </Flex>
+      ) : (
+        <Box>
+          {searchStatus && (
+            <Flex justifyContent="center" alignItems="center" py={12} px={4}>
+              <Text color="gray.400" fontSize="sm" textAlign="center">
+                {searchStatus}
+              </Text>
+            </Flex>
+          )}
+
+          {activeTab === "users" ? (
+            <Box px={4} py={2}>
+              {users.map((user, index) => (
+                <Component_UserCard
+                  key={user.id ?? index}
+                  fullname={user.fullname}
+                  username={user.username}
+                  avatar={user.profile?.avatar || ""}
+                  followingId={user.id}
+                />
+              ))}
+            </Box>
+          ) : (
+            threads.map((thread) => (
+              <Component_ThreadCard
+                key={thread.id}
+                thread={thread}
+                isProfile={false}
+                userId={thread.userId as number}
+                isReply={false}
+                callback={() => executeSearch(query, activeTab)}
+              />
+            ))
+          )}
+        </Box>
+      )}
     </Box>
   );
 };

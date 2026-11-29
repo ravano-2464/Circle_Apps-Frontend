@@ -32,7 +32,9 @@ export const getAllUser = async (token: string) => {
 }
 
 export const searchUsers = async (query: string) => {
-  return await API.get(`search-user?query=${query}`)
+  return await API.get("search-user", {
+    params: { query },
+  });
 }
 
 export const getUserDetail = async (userId: string) => {
