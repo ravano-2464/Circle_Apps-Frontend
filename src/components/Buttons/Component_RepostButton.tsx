@@ -22,6 +22,11 @@ import { FaQuoteRight, FaRetweet } from "react-icons/fa";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { repostThread } from "@/libs/api/call/thread";
+import {
+  optimisticallyAdjustThreadCount,
+  rollbackThreadQueries,
+  ThreadQueriesSnapshot,
+} from "@/libs/optimisticThreads";
 import { IThread } from "@/type/app";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 
@@ -51,17 +56,30 @@ const Component_RepostButton: React.FC<IRepostButtonProps> = ({
 
   const repostMutation = useMutation({
     mutationFn: (content?: string) => repostThread(Number(thread.id), content),
-    onSuccess: async (res) => {
-      await invalidateAll();
+    onMutate: async () => {
+      const previousThreads: ThreadQueriesSnapshot =
+        await optimisticallyAdjustThreadCount(
+          queryClient,
+          Number(thread.id),
+          "reposts",
+          1
+        );
+      return { previousThreads };
+    },
+    onSuccess: (res) => {
       toast.success(res.data?.message || "Reposted");
       setQuoteText("");
       onClose();
     },
-    onError: (error: unknown) => {
+    onError: (error: unknown, _vars, context) => {
+      rollbackThreadQueries(queryClient, context?.previousThreads);
       const msg =
         (error as { response?: { data?: { message?: string } } })?.response
           ?.data?.message || "Failed to repost";
       toast.error(msg);
+    },
+    onSettled: async () => {
+      await invalidateAll();
     },
   });
 

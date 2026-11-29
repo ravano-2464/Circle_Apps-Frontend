@@ -6,30 +6,74 @@ import { getFollowingAsync } from "@/store/async/follow";
 import { getMyProfileAsync } from "@/store/async/profile";
 import { getUserSuggestAsync } from "@/store/async/user";
 import { Box, Button } from "@chakra-ui/react";
-import { useQueryClient } from "@tanstack/react-query";
-import React, { useCallback, useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import React, { useEffect } from "react";
+import { toast } from "react-toastify";
 
 interface IFollowButtonProps {
   followingId: number;
   callback?: () => void;
 }
 
+interface FollowStatusResponse {
+  data: unknown | null;
+  isFollowedBy?: boolean;
+}
+
 const Component_FollowButton: React.FC<IFollowButtonProps> = ({
   followingId,
   callback,
 }) => {
-  const [postFollow, setPostFollow] = useState<boolean>(false);
-  const [isFollowedBy, setIsFollowedBy] = useState<boolean>(false);
-  const [followTrigger, setFollowTrigger] = useState<boolean>(false);
-
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
 
-  const handleFollow = async () => {
-    try {
-      await follow(followingId);
-      setFollowTrigger((prev) => !prev);
+  const { data } = useQuery<FollowStatusResponse>({
+    queryKey: ["follow-status", followingId],
+    queryFn: async () => {
+      const res = await getFollowingById(followingId);
+      return res.data;
+    },
+    enabled: Boolean(followingId && localStorage.getItem("token")),
+  });
 
+  const postFollow = Boolean(data?.data !== null && data?.data !== undefined);
+  const isFollowedBy = Boolean(data?.isFollowedBy);
+
+  const followMutation = useMutation({
+    mutationFn: () => follow(followingId),
+    onMutate: async () => {
+      await queryClient.cancelQueries({
+        queryKey: ["follow-status", followingId],
+      });
+      const previousStatus = queryClient.getQueryData<FollowStatusResponse>([
+        "follow-status",
+        followingId,
+      ]);
+
+      const wasFollowing = Boolean(
+        previousStatus?.data !== null && previousStatus?.data !== undefined
+      );
+
+      queryClient.setQueryData<FollowStatusResponse>(
+        ["follow-status", followingId],
+        (old) => ({
+          ...old,
+          data: wasFollowing ? null : { followingId },
+        })
+      );
+
+      return { previousStatus };
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previousStatus !== undefined) {
+        queryClient.setQueryData(
+          ["follow-status", followingId],
+          context.previousStatus
+        );
+      }
+      toast.error("Failed to update follow status");
+    },
+    onSuccess: async () => {
       await Promise.all([
         dispatch(getProfileAsync()),
         dispatch(getMyProfileAsync()),
@@ -41,27 +85,13 @@ const Component_FollowButton: React.FC<IFollowButtonProps> = ({
       if (callback) {
         callback();
       }
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const getFollowers = useCallback(async () => {
-    if (!followingId) return;
-    try {
-      const res = await getFollowingById(followingId);
-      const response = res.data.data;
-
-      setPostFollow(response !== null);
-      setIsFollowedBy(Boolean(res.data.isFollowedBy));
-    } catch (error) {
-      console.log(error);
-    }
-  }, [followingId]);
-
-  useEffect(() => {
-    getFollowers();
-  }, [followTrigger, getFollowers]);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["follow-status", followingId],
+      });
+    },
+  });
 
   useEffect(() => {
     const socket = getSocket();
@@ -75,7 +105,9 @@ const Component_FollowButton: React.FC<IFollowButtonProps> = ({
         payload.followerId === followingId ||
         payload.followingId === followingId
       ) {
-        getFollowers();
+        queryClient.invalidateQueries({
+          queryKey: ["follow-status", followingId],
+        });
       }
     };
 
@@ -83,7 +115,7 @@ const Component_FollowButton: React.FC<IFollowButtonProps> = ({
     return () => {
       socket.off("follow_updated", onFollowUpdated);
     };
-  }, [getFollowers, followingId]);
+  }, [followingId, queryClient]);
 
   const buttonLabel = postFollow
     ? "Unfollow"
@@ -102,7 +134,7 @@ const Component_FollowButton: React.FC<IFollowButtonProps> = ({
         backgroundColor={postFollow ? "transparent" : "#00a013"}
         height={"32px"}
         _hover={{ backgroundColor: "#028311", color: "white" }}
-        onClick={handleFollow}
+        onClick={() => followMutation.mutate()}
       >
         {buttonLabel}
       </Button>

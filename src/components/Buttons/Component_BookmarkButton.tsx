@@ -30,15 +30,45 @@ const Component_BookmarkButton: React.FC<IBookmarkButtonProps> = ({
 
   const mutation = useMutation({
     mutationFn: () => toggleBookmark(threadId),
+    onMutate: async () => {
+      await queryClient.cancelQueries({
+        queryKey: ["bookmark-status", threadId],
+      });
+      const previousStatus = queryClient.getQueryData<{ isBookmarked?: boolean }>([
+        "bookmark-status",
+        threadId,
+      ]);
+
+      queryClient.setQueryData(
+        ["bookmark-status", threadId],
+        (old: { isBookmarked?: boolean } | undefined) => ({
+          ...old,
+          isBookmarked: !old?.isBookmarked,
+        })
+      );
+
+      return { previousStatus };
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previousStatus !== undefined) {
+        queryClient.setQueryData(
+          ["bookmark-status", threadId],
+          context.previousStatus
+        );
+      }
+      toast.error("Failed to update bookmark");
+    },
     onSuccess: (response) => {
-      queryClient.invalidateQueries({ queryKey: ["bookmark-status", threadId] });
-      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
       toast.success(
         response.data?.message ||
           (response.data?.bookmarked
             ? "Thread saved to bookmarks"
             : "Thread removed from bookmarks")
       );
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["bookmark-status", threadId] });
+      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
     },
   });
 
@@ -54,7 +84,7 @@ const Component_BookmarkButton: React.FC<IBookmarkButtonProps> = ({
       alignItems="center"
       cursor="pointer"
       color={isBookmarked ? "#04a51e" : "gray"}
-      _hover={{ color: isBookmarked ? "#05c424" : "white" }}
+      _hover={{ color: isBookmarked ? "#05c424" : "var(--circle-text)" }}
       aria-label={isBookmarked ? "Remove bookmark" : "Save bookmark"}
     >
       {isBookmarked ? <FaBookmark size={16} /> : <FaRegBookmark size={16} />}
