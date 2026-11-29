@@ -12,9 +12,11 @@ import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import Modal_EditProfile from "./Modals/Modal_EditProfile";
 import { useEffect } from "react";
 import { getMyProfileAsync } from "@/store/async/profile";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 export default function Component_ProfileCard(): React.JSX.Element {
   const profile = useAppSelector((state: RootState) => state.auth.user);
+  const { t } = useLanguage();
 
   const dispatch = useAppDispatch();
 
@@ -37,7 +39,7 @@ export default function Component_ProfileCard(): React.JSX.Element {
           marginTop="4px"
           fontSize="18px"
         >
-          My Profile
+          {t("myProfile")}
         </Text>
         <Box>
           <Image

@@ -16,6 +16,7 @@ import { FiEdit2 } from "react-icons/fi";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { updateThread } from "@/libs/api/call/thread";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 interface IModalEditThreadProps {
   threadId?: number;
@@ -31,6 +32,7 @@ const Modal_EditThread: React.FC<IModalEditThreadProps> = ({
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [content, setContent] = useState(initialContent);
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (isOpen) {
@@ -87,7 +89,7 @@ const Modal_EditThread: React.FC<IModalEditThreadProps> = ({
           borderRadius="12px"
           border="1px solid var(--circle-border)"
         >
-          <ModalHeader color="var(--circle-text)">Edit Thread</ModalHeader>
+          <ModalHeader color="var(--circle-text)">{t("editThreadTitle")}</ModalHeader>
           <ModalCloseButton color="var(--circle-text)" />
           <ModalBody pb={6}>
             <form onSubmit={handleSubmit}>
@@ -99,7 +101,7 @@ const Modal_EditThread: React.FC<IModalEditThreadProps> = ({
                 focusBorderColor="#04a51e"
                 rows={4}
                 mb={4}
-                placeholder="Update your thread..."
+                placeholder={t("editThreadPlaceholder")}
                 required
               />
               <Flex gap={3}>
@@ -113,7 +115,7 @@ const Modal_EditThread: React.FC<IModalEditThreadProps> = ({
                   _hover={{ bg: "var(--circle-input)" }}
                   onClick={onClose}
                 >
-                  Cancel
+                  {t("cancel")}
                 </Button>
                 <Button
                   type="submit"
@@ -125,7 +127,7 @@ const Modal_EditThread: React.FC<IModalEditThreadProps> = ({
                   isLoading={mutation.isPending}
                   isDisabled={!content.trim()}
                 >
-                  Save
+                  {t("save")}
                 </Button>
               </Flex>
             </form>

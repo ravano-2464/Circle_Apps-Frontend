@@ -11,6 +11,8 @@ import { SET_LOGOUT } from "@/store/slice/auth";
 import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
 import Component_ColorModeButton from "./Buttons/Component_ColorModeButton";
+import Component_LanguageButton from "./Buttons/Component_LanguageButton";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 import { toast } from "react-toastify";
 import { getThreads } from "@/libs/api/call/thread";
 import { getNotifications } from "@/libs/api/call/notification";
@@ -18,39 +20,40 @@ import { getConversations } from "@/libs/api/call/message";
 import { useQuery } from "@tanstack/react-query";
 
 const Component_Sidebar = (): React.JSX.Element => {
+  const { t } = useLanguage();
   const MENU = [
     {
-      title: "Home",
+      title: t("home"),
       link: "/",
       icon: <FaHome />,
     },
     {
-      title: "Search",
+      title: t("search"),
       link: "/search",
       icon: <MdPersonSearch />,
     },
     {
-      title: "Follow",
+      title: t("follow"),
       link: "/follow",
       icon: <FaRegHeart />,
     },
     {
-      title: "Notifications",
+      title: t("notifications"),
       link: "/notifications",
       icon: <FaRegBell />,
     },
     {
-      title: "Bookmarks",
+      title: t("bookmarks"),
       link: "/bookmarks",
       icon: <FaRegBookmark />,
     },
     {
-      title: "Messages",
+      title: t("messages"),
       link: "/messages",
       icon: <FaRegEnvelope />,
     },
     {
-      title: "Profile",
+      title: t("profile"),
       link: `/my-profile`,
       icon: <BsPersonCircle />,
     },
@@ -191,6 +194,7 @@ const Component_Sidebar = (): React.JSX.Element => {
         <PostThreadModal callback={getThread} />
       </Flex>
       <Box position={"absolute"} bottom={"32px"}>
+        <Component_LanguageButton />
         <Component_ColorModeButton />
         <Link
           ml={"12px"}
@@ -204,7 +208,7 @@ const Component_Sidebar = (): React.JSX.Element => {
           onClick={onOpen}
         >
           <BiLogOut />
-          <Text marginLeft={"8px"}>Logout</Text>
+          <Text marginLeft={"8px"}>{t("logout")}</Text>
         </Link>
       </Box>
       <Modal_Logout isOpen={isOpen} onClose={onClose} onConfirm={handleLogout} />

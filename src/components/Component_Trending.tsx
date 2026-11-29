@@ -3,6 +3,7 @@ import { Box, Flex, Heading, Spinner, Text } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { getTrendingHashtags } from "@/libs/api/call/thread";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 interface ITrendingTag {
   tag: string;
@@ -11,6 +12,7 @@ interface ITrendingTag {
 
 const Component_Trending: React.FC = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   const { data, isLoading } = useQuery({
     queryKey: ["trending-hashtags"],
@@ -26,7 +28,7 @@ const Component_Trending: React.FC = () => {
   return (
     <Box bg="var(--circle-card)" borderRadius="10px" p={4}>
       <Heading fontSize="16px" color="var(--circle-text)" mb={3} fontWeight="bold">
-        Trending Topics
+        {t("trendingTopics")}
       </Heading>
       {isLoading ? (
         <Flex justifyContent="center" py={4}>
@@ -34,7 +36,7 @@ const Component_Trending: React.FC = () => {
         </Flex>
       ) : trending.length === 0 ? (
         <Text fontSize="xs" color="gray.400">
-          No trending hashtags yet. Use #topic in your threads!
+          {t("noTrending")}
         </Text>
       ) : (
         <Flex flexDir="column" gap={2.5}>

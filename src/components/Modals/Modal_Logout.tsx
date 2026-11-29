@@ -1,4 +1,5 @@
 import React from "react";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 import {
   Button,
   Flex,
@@ -22,15 +23,16 @@ const Modal_Logout: React.FC<IModalLogoutProps> = ({
   onClose,
   onConfirm,
 }) => {
+  const { t } = useLanguage();
   return (
     <Modal isOpen={isOpen} onClose={onClose} isCentered>
       <ModalOverlay />
       <ModalContent bg="var(--circle-card)" borderRadius="12px" border="1px solid var(--circle-border)">
-        <ModalHeader color="var(--circle-text)">Confirm Logout</ModalHeader>
+        <ModalHeader color="var(--circle-text)">{t("confirmLogoutTitle")}</ModalHeader>
         <ModalCloseButton color="var(--circle-text)" />
         <ModalBody pb={6}>
           <Text color="var(--circle-text-muted)" mb={5}>
-            Are you sure you want to log out of your account?
+            {t("confirmLogoutDesc")}
           </Text>
           <Flex gap={3}>
             <Button
@@ -42,7 +44,7 @@ const Modal_Logout: React.FC<IModalLogoutProps> = ({
               _hover={{ bg: "var(--circle-input)" }}
               onClick={onClose}
             >
-              Cancel
+              {t("cancel")}
             </Button>
             <Button
               bg="#e11616"
@@ -52,7 +54,7 @@ const Modal_Logout: React.FC<IModalLogoutProps> = ({
               _hover={{ bg: "#c51111" }}
               onClick={onConfirm}
             >
-              Logout
+              {t("logout")}
             </Button>
           </Flex>
         </ModalBody>

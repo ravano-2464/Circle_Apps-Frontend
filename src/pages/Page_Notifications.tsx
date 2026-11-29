@@ -20,11 +20,13 @@ import {
   markNotificationAsRead,
 } from "@/libs/api/call/notification";
 import nav from "../../src/css/home.module.css";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 const Page_Notifications = (): React.JSX.Element => {
   const isLargeScreen = useBreakpointValue({ base: false, lg: true });
   const padding = useBreakpointValue({ base: "12px", md: "14px", lg: "16px" });
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
@@ -79,11 +81,11 @@ const Page_Notifications = (): React.JSX.Element => {
   const renderActionText = (type: INotificationItem["type"]) => {
     switch (type) {
       case "LIKE":
-        return "liked your thread";
+        return t("likedThread");
       case "REPLY":
-        return "replied to your thread";
+        return t("repliedThread");
       case "FOLLOW":
-        return "started following you";
+        return t("followedYou");
     }
   };
 
@@ -103,7 +105,7 @@ const Page_Notifications = (): React.JSX.Element => {
               fontSize={{ base: "20px", lg: "24px" }}
               fontWeight="semibold"
             >
-              Notifications
+              {t("notificationsTitle")}
             </Heading>
             {unreadCount > 0 && (
               <Button
@@ -115,7 +117,7 @@ const Page_Notifications = (): React.JSX.Element => {
                 isLoading={markAllMutation.isPending}
                 onClick={() => markAllMutation.mutate()}
               >
-                Mark all as read ({unreadCount})
+                {t("markAllRead")} ({unreadCount})
               </Button>
             )}
           </Flex>
@@ -129,8 +131,7 @@ const Page_Notifications = (): React.JSX.Element => {
       ) : notifications.length === 0 ? (
         <Flex justifyContent="center" alignItems="center" py={16} px={4}>
           <Text color="gray.500" fontSize="sm">
-            No notifications yet. When someone likes, replies, or follows you,
-            it will appear here.
+            {t("noNotifications")}
           </Text>
         </Flex>
       ) : (

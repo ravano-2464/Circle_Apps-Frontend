@@ -7,6 +7,7 @@ import { SET_LOGOUT } from "@/store/slice/auth";
 import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
 import Component_ColorModeButton from "./Buttons/Component_ColorModeButton";
+import Component_LanguageButton from "./Buttons/Component_LanguageButton";
 import { toast } from "react-toastify";
 import { getThreads } from "@/libs/api/call/thread";
 // import { IThread } from "@/type/app";
@@ -162,6 +163,7 @@ const Component_SidebarMobile = (): React.JSX.Element => {
         ))}
 
         <PostThreadModal callback={getThread} />
+        <Component_LanguageButton compact />
         <Component_ColorModeButton compact />
         <Link
           display={"flex"}

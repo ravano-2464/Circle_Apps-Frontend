@@ -12,9 +12,11 @@ import Component_ThreadCard from "@/components/Component_ThreadCard";
 import { getMyBookmarks } from "@/libs/api/call/bookmark";
 import { IThread } from "@/type/app";
 import nav from "../../src/css/home.module.css";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 const Page_Bookmarks = (): React.JSX.Element => {
   const padding = useBreakpointValue({ base: "12px", md: "14px", lg: "16px" });
+  const { t } = useLanguage();
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["bookmarks"],
@@ -40,7 +42,7 @@ const Page_Bookmarks = (): React.JSX.Element => {
             fontSize={{ base: "20px", lg: "24px" }}
             fontWeight="semibold"
           >
-            Bookmarks
+            {t("bookmarksTitle")}
           </Heading>
         </Box>
       </div>
@@ -52,8 +54,7 @@ const Page_Bookmarks = (): React.JSX.Element => {
       ) : bookmarks.length === 0 ? (
         <Flex justifyContent="center" alignItems="center" py={16} px={4}>
           <Text color="gray.500" fontSize="sm">
-            No saved threads yet. Click the bookmark icon on any thread to save
-            it here.
+            {t("noBookmarks")}
           </Text>
         </Flex>
       ) : (

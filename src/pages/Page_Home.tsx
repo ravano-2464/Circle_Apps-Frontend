@@ -17,6 +17,7 @@ import Component_ThreadCard from "@/components/Component_ThreadCard";
 import Component_ThreadPost from "@/components/Component_ThreadPost";
 import { getFollowingThreads, getThreads } from "@/libs/api/call/thread";
 import { IThread } from "@/type/app";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 interface IPaginatedThreadsResponse {
   status: boolean;
@@ -35,6 +36,7 @@ type FeedTab = "for-you" | "following";
 
 const Page_Home = (): React.JSX.Element => {
   const isLargeScreen = useBreakpointValue({ base: false, lg: true });
+  const { t } = useLanguage();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [activeTab, setActiveTab] = useState<FeedTab>("for-you");
 
@@ -100,7 +102,7 @@ const Page_Home = (): React.JSX.Element => {
             pb={3}
             fontWeight="semibold"
           >
-            Home
+            {t("home")}
           </Heading>
           <Tabs
             index={activeTab === "for-you" ? 0 : 1}
@@ -123,7 +125,7 @@ const Page_Home = (): React.JSX.Element => {
                   borderBottom: "3px solid #04a51e",
                 }}
               >
-                For You
+                {t("forYou")}
               </Tab>
               <Tab
                 width="50%"
@@ -136,7 +138,7 @@ const Page_Home = (): React.JSX.Element => {
                   borderBottom: "3px solid #04a51e",
                 }}
               >
-                Following
+                {t("following")}
               </Tab>
             </TabList>
           </Tabs>
@@ -153,8 +155,8 @@ const Page_Home = (): React.JSX.Element => {
         <Flex justifyContent="center" alignItems="center" py={14} px={4}>
           <Text color="gray.500" fontSize="sm" textAlign="center">
             {activeTab === "following"
-              ? "No threads from accounts you follow yet. Follow some users to see their posts here!"
-              : "No threads yet."}
+              ? t("noThreadsFollowing")
+              : t("noThreads")}
           </Text>
         </Flex>
       ) : (
@@ -184,13 +186,13 @@ const Page_Home = (): React.JSX.Element => {
               _hover={{ bg: "#04a51e", color: "white" }}
               onClick={() => fetchNextPage()}
             >
-              Load More
+              {t("loadMore")}
             </Button>
           </Flex>
         )}
         {!isLoading && !hasNextPage && threads.length > 0 && (
           <Text textAlign="center" color="gray.500" fontSize="xs">
-            No more threads to load
+            {t("noMoreThreads")}
           </Text>
         )}
       </Box>

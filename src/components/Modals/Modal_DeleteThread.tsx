@@ -19,6 +19,7 @@ import { getMyProfileAsync } from "@/store/async/profile";
 import { getMyThreadAsync } from "@/store/async/thread";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 interface IThreadDeleteProps {
   threadId?: number;
@@ -34,6 +35,7 @@ const Modal_DeleteThread: React.FC<IThreadDeleteProps> = ({
   const queryClient = useQueryClient();
 
   const profile = useAppSelector((state) => state.auth.user);
+  const { t } = useLanguage();
 
   const mutation = useMutation({
     mutationFn: () => deleteThread(Number(threadId)),
@@ -84,12 +86,11 @@ const Modal_DeleteThread: React.FC<IThreadDeleteProps> = ({
           borderRadius="12px"
           border="1px solid var(--circle-border)"
         >
-          <ModalHeader color="var(--circle-text)">Delete Thread</ModalHeader>
+          <ModalHeader color="var(--circle-text)">{t("deleteThreadTitle")}</ModalHeader>
           <ModalCloseButton color="var(--circle-text)" />
           <ModalBody pb={6}>
             <Text color="var(--circle-text-muted)" mb={5} fontSize="sm">
-              This action cannot be undone. Are you sure you want to delete this
-              thread?
+              {t("deleteThreadDesc")}
             </Text>
             <Flex gap={3}>
               <Button
@@ -102,7 +103,7 @@ const Modal_DeleteThread: React.FC<IThreadDeleteProps> = ({
                 _hover={{ bg: "var(--circle-input)" }}
                 onClick={onClose}
               >
-                Cancel
+                {t("cancel")}
               </Button>
               <Button
                 type="button"
@@ -114,7 +115,7 @@ const Modal_DeleteThread: React.FC<IThreadDeleteProps> = ({
                 isLoading={mutation.isPending}
                 onClick={() => mutation.mutate()}
               >
-                Delete
+                {t("delete")}
               </Button>
             </Flex>
           </ModalBody>

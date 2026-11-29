@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Flex, Text, useColorMode } from "@chakra-ui/react";
 import { FaMoon, FaSun } from "react-icons/fa";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 interface IColorModeButtonProps {
   compact?: boolean;
@@ -10,6 +11,7 @@ const Component_ColorModeButton: React.FC<IColorModeButtonProps> = ({
   compact = false,
 }) => {
   const { colorMode, toggleColorMode } = useColorMode();
+  const { t } = useLanguage();
   const isDark = colorMode === "dark";
 
   if (compact) {
@@ -50,7 +52,7 @@ const Component_ColorModeButton: React.FC<IColorModeButtonProps> = ({
     >
       {isDark ? <FaSun /> : <FaMoon />}
       <Text marginLeft="8px">
-        {isDark ? "Light Mode" : "Dark Mode"}
+        {isDark ? t("lightMode") : t("darkMode")}
       </Text>
     </Flex>
   );

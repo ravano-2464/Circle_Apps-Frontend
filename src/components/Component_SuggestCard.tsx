@@ -3,9 +3,11 @@ import { useEffect } from "react";
 import Component_UserCard from "./Component_UserCard";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { getUserSuggestAsync } from "@/store/async/user";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 export default function Component_SuggestCard (): React.JSX.Element {
-  const users = useAppSelector((state) => state.user.users)
+  const users = useAppSelector((state) => state.user.users);
+  const { t } = useLanguage();
   const dispatch = useAppDispatch()
   
   useEffect(() => {
@@ -27,7 +29,7 @@ export default function Component_SuggestCard (): React.JSX.Element {
           marginBottom="10px"
           fontSize="18px"
         >
-          Suggested for You
+          {t("suggestedForYou")}
         </Text>
         {users?.map((user) => (
           <Component_UserCard

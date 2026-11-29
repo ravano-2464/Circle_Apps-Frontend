@@ -12,8 +12,10 @@ import {
 import nav from "../../src/css/home.module.css";
 import Component_Following from "@/components/Component_Following";
 import Component_Follower from "@/components/Component_Follower";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 const Page_Follow = () => {
+  const { t } = useLanguage();
   const isLargeScreen = useBreakpointValue({
     base: false,
     md: true,
@@ -39,7 +41,7 @@ const Page_Follow = () => {
             fontWeight="semibold"
             textAlign={isLargeScreen ? "left" : "center"}
           >
-            Follows
+            {t("followsTitle")}
           </Heading>
           <Flex padding="0">
             <Tabs width={"100%"} color={"var(--circle-text)"} variant="unstyled">
@@ -52,7 +54,7 @@ const Page_Follow = () => {
                     borderBottom: "3px solid green",
                   }}
                 >
-                  Followers
+                  {t("followers")}
                 </Tab>
                 <Tab
                   width={"100%"}
@@ -62,7 +64,7 @@ const Page_Follow = () => {
                     borderBottom: "3px solid green",
                   }}
                 >
-                  Followings
+                  {t("followings")}
                 </Tab>
               </TabList>
 

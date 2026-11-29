@@ -21,6 +21,7 @@ import Component_ThreadCard from "@/components/Component_ThreadCard";
 import { IThread, IUser } from "@/type/app";
 import nav from "../../src/css/home.module.css";
 import { useAppSelector } from "@/store";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 type SearchTab = "users" | "threads" | "media";
 
@@ -32,6 +33,7 @@ const Page_Search = () => {
   const [loading, setLoading] = useState(false);
   const [searchStatus, setSearchStatus] = useState("");
   const { user: loginUser } = useAppSelector((state) => state.auth);
+  const { t } = useLanguage();
 
   const isLargeScreen = useBreakpointValue({
     base: false,
@@ -138,7 +140,7 @@ const Page_Search = () => {
               fontWeight="semibold"
               textAlign={isLargeScreen ? "left" : "center"}
             >
-              Search
+              {t("searchTitle")}
             </Heading>
             <InputGroup marginBottom={"16px"}>
               <InputLeftElement pointerEvents="none" paddingLeft="12px">
@@ -148,10 +150,10 @@ const Page_Search = () => {
                 type="text"
                 placeholder={
                   activeTab === "users"
-                    ? "Search users..."
+                    ? t("searchUsersPlaceholder")
                     : activeTab === "threads"
-                    ? "Search threads or #hashtags..."
-                    : "Search media threads..."
+                    ? t("searchThreadsPlaceholder")
+                    : t("searchMediaPlaceholder")
                 }
                 color={"var(--circle-text)"}
                 borderRadius={"24px"}
@@ -188,7 +190,7 @@ const Page_Search = () => {
                   borderBottom: "3px solid #04a51e",
                 }}
               >
-                Users
+                {t("users")}
               </Tab>
               <Tab
                 width="33.33%"
@@ -201,7 +203,7 @@ const Page_Search = () => {
                   borderBottom: "3px solid #04a51e",
                 }}
               >
-                Threads
+                {t("threads")}
               </Tab>
               <Tab
                 width="33.33%"
@@ -214,7 +216,7 @@ const Page_Search = () => {
                   borderBottom: "3px solid #04a51e",
                 }}
               >
-                Media
+                {t("media")}
               </Tab>
             </TabList>
           </Tabs>
