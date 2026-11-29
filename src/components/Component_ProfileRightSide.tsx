@@ -1,6 +1,7 @@
 import Component_Footer from "@/components/Component_Footer";
 import Component_ProfileCard from "@/components/Component_ProfileCard";
 import Component_SuggestCard from "@/components/Component_SuggestCard";
+import Component_Trending from "@/components/Component_Trending";
 import { Box } from "@chakra-ui/react";
 
 export default function Component_ProfileSide(): React.JSX.Element {
@@ -16,9 +17,11 @@ export default function Component_ProfileSide(): React.JSX.Element {
       padding="16px"
       right={0}
       top={0}
+      overflowY="auto"
       borderLeft={"1px solid #424242"}
     >
       <Component_ProfileCard />
+      <Component_Trending />
       <Component_SuggestCard />
       <Component_Footer />
     </Box>

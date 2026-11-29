@@ -65,3 +65,7 @@ export const resetPasswordApi = async (body: {
 }) => {
   return await API.post("reset-password", body);
 };
+
+export const getUserByUsername = async (username: string) => {
+  return await API.get(`user-username/${encodeURIComponent(username)}`);
+};

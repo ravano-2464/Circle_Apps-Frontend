@@ -105,6 +105,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
       }
 
       await queryClient.invalidateQueries({ queryKey: ["threads"] });
+      await queryClient.invalidateQueries({ queryKey: ["trending-hashtags"] });
       if (threadId) {
         await queryClient.invalidateQueries({
           queryKey: ["replies", String(threadId)],

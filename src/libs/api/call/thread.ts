@@ -65,3 +65,13 @@ export const deleteThread = async (threadId: number) => {
     },
   });
 };
+
+export const getTrendingHashtags = async (limit = 5) => {
+  return await API.get("threads/trending", {
+    params: { limit },
+  });
+};
+
+export const getThreadsByHashtag = async (tag: string) => {
+  return await API.get(`threads/hashtag/${encodeURIComponent(tag)}`);
+};

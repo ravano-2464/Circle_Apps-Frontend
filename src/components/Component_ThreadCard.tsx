@@ -3,6 +3,7 @@ import { Avatar, Box, Flex, Image, Text, useBreakpointValue } from "@chakra-ui/r
 import { useNavigate } from "react-router-dom";
 import Component_LikeButton from "./Buttons/Component_LikeButton";
 import Component_BookmarkButton from "./Buttons/Component_BookmarkButton";
+import Component_RichThreadText from "./Component_RichThreadText";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import Modal_DeleteThread from "./Modals/Modal_DeleteThread";
 import { formatDistanceToNow } from "date-fns";
@@ -143,7 +144,7 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
             cursor={isReply ? "default" : "pointer"}
             fontSize={{ base: "14px", md: "15px" }}
           >
-            {thread.content}
+            <Component_RichThreadText content={thread.content} />
           </Text>
           <div
             style={{

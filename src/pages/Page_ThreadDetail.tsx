@@ -20,6 +20,7 @@ import Component_ThreadPost from "@/components/Component_ThreadPost";
 import Component_ThreadCard from "@/components/Component_ThreadCard";
 import Component_LikeButton from "@/components/Buttons/Component_LikeButton";
 import Component_BookmarkButton from "@/components/Buttons/Component_BookmarkButton";
+import Component_RichThreadText from "@/components/Component_RichThreadText";
 import { format } from "date-fns";
 import { TfiCommentAlt } from "react-icons/tfi";
 
@@ -191,7 +192,7 @@ const Page_ThreadDetail = (): React.JSX.Element => {
           </Flex>
           <Box marginTop={4}>
             <Text fontSize={{ base: "14px", md: "15px" }}>
-              {threadDetail.content}
+              <Component_RichThreadText content={threadDetail.content} />
             </Text>
             {threadDetail.image &&
               threadDetail.image.map((image) => (
