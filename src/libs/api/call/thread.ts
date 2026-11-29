@@ -75,3 +75,12 @@ export const getTrendingHashtags = async (limit = 5) => {
 export const getThreadsByHashtag = async (tag: string) => {
   return await API.get(`threads/hashtag/${encodeURIComponent(tag)}`);
 };
+
+export const getFollowingThreads = async (page = 1, limit = 10) => {
+  return await API.get("threads/following", {
+    params: { page, limit },
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+    },
+  });
+};

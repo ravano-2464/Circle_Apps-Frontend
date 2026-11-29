@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import nav from "../../src/css/home.module.css";
 import {
   Box,
@@ -6,13 +6,16 @@ import {
   Flex,
   Heading,
   Spinner,
+  Tab,
+  TabList,
+  Tabs,
   Text,
   useBreakpointValue,
 } from "@chakra-ui/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import Component_ThreadCard from "@/components/Component_ThreadCard";
 import Component_ThreadPost from "@/components/Component_ThreadPost";
-import { getThreads } from "@/libs/api/call/thread";
+import { getFollowingThreads, getThreads } from "@/libs/api/call/thread";
 import { IThread } from "@/type/app";
 
 interface IPaginatedThreadsResponse {
@@ -28,9 +31,12 @@ interface IPaginatedThreadsResponse {
   };
 }
 
+type FeedTab = "for-you" | "following";
+
 const Page_Home = (): React.JSX.Element => {
   const isLargeScreen = useBreakpointValue({ base: false, lg: true });
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  const [activeTab, setActiveTab] = useState<FeedTab>("for-you");
 
   const {
     data,
@@ -39,9 +45,13 @@ const Page_Home = (): React.JSX.Element => {
     hasNextPage,
     fetchNextPage,
   } = useInfiniteQuery<IPaginatedThreadsResponse>({
-    queryKey: ["threads"],
+    queryKey: ["threads", activeTab],
     queryFn: async ({ pageParam }) => {
-      const response = await getThreads(pageParam as number, 10);
+      const page = pageParam as number;
+      const response =
+        activeTab === "following"
+          ? await getFollowingThreads(page, 10)
+          : await getThreads(page, 10);
       return response.data;
     },
     initialPageParam: 1,
@@ -69,7 +79,6 @@ const Page_Home = (): React.JSX.Element => {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const threads = data?.pages.flatMap((page) => page.data) ?? [];
-
   const padding = useBreakpointValue({ base: "12px", md: "14px", lg: "16px" });
 
   return (
@@ -81,25 +90,74 @@ const Page_Home = (): React.JSX.Element => {
           pos="relative"
           position={"static"}
           bg={"#1d1d1d"}
-          style={{ padding }}
         >
           <Heading
             display={isLargeScreen ? "block" : "none"}
             color="white"
             fontSize="24px"
-            paddingBottom="12px"
-            marginBottom="12px"
-            borderBottom="1px solid #424242"
+            px={4}
+            pt={4}
+            pb={3}
             fontWeight="semibold"
           >
             Home
           </Heading>
-          <Component_ThreadPost isComment={false} />
+          <Tabs
+            index={activeTab === "for-you" ? 0 : 1}
+            onChange={(index) =>
+              setActiveTab(index === 0 ? "for-you" : "following")
+            }
+            variant="unstyled"
+            width="100%"
+            color="white"
+          >
+            <TabList borderBottom="1px solid #424242" mb={0}>
+              <Tab
+                width="50%"
+                fontWeight="bold"
+                fontSize="14px"
+                py={3}
+                color="gray.400"
+                borderBottom="3px solid transparent"
+                _selected={{
+                  color: "white",
+                  borderBottom: "3px solid #04a51e",
+                }}
+              >
+                For You
+              </Tab>
+              <Tab
+                width="50%"
+                fontWeight="bold"
+                fontSize="14px"
+                py={3}
+                color="gray.400"
+                borderBottom="3px solid transparent"
+                _selected={{
+                  color: "white",
+                  borderBottom: "3px solid #04a51e",
+                }}
+              >
+                Following
+              </Tab>
+            </TabList>
+          </Tabs>
+          <Box style={{ padding }}>
+            <Component_ThreadPost isComment={false} />
+          </Box>
         </Box>
       </div>
       {isLoading ? (
         <Flex justifyContent="center" py={8}>
           <Spinner color="#04a51e" size="lg" />
+        </Flex>
+      ) : threads.length === 0 ? (
+        <Flex justifyContent="center" alignItems="center" py={14} px={4}>
+          <Text color="gray.500" fontSize="sm" textAlign="center">
+            {activeTab === "following"
+              ? "No threads from accounts you follow yet. Follow some users to see their posts here!"
+              : "No threads yet."}
+          </Text>
         </Flex>
       ) : (
         threads.map((thread) => (
