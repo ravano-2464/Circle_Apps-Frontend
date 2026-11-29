@@ -6,7 +6,6 @@ import {
   Input,
   InputGroup,
   InputLeftElement,
-  Spinner,
   Tab,
   TabList,
   Tabs,
@@ -18,6 +17,8 @@ import { searchUsers } from "@/libs/api/call/user";
 import { searchThreads } from "@/libs/api/call/thread";
 import Component_UserCard from "@/components/Component_UserCard";
 import Component_ThreadCard from "@/components/Component_ThreadCard";
+import Component_ThreadSkeleton from "@/components/Skeletons/Component_ThreadSkeleton";
+import Component_UserListSkeleton from "@/components/Skeletons/Component_UserListSkeleton";
 import { IThread, IUser } from "@/type/app";
 import nav from "../../src/css/home.module.css";
 import { useAppSelector } from "@/store";
@@ -224,9 +225,11 @@ const Page_Search = () => {
       </div>
 
       {loading ? (
-        <Flex justifyContent="center" py={10}>
-          <Spinner color="#04a51e" size="lg" />
-        </Flex>
+        activeTab === "users" ? (
+          <Component_UserListSkeleton count={5} />
+        ) : (
+          <Component_ThreadSkeleton count={4} />
+        )
       ) : (
         <Box>
           {searchStatus && (

@@ -18,6 +18,7 @@ import { IThread } from "@/type/app";
 import { getReplies, getThreadById } from "@/libs/api/call/thread";
 import Component_ThreadPost from "@/components/Component_ThreadPost";
 import Component_ThreadCard from "@/components/Component_ThreadCard";
+import Component_ThreadSkeleton from "@/components/Skeletons/Component_ThreadSkeleton";
 import Component_LikeButton from "@/components/Buttons/Component_LikeButton";
 import Component_BookmarkButton from "@/components/Buttons/Component_BookmarkButton";
 import Component_RichThreadText from "@/components/Component_RichThreadText";
@@ -246,9 +247,7 @@ const Page_ThreadDetail = (): React.JSX.Element => {
           />
         </Box>
         {isLoadingReplies ? (
-          <Flex justifyContent="center" py={6}>
-            <Spinner color="#04a51e" size="md" />
-          </Flex>
+          <Component_ThreadSkeleton count={3} />
         ) : (
           replies.map((reply) => (
             <Component_ThreadCard

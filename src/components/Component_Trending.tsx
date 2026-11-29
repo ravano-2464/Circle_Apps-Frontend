@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Flex, Heading, Spinner, Text } from "@chakra-ui/react";
+import { Box, Flex, Heading, SkeletonText, Text } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { getTrendingHashtags } from "@/libs/api/call/thread";
@@ -31,9 +31,13 @@ const Component_Trending: React.FC = () => {
         {t("trendingTopics")}
       </Heading>
       {isLoading ? (
-        <Flex justifyContent="center" py={4}>
-          <Spinner color="#04a51e" size="sm" />
-        </Flex>
+        <SkeletonText
+          noOfLines={4}
+          spacing={3}
+          skeletonHeight="14px"
+          startColor="var(--circle-bg)"
+          endColor="var(--circle-input)"
+        />
       ) : trending.length === 0 ? (
         <Text fontSize="xs" color="gray.400">
           {t("noTrending")}

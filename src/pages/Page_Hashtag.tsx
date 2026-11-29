@@ -3,7 +3,6 @@ import {
   Box,
   Flex,
   Heading,
-  Spinner,
   Text,
   useBreakpointValue,
 } from "@chakra-ui/react";
@@ -11,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 import ArrowBackIcon from "@/assets/iconsSvg/ArrowBackIcon";
 import Component_ThreadCard from "@/components/Component_ThreadCard";
+import Component_ThreadSkeleton from "@/components/Skeletons/Component_ThreadSkeleton";
 import { getThreadsByHashtag } from "@/libs/api/call/thread";
 import { IThread } from "@/type/app";
 import nav from "../../src/css/home.module.css";
@@ -64,9 +64,7 @@ const Page_Hashtag: React.FC = () => {
       </div>
 
       {isLoading ? (
-        <Flex justifyContent="center" py={10}>
-          <Spinner color="#04a51e" size="lg" />
-        </Flex>
+        <Component_ThreadSkeleton count={4} />
       ) : threads.length === 0 ? (
         <Flex justifyContent="center" alignItems="center" py={16} px={4}>
           <Text color="gray.500" fontSize="sm">

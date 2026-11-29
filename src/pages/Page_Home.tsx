@@ -14,6 +14,7 @@ import {
 } from "@chakra-ui/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import Component_ThreadCard from "@/components/Component_ThreadCard";
+import Component_ThreadSkeleton from "@/components/Skeletons/Component_ThreadSkeleton";
 import Component_ThreadPost from "@/components/Component_ThreadPost";
 import { getFollowingThreads, getThreads } from "@/libs/api/call/thread";
 import { IThread } from "@/type/app";
@@ -148,9 +149,7 @@ const Page_Home = (): React.JSX.Element => {
         </Box>
       </div>
       {isLoading ? (
-        <Flex justifyContent="center" py={8}>
-          <Spinner color="#04a51e" size="lg" />
-        </Flex>
+        <Component_ThreadSkeleton count={4} />
       ) : threads.length === 0 ? (
         <Flex justifyContent="center" alignItems="center" py={14} px={4}>
           <Text color="gray.500" fontSize="sm" textAlign="center">

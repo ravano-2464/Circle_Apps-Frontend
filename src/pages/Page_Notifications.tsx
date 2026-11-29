@@ -6,7 +6,6 @@ import {
   Button,
   Flex,
   Heading,
-  Spinner,
   Text,
   useBreakpointValue,
 } from "@chakra-ui/react";
@@ -21,6 +20,7 @@ import {
   markNotificationAsRead,
 } from "@/libs/api/call/notification";
 import nav from "../../src/css/home.module.css";
+import Component_UserListSkeleton from "@/components/Skeletons/Component_UserListSkeleton";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 const Page_Notifications = (): React.JSX.Element => {
@@ -143,9 +143,7 @@ const Page_Notifications = (): React.JSX.Element => {
       </div>
 
       {isLoading ? (
-        <Flex justifyContent="center" py={10}>
-          <Spinner color="#04a51e" size="lg" />
-        </Flex>
+        <Component_UserListSkeleton count={5} />
       ) : notifications.length === 0 ? (
         <Flex justifyContent="center" alignItems="center" py={16} px={4}>
           <Text color="gray.500" fontSize="sm">

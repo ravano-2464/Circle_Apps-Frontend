@@ -10,6 +10,9 @@ import {
   Heading,
   Image,
   Link,
+  Skeleton,
+  SkeletonCircle,
+  SkeletonText,
   Tab,
   TabList,
   TabPanel,
@@ -28,6 +31,7 @@ import { getSocket } from "@/libs/socket";
 
 const Page_ProfileDetail = () => {
   const [profile, setProfile] = useState<IProfile | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState<boolean>(true);
   const navigate = useNavigate();
 
   const { userId } = useParams();
@@ -40,6 +44,8 @@ const Page_ProfileDetail = () => {
       setProfile(res.data.data);
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoadingProfile(false);
     }
   };
 
@@ -94,6 +100,30 @@ const Page_ProfileDetail = () => {
           {profile?.user.fullname}
         </Heading>
       </Box>
+      {loadingProfile ? (
+        <Box width="100%" padding="16px">
+          <Skeleton
+            height="140px"
+            borderRadius="20px"
+            mb={4}
+            startColor="var(--circle-card)"
+            endColor="var(--circle-input)"
+          />
+          <SkeletonCircle
+            size="20"
+            mb={4}
+            startColor="var(--circle-card)"
+            endColor="var(--circle-input)"
+          />
+          <SkeletonText
+            noOfLines={3}
+            spacing={3}
+            skeletonHeight="14px"
+            startColor="var(--circle-card)"
+            endColor="var(--circle-input)"
+          />
+        </Box>
+      ) : (
       <Box width="100%" color="var(--circle-text)" padding="8px">
         <Box>
           <Image
@@ -165,6 +195,7 @@ const Page_ProfileDetail = () => {
           </Box>
         </Box>
       </Box>
+      )}
       <Box>
         <Flex borderBottom={"1px solid var(--circle-border)"} padding="0">
           <Tabs width={"100%"} color={"var(--circle-text)"} variant="unstyled">
