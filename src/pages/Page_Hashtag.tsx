@@ -35,13 +35,13 @@ const Page_Hashtag: React.FC = () => {
     <Box minHeight="100vh" bg="brand.900">
       <div className={nav.navv}>
         <Box
-          borderBottom="1px solid #424242"
-          borderLeft={{ base: "1px solid #424242", md: "none" }}
-          bg="#1d1d1d"
+          borderBottom="1px solid var(--circle-border)"
+          borderLeft={{ base: "1px solid var(--circle-border)", md: "none" }}
+          bg="var(--circle-bg)"
           style={{ padding }}
         >
           <Heading
-            color="white"
+            color="var(--circle-text)"
             fontSize={{ base: "20px", lg: "24px" }}
             fontWeight="semibold"
             display="flex"

@@ -10,6 +10,7 @@ import { useAppDispatch } from "@/store";
 import { SET_LOGOUT } from "@/store/slice/auth";
 import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
+import Component_ColorModeButton from "./Buttons/Component_ColorModeButton";
 import { getThreads } from "@/libs/api/call/thread";
 import { getNotifications } from "@/libs/api/call/notification";
 import { getConversations } from "@/libs/api/call/message";
@@ -110,7 +111,7 @@ const Component_Sidebar = (): React.JSX.Element => {
       paddingRight={"24px"}
       paddingTop={"16px"}
       height={"100vh"}
-      borderRight={"1px solid #424242"}
+      borderRight={"1px solid var(--circle-border)"}
     >
       <Flex flexDir="column" gap={4}>
         <ChakraLink
@@ -144,7 +145,7 @@ const Component_Sidebar = (): React.JSX.Element => {
               alignItems={"center"}
               fontWeight={isActive ? "bold" : "semibold"}
               fontSize={"18px"}
-              color={isActive ? "#028311" : "white"}
+              color={isActive ? "#028311" : "var(--circle-text)"}
               _hover={{
                 color: isActive ? "#028311" : "#949494",
                 fontWeight: isActive ? "bold" : "bold",
@@ -188,6 +189,7 @@ const Component_Sidebar = (): React.JSX.Element => {
         <PostThreadModal callback={getThread} />
       </Flex>
       <Box position={"absolute"} bottom={"32px"}>
+        <Component_ColorModeButton />
         <Link
           ml={"12px"}
           display={"flex"}

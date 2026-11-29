@@ -1,6 +1,6 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
-import { Box, useBreakpointValue } from "@chakra-ui/react";
+import { Box, useBreakpointValue, useColorModeValue } from "@chakra-ui/react";
 import Component_Sidebar from "@/components/Component_Sidebar";
 import Component_ProfileSide from "@/components/Component_ProfileRightSide";
 import Component_Suggested from "@/components/Component_Suggested";
@@ -25,7 +25,8 @@ const Layout: React.FC<LayoutProps> = ({ isFull }): React.ReactElement => {
 
   return (
     <Box
-      bg={"brand.900"}
+      bg={useColorModeValue("#f8fafc", "brand.900")}
+      color={useColorModeValue("#0f172a", "white")}
       padding={0}
       display="flex"
       flexDirection={["column", null, "row"]}

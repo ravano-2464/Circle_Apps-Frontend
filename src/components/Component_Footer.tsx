@@ -14,8 +14,8 @@ export default function Component_Footer() {
     <Box display="flex" width="100%" height="fit-content">
       <Card
         width="100%"
-        bg="#2f2f2f"
-        color="white"
+        bg="var(--circle-card)"
+        color="var(--circle-text)"
         padding="8px"
         borderRadius="12px"
       >

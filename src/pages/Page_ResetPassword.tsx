@@ -62,7 +62,7 @@ const Page_ResetPassword = () => {
   };
 
   return (
-    <Box bg="#1d1d1d">
+    <Box bg="var(--circle-bg)">
       <Flex
         minHeight="100vh"
         flexDir="column"
@@ -78,7 +78,7 @@ const Page_ResetPassword = () => {
           />
           circle
         </Heading>
-        <Text color="white" fontSize={"20px"} marginBottom={3}>
+        <Text color="var(--circle-text)" fontSize={"20px"} marginBottom={3}>
           Reset password
         </Text>
         <form onSubmit={handleResetPassword}>
@@ -126,7 +126,7 @@ const Page_ResetPassword = () => {
           fontSize={{ base: "14px", md: "16px" }}
           marginX={{ base: "auto", md: "0" }}
         >
-          <Text color="white">Back to </Text>
+          <Text color="var(--circle-text)">Back to </Text>
           <ChakraLink
             as={ReactRouterLink}
             to="/login"

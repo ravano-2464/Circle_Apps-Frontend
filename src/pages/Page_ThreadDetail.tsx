@@ -126,15 +126,15 @@ const Page_ThreadDetail = (): React.JSX.Element => {
       <div className={nav.navv}>
         <Box
           padding={{ base: "12px", lg: "16px 16px 4px" }}
-          borderLeft={{ base: "1px solid #424242", md: "none" }}
-          borderBottom={{ base: "1px solid #424242", md: "none" }}
+          borderLeft={{ base: "1px solid var(--circle-border)", md: "none" }}
+          borderBottom={{ base: "1px solid var(--circle-border)", md: "none" }}
           pos="relative"
           position={"static"}
-          bg={"#1d1d1d"}
+          bg={"var(--circle-bg)"}
           zIndex={"9999"}
         >
           <Heading
-            color="white"
+            color="var(--circle-text)"
             fontSize={{ base: "18px", md: "22px" }}
             marginTop={{ base: "none", lg: "8px" }}
             fontWeight="semibold"
@@ -159,8 +159,8 @@ const Page_ThreadDetail = (): React.JSX.Element => {
       <>
         <Flex
           flexDir="column"
-          borderBottom={"1px solid #424242"}
-          color="white"
+          borderBottom={"1px solid var(--circle-border)"}
+          color="var(--circle-text)"
           padding={padding}
           width="100%"
         >
@@ -236,7 +236,7 @@ const Page_ThreadDetail = (): React.JSX.Element => {
         <Box
           display={"flex"}
           alignItems={"center"}
-          borderBottom={"1px solid #424242"}
+          borderBottom={"1px solid var(--circle-border)"}
           padding={{ base: "12px", lg: "12px 16px" }}
         >
           <Component_ThreadPost

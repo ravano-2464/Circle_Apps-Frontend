@@ -160,11 +160,11 @@ const Page_Messages: React.FC = () => {
   const showChat = !isMobile || Boolean(selectedUserId);
 
   return (
-    <Box minHeight="100vh" bg="brand.900" color="white">
+    <Box minHeight="100vh" bg="brand.900" color="var(--circle-text)">
       <Box
         p={4}
-        borderBottom="1px solid #424242"
-        bg="#1d1d1d"
+        borderBottom="1px solid var(--circle-border)"
+        bg="var(--circle-bg)"
       >
         <Heading fontSize={{ base: "20px", lg: "24px" }} fontWeight="semibold">
           Messages
@@ -176,22 +176,22 @@ const Page_Messages: React.FC = () => {
         {showList && (
           <Box
             width={{ base: "100%", md: "38%" }}
-            borderRight={{ base: "none", md: "1px solid #424242" }}
+            borderRight={{ base: "none", md: "1px solid var(--circle-border)" }}
             overflowY="auto"
           >
             <Box p={3} borderBottom="1px solid #2e2e2e">
               <Input
                 size="sm"
                 placeholder="Start new chat (search user)..."
-                bg="#2a2a2a"
+                bg="var(--circle-input)"
                 border="none"
                 borderRadius="full"
-                color="white"
+                color="var(--circle-text)"
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
               />
               {searchResults.length > 0 && (
-                <Box mt={2} bg="#262626" borderRadius="8px" p={1}>
+                <Box mt={2} bg="var(--circle-card)" borderRadius="8px" p={1}>
                   {searchResults.map((u) => (
                     <Flex
                       key={u.id}
@@ -241,7 +241,7 @@ const Page_Messages: React.FC = () => {
                   borderBottom="1px solid #2e2e2e"
                   bg={
                     selectedUserId === conv.partner.id
-                      ? "#262626"
+                      ? "var(--circle-card)"
                       : "transparent"
                   }
                   _hover={{ bg: "#242424" }}
@@ -265,7 +265,7 @@ const Page_Messages: React.FC = () => {
                           fontWeight="bold"
                           borderRadius="full"
                           bg="#04a51e"
-                          color="white"
+                          color="var(--circle-text)"
                         >
                           {conv.unreadCount}
                         </Box>
@@ -302,10 +302,10 @@ const Page_Messages: React.FC = () => {
                 {/* Chat Header */}
                 <Flex
                   p={3}
-                  borderBottom="1px solid #424242"
+                  borderBottom="1px solid var(--circle-border)"
                   alignItems="center"
                   justifyContent="space-between"
-                  bg="#1d1d1d"
+                  bg="var(--circle-bg)"
                 >
                   <Flex
                     alignItems="center"
@@ -378,8 +378,8 @@ const Page_Messages: React.FC = () => {
                             px={3.5}
                             py={2}
                             borderRadius="14px"
-                            bg={isMine ? "#04a51e" : "#262626"}
-                            color="white"
+                            bg={isMine ? "#04a51e" : "var(--circle-card)"}
+                            color="var(--circle-text)"
                           >
                             <Text fontSize="sm">{msg.content}</Text>
                             <Text
@@ -405,15 +405,15 @@ const Page_Messages: React.FC = () => {
                   <Flex
                     p={3}
                     gap={2}
-                    borderTop="1px solid #424242"
-                    bg="#1d1d1d"
+                    borderTop="1px solid var(--circle-border)"
+                    bg="var(--circle-bg)"
                   >
                     <Input
                       placeholder="Write a message..."
-                      bg="#2a2a2a"
+                      bg="var(--circle-input)"
                       border="none"
                       borderRadius="full"
-                      color="white"
+                      color="var(--circle-text)"
                       value={messageText}
                       onChange={(e) => setMessageText(e.target.value)}
                     />

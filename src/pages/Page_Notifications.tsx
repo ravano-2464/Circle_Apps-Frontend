@@ -91,15 +91,15 @@ const Page_Notifications = (): React.JSX.Element => {
     <Box minHeight="100vh" bg="brand.900">
       <div className={nav.navv}>
         <Box
-          borderBottom="1px solid #424242"
-          borderLeft={{ base: "1px solid #424242", md: "none" }}
-          bg="#1d1d1d"
+          borderBottom="1px solid var(--circle-border)"
+          borderLeft={{ base: "1px solid var(--circle-border)", md: "none" }}
+          bg="var(--circle-bg)"
           style={{ padding }}
         >
           <Flex justifyContent="space-between" alignItems="center">
             <Heading
               display={isLargeScreen ? "block" : "block"}
-              color="white"
+              color="var(--circle-text)"
               fontSize={{ base: "20px", lg: "24px" }}
               fontWeight="semibold"
             >
@@ -140,9 +140,9 @@ const Page_Notifications = (): React.JSX.Element => {
             onClick={() => handleNotificationClick(item)}
             cursor="pointer"
             padding={padding}
-            borderBottom="1px solid #424242"
+            borderBottom="1px solid var(--circle-border)"
             bg={item.isRead ? "transparent" : "rgba(4, 165, 30, 0.08)"}
-            _hover={{ bg: "#262626" }}
+            _hover={{ bg: "var(--circle-card)" }}
             alignItems="flex-start"
             gap={3}
           >
@@ -154,7 +154,7 @@ const Page_Notifications = (): React.JSX.Element => {
             />
             <Box flex={1}>
               <Flex justifyContent="space-between" alignItems="center" gap={2}>
-                <Text color="white" fontSize="sm">
+                <Text color="var(--circle-text)" fontSize="sm">
                   <Text as="span" fontWeight="bold">
                     {item.actor?.fullname}
                   </Text>{" "}

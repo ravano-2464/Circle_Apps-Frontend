@@ -104,9 +104,9 @@ const Modal_EditProfile: React.FC = () => {
     <>
       <Button
         variant="ghost"
-        border="1px solid white"
+        border="1px solid var(--circle-text)"
         borderRadius="20px"
-        color="white"
+        color="var(--circle-text)"
         height={"32px"}
         fontSize="14px"
         _hover={{ color: "gray" }}
@@ -123,11 +123,11 @@ const Modal_EditProfile: React.FC = () => {
         size={"xl"}
       >
         <ModalOverlay />
-        <ModalContent bg="#424242" borderRadius={"12px"} width={"80%"}>
-          <ModalHeader color="white" padding={{ base: "16px", md: "24px" }}>
+        <ModalContent bg="var(--circle-input)" borderRadius={"12px"} width={"80%"}>
+          <ModalHeader color="var(--circle-text)" padding={{ base: "16px", md: "24px" }}>
             Edit Profile
           </ModalHeader>
-          <ModalCloseButton color="white" />
+          <ModalCloseButton color="var(--circle-text)" />
           <ModalBody
             padding={{ base: "0px 16px 16px 16px", md: "0px 24px 24px 24px" }}
           >
@@ -166,7 +166,7 @@ const Modal_EditProfile: React.FC = () => {
                 <Input
                   accept="image/*"
                   type="file"
-                  color="white"
+                  color="var(--circle-text)"
                   style={{ display: "none" }}
                   placeholder="Your image..."
                   name="image"
@@ -185,7 +185,7 @@ const Modal_EditProfile: React.FC = () => {
                     left={8}
                     width={"72px"}
                     height={"72px"}
-                    border="4px solid #424242"
+                    border="4px solid var(--circle-border)"
                     cursor={"pointer"}
                   />
                   <Flex
@@ -201,7 +201,7 @@ const Modal_EditProfile: React.FC = () => {
                 <Input
                   accept="image/*"
                   type="file"
-                  color="white"
+                  color="var(--circle-text)"
                   style={{ display: "none" }}
                   placeholder="Your image..."
                   name="image"
@@ -229,7 +229,7 @@ const Modal_EditProfile: React.FC = () => {
                   fontWeight={"semibold"}
                   fontSize={"18px"}
                   padding="0"
-                  color="white"
+                  color="var(--circle-text)"
                   border="none"
                   focusBorderColor={"transparent"}
                   value={updateProfile.fullname}
@@ -261,7 +261,7 @@ const Modal_EditProfile: React.FC = () => {
                   fontWeight={"semibold"}
                   fontSize={"18px"}
                   padding="0"
-                  color="white"
+                  color="var(--circle-text)"
                   border="none"
                   focusBorderColor={"transparent"}
                   value={updateProfile.username}
@@ -288,7 +288,7 @@ const Modal_EditProfile: React.FC = () => {
                   fontWeight={"semibold"}
                   fontSize={"18px"}
                   padding="0"
-                  color="white"
+                  color="var(--circle-text)"
                   border="none"
                   focusBorderColor={"transparent"}
                   value={updateProfile.bio}

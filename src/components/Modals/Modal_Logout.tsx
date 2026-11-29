@@ -25,9 +25,9 @@ const Modal_Logout: React.FC<IModalLogoutProps> = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} isCentered>
       <ModalOverlay />
-      <ModalContent bg="#262626" borderRadius="12px" border="1px solid #424242">
-        <ModalHeader color="white">Confirm Logout</ModalHeader>
-        <ModalCloseButton color="white" />
+      <ModalContent bg="var(--circle-card)" borderRadius="12px" border="1px solid var(--circle-border)">
+        <ModalHeader color="var(--circle-text)">Confirm Logout</ModalHeader>
+        <ModalCloseButton color="var(--circle-text)" />
         <ModalBody pb={6}>
           <Text color="gray.300" mb={5}>
             Are you sure you want to log out of your account?

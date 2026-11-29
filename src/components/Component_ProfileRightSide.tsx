@@ -18,7 +18,7 @@ export default function Component_ProfileSide(): React.JSX.Element {
       right={0}
       top={0}
       overflowY="auto"
-      borderLeft={"1px solid #424242"}
+      borderLeft={"1px solid var(--circle-border)"}
     >
       <Component_ProfileCard />
       <Component_Trending />

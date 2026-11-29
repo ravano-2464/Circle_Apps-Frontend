@@ -79,9 +79,9 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
 
   return (
     <Flex
-      borderBottom={"1px solid #424242"}
+      borderBottom={"1px solid var(--circle-border)"}
       width="100%"
-      color={"white"}
+      color={"var(--circle-text)"}
       style={{ padding, zIndex: -1 }}
     >
       <Avatar

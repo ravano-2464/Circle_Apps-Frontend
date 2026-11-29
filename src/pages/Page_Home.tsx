@@ -85,15 +85,15 @@ const Page_Home = (): React.JSX.Element => {
     <Box minHeight="100vh" bg={"brand.900"}>
       <div className={nav.navv}>
         <Box
-          borderBottom={"1px solid #424242"}
-          borderLeft={{ base: "1px solid #424242", md: "none" }}
+          borderBottom={"1px solid var(--circle-border)"}
+          borderLeft={{ base: "1px solid var(--circle-border)", md: "none" }}
           pos="relative"
           position={"static"}
-          bg={"#1d1d1d"}
+          bg={"var(--circle-bg)"}
         >
           <Heading
             display={isLargeScreen ? "block" : "none"}
-            color="white"
+            color="var(--circle-text)"
             fontSize="24px"
             px={4}
             pt={4}
@@ -109,9 +109,9 @@ const Page_Home = (): React.JSX.Element => {
             }
             variant="unstyled"
             width="100%"
-            color="white"
+            color="var(--circle-text)"
           >
-            <TabList borderBottom="1px solid #424242" mb={0}>
+            <TabList borderBottom="1px solid var(--circle-border)" mb={0}>
               <Tab
                 width="50%"
                 fontWeight="bold"
@@ -119,8 +119,7 @@ const Page_Home = (): React.JSX.Element => {
                 py={3}
                 color="gray.400"
                 borderBottom="3px solid transparent"
-                _selected={{
-                  color: "white",
+                _selected={{ color: "var(--circle-text)",
                   borderBottom: "3px solid #04a51e",
                 }}
               >
@@ -133,8 +132,7 @@ const Page_Home = (): React.JSX.Element => {
                 py={3}
                 color="gray.400"
                 borderBottom="3px solid transparent"
-                _selected={{
-                  color: "white",
+                _selected={{ color: "var(--circle-text)",
                   borderBottom: "3px solid #04a51e",
                 }}
               >

@@ -24,8 +24,8 @@ const Component_Trending: React.FC = () => {
   const trending: ITrendingTag[] = data?.data ?? [];
 
   return (
-    <Box bg="#262626" borderRadius="10px" p={4}>
-      <Heading fontSize="16px" color="white" mb={3} fontWeight="bold">
+    <Box bg="var(--circle-card)" borderRadius="10px" p={4}>
+      <Heading fontSize="16px" color="var(--circle-text)" mb={3} fontWeight="bold">
         Trending Topics
       </Heading>
       {isLoading ? (

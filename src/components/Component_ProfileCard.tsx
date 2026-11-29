@@ -26,8 +26,8 @@ export default function Component_ProfileCard(): React.JSX.Element {
     <Box display="flex" width="100%" height="fit-content">
       <Card
         width="100%"
-        bg="#2f2f2f"
-        color="white"
+        bg="var(--circle-card)"
+        color="var(--circle-text)"
         padding="6px"
         borderRadius="12px"
       >
@@ -54,7 +54,7 @@ export default function Component_ProfileCard(): React.JSX.Element {
           />
           <Avatar
             src={profile?.avatar ? profile?.avatar : profile?.avatar}
-            border="4px solid #2f2f2f"
+            border="4px solid var(--circle-card)"
             position="absolute"
             top={115}
             left={8}

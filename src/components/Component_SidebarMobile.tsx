@@ -6,6 +6,7 @@ import { useAppDispatch } from "@/store";
 import { SET_LOGOUT } from "@/store/slice/auth";
 import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
+import Component_ColorModeButton from "./Buttons/Component_ColorModeButton";
 import { getThreads } from "@/libs/api/call/thread";
 // import { IThread } from "@/type/app";
 import { IoBookmarkOutline, IoHeartOutline, IoHomeOutline, IoLogOutOutline, IoMailOutline, IoNotificationsOutline, IoPersonOutline, IoSearchOutline } from "react-icons/io5";
@@ -101,7 +102,7 @@ const Component_SidebarMobile = (): React.JSX.Element => {
       position={"fixed"}
       padding={"12px"}
       height={"100vh"}
-      borderRight={"1px solid #424242"}
+      borderRight={"1px solid var(--circle-border)"}
     >
       <Flex flexDir="column" gap={6}>
         <ChakraLink
@@ -129,7 +130,7 @@ const Component_SidebarMobile = (): React.JSX.Element => {
             alignItems={"center"}
             fontWeight={"semibold"}
             fontSize={"28px"}
-            color={"white"}
+            color={"var(--circle-text)"}
             _hover={{ color: "#949494" }}
           >
             {menu.icon}
@@ -159,6 +160,7 @@ const Component_SidebarMobile = (): React.JSX.Element => {
         ))}
 
         <PostThreadModal callback={getThread} />
+        <Component_ColorModeButton compact />
         <Link
           display={"flex"}
           alignItems={"center"}

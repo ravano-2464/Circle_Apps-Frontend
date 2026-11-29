@@ -138,7 +138,7 @@ const Modal_PostThread: React.FC<IThreadPostProps> = ({
       ) : (
         <IoAddCircleOutline
           fontSize="28px"
-          color="white"
+          color="var(--circle-text)"
           onClick={onOpen}
           display={"flex"}
           fontWeight={"semibold"}
@@ -151,9 +151,9 @@ const Modal_PostThread: React.FC<IThreadPostProps> = ({
         onClose={onClose}
       >
         <ModalOverlay />
-        <ModalContent bg="#424242" borderRadius={"12px"} width={"80%"}>
-          <ModalHeader color="white">Create a Post</ModalHeader>
-          <ModalCloseButton color="white" />
+        <ModalContent bg="var(--circle-input)" borderRadius={"12px"} width={"80%"}>
+          <ModalHeader color="var(--circle-text)">Create a Post</ModalHeader>
+          <ModalCloseButton color="var(--circle-text)" />
           <ModalBody pb={6}>
             <form onSubmit={handlePost} encType="multipart/form-data">
               <Flex mb={4}>
@@ -171,7 +171,7 @@ const Modal_PostThread: React.FC<IThreadPostProps> = ({
                   <Input
                     ref={initialRef}
                     padding="0"
-                    color="white"
+                    color="var(--circle-text)"
                     placeholder="What is happening?!"
                     resize={"none"}
                     name="content"
@@ -192,13 +192,13 @@ const Modal_PostThread: React.FC<IThreadPostProps> = ({
                 mt={4}
               >
                 <FormControl width={0}>
-                  <FormLabel color="white">
+                  <FormLabel color="var(--circle-text)">
                     <ImageIcon style={{ cursor: "pointer" }} />
                   </FormLabel>
                   <Input
                     accept="image/*"
                     type="file"
-                    color="white"
+                    color="var(--circle-text)"
                     style={{ display: "none" }}
                     placeholder="Your image..."
                     name="image"

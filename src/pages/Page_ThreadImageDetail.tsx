@@ -64,7 +64,7 @@ const Page_ThreadImageDetail: React.FC = () => {
           onClick={() => navigate(-1)}
         >
           <ArrowBackIcon />
-          <Text color={"white"} fontWeight={"bold"} fontSize={"24px"}>
+          <Text color={"var(--circle-text)"} fontWeight={"bold"} fontSize={"24px"}>
             Back
           </Text>
         </Flex>
@@ -72,14 +72,14 @@ const Page_ThreadImageDetail: React.FC = () => {
       <Box
         width="35%"
         minHeight={"100vh"}
-        borderLeft={"1px solid #424242"}
+        borderLeft={"1px solid var(--circle-border)"}
         overflowY="auto"
       >
         <>
           <Flex
             flexDir="column"
-            borderBottom={"1px solid #424242"}
-            color="white"
+            borderBottom={"1px solid var(--circle-border)"}
+            color="var(--circle-text)"
             padding="16px"
             width="100%"
           >
@@ -132,7 +132,7 @@ const Page_ThreadImageDetail: React.FC = () => {
           <Box
             display={"flex"}
             alignItems={"center"}
-            borderBottom={"1px solid #424242"}
+            borderBottom={"1px solid var(--circle-border)"}
             padding="12px 16px"
           >
             <Component_ThreadPost

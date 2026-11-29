@@ -16,7 +16,7 @@ export default function Component_Suggested(): React.JSX.Element {
       padding="16px"
       right={0}
       top={0}
-      borderLeft={"1px solid #424242"}
+      borderLeft={"1px solid var(--circle-border)"}
     >
       <Component_SuggestCard />
       <Footer />

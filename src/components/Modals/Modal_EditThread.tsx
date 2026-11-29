@@ -83,19 +83,19 @@ const Modal_EditThread: React.FC<IModalEditThreadProps> = ({
       <Modal isOpen={isOpen} onClose={onClose} isCentered>
         <ModalOverlay />
         <ModalContent
-          bg="#262626"
+          bg="var(--circle-card)"
           borderRadius="12px"
-          border="1px solid #424242"
+          border="1px solid var(--circle-border)"
         >
-          <ModalHeader color="white">Edit Thread</ModalHeader>
-          <ModalCloseButton color="white" />
+          <ModalHeader color="var(--circle-text)">Edit Thread</ModalHeader>
+          <ModalCloseButton color="var(--circle-text)" />
           <ModalBody pb={6}>
             <form onSubmit={handleSubmit}>
               <Textarea
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                color="white"
-                borderColor="#424242"
+                color="var(--circle-text)"
+                borderColor="var(--circle-border)"
                 focusBorderColor="#04a51e"
                 rows={4}
                 mb={4}

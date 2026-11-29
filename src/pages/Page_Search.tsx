@@ -128,10 +128,10 @@ const Page_Search = () => {
   return (
     <Box minHeight={"100vh"} bg={"brand.900"}>
       <div className={nav.navv}>
-        <Box padding={isLargeScreen ? "24px 0 0" : "16px 0 0"} bg="#1d1d1d">
+        <Box padding={isLargeScreen ? "24px 0 0" : "16px 0 0"} bg="var(--circle-bg)">
           <Box px={4}>
             <Heading
-              color="white"
+              color="var(--circle-text)"
               fontSize={isLargeScreen ? "22px" : "18px"}
               marginTop="8px"
               marginBottom="12px"
@@ -153,10 +153,10 @@ const Page_Search = () => {
                     ? "Search threads or #hashtags..."
                     : "Search media threads..."
                 }
-                color={"white"}
+                color={"var(--circle-text)"}
                 borderRadius={"24px"}
                 border={"none"}
-                bg={"#424242"}
+                bg={"var(--circle-input)"}
                 paddingLeft="48px"
                 focusBorderColor={"transparent"}
                 value={query}
@@ -174,9 +174,9 @@ const Page_Search = () => {
             }
             variant="unstyled"
             width="100%"
-            color="white"
+            color="var(--circle-text)"
           >
-            <TabList borderBottom="1px solid #424242" mb={0}>
+            <TabList borderBottom="1px solid var(--circle-border)" mb={0}>
               <Tab
                 width="33.33%"
                 fontWeight="bold"
@@ -184,8 +184,7 @@ const Page_Search = () => {
                 py={3}
                 color="gray.400"
                 borderBottom="3px solid transparent"
-                _selected={{
-                  color: "white",
+                _selected={{ color: "var(--circle-text)",
                   borderBottom: "3px solid #04a51e",
                 }}
               >
@@ -198,8 +197,7 @@ const Page_Search = () => {
                 py={3}
                 color="gray.400"
                 borderBottom="3px solid transparent"
-                _selected={{
-                  color: "white",
+                _selected={{ color: "var(--circle-text)",
                   borderBottom: "3px solid #04a51e",
                 }}
               >
@@ -212,8 +210,7 @@ const Page_Search = () => {
                 py={3}
                 color="gray.400"
                 borderBottom="3px solid transparent"
-                _selected={{
-                  color: "white",
+                _selected={{ color: "var(--circle-text)",
                   borderBottom: "3px solid #04a51e",
                 }}
               >

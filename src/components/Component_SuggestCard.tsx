@@ -16,8 +16,8 @@ export default function Component_SuggestCard (): React.JSX.Element {
     <Box display="flex" width="100%" height={"fit-content"}>
       <Card
         width="100%"
-        bg="#2f2f2f"
-        color="white"
+        bg="var(--circle-card)"
+        color="var(--circle-text)"
         padding="8px 16px"
         borderRadius="12px"
       >

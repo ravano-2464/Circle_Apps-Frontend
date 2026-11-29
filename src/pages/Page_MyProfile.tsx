@@ -52,11 +52,11 @@ const Page_MyProfile: FC = (): React.JSX.Element => {
     <Box minHeight={"100vh"} bg={"brand.900"}>
       <Box
         padding="16px"
-        borderBottom="1px solid #424242"
-        bg="#1d1d1d"
+        borderBottom="1px solid var(--circle-border)"
+        bg="var(--circle-bg)"
       >
         <Heading
-          color="white"
+          color="var(--circle-text)"
           fontSize={isLargeScreen ? "22px" : "20px"}
           fontWeight="semibold"
           display="flex"
@@ -69,7 +69,7 @@ const Page_MyProfile: FC = (): React.JSX.Element => {
           My Profile
         </Heading>
       </Box>
-      <Box width="100%" color="white" padding="8px">
+      <Box width="100%" color="var(--circle-text)" padding="8px">
         <Box>
           <Image
             src={
@@ -97,7 +97,7 @@ const Page_MyProfile: FC = (): React.JSX.Element => {
               }
               width={{base: "74px", md: "80px"}}
               height={{ base: "75px", md: "80px"}}
-              border="5px solid #1d1d1d"
+              border="5px solid var(--circle-bg)"
               marginTop={-12}
               marginLeft={4}
             />
@@ -126,14 +126,14 @@ const Page_MyProfile: FC = (): React.JSX.Element => {
         </Box>
       </Box>
       <Box>
-        <Flex borderBottom={"1px solid #424242"} padding="0">
-          <Tabs width={"100%"} color={"white"} variant="unstyled">
-            <TabList style={{ borderBottom: "1px solid #424242" }}>
+        <Flex borderBottom={"1px solid var(--circle-border)"} padding="0">
+          <Tabs width={"100%"} color={"var(--circle-text)"} variant="unstyled">
+            <TabList style={{ borderBottom: "1px solid var(--circle-border)" }}>
               <Tab
                 width={"100%"}
                 fontWeight={"bold"}
                 border={"3px solid transparent"}
-                _selected={{ color: "white", borderBottom: "3px solid green" }}
+                _selected={{ color: "var(--circle-text)", borderBottom: "3px solid green" }}
               >
                 All Post
               </Tab>
@@ -141,21 +141,21 @@ const Page_MyProfile: FC = (): React.JSX.Element => {
                 width={"100%"}
                 fontWeight={"bold"}
                 border={"3px solid transparent"}
-                _selected={{ color: "white", borderBottom: "3px solid green" }}
+                _selected={{ color: "var(--circle-text)", borderBottom: "3px solid green" }}
               >
                 Media
               </Tab>
             </TabList>
 
             <TabPanels padding={0}>
-              <TabPanel color={"white"} padding={0}>
+              <TabPanel color={"var(--circle-text)"} padding={0}>
                 <Component_MyProfilePost
                   userId={userId!}
                   thread={threadUser}
                   callback={getThreadByUserIdFunc}
                 />
               </TabPanel>
-              <TabPanel color={"white"} padding={0}>
+              <TabPanel color={"var(--circle-text)"} padding={0}>
                 <Component_MyProfileMedia userId={userId!} />
               </TabPanel>
             </TabPanels>

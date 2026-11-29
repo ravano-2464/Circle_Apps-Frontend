@@ -44,7 +44,7 @@ const Page_Login: React.FC = () => {
   };
 
   return (
-    <Box bg={"#1d1d1d"}>
+    <Box bg={"var(--circle-bg)"}>
       <Flex
         minHeight={"100vh"}
         flexDir={"column"}
@@ -60,14 +60,14 @@ const Page_Login: React.FC = () => {
           />
           circle
         </Heading>
-        <Text color={"white"} fontSize={"20px"} marginBottom={3}>
+        <Text color={"var(--circle-text)"} fontSize={"20px"} marginBottom={3}>
           Login to Circle
         </Text>
         <form onSubmit={handleLogin}>
           <Input
             type={"text"}
             required
-            color={"white"}
+            color={"var(--circle-text)"}
             borderColor={"gray"}
             marginBottom={2}
             placeholder={"Email / Username"}
@@ -96,7 +96,7 @@ const Page_Login: React.FC = () => {
             <ChakraLink
               as={ReactRouterLink}
               to={"/forgot-password"}
-              color={"white"}
+              color={"var(--circle-text)"}
             >
               Forgot password?
             </ChakraLink>
@@ -127,7 +127,7 @@ const Page_Login: React.FC = () => {
           fontSize={{ base: "14px", md: "16px" }}
           marginX={{ base: "auto", md: "0" }}
         >
-          <Text color="white">Don't have an account yet? </Text>
+          <Text color="var(--circle-text)">Don't have an account yet? </Text>
           <ChakraLink
             as={ReactRouterLink}
             to={"/register"}

@@ -42,7 +42,7 @@ const Page_Register = () => {
   };
 
   return (
-    <Box bg="#1d1d1d">
+    <Box bg="var(--circle-bg)">
       <Flex
         minHeight="100vh"
         flexDir="column"
@@ -58,7 +58,7 @@ const Page_Register = () => {
           />
           circle
         </Heading>
-        <Text color="white" fontSize={"20px"} marginBottom={3}>
+        <Text color="var(--circle-text)" fontSize={"20px"} marginBottom={3}>
           Create account Circle
         </Text>
         <form onSubmit={handleRegister}>
@@ -66,7 +66,7 @@ const Page_Register = () => {
             type="text"
             autoComplete="off"
             required
-            color="white"
+            color="var(--circle-text)"
             borderColor="gray"
             marginBottom={2}
             placeholder="Full Name"
@@ -80,7 +80,7 @@ const Page_Register = () => {
             type="text"
             autoComplete="off"
             required
-            color="white"
+            color="var(--circle-text)"
             borderColor="gray"
             marginBottom={2}
             placeholder="Username"
@@ -94,7 +94,7 @@ const Page_Register = () => {
             type="email"
             autoComplete="off"
             required
-            color="white"
+            color="var(--circle-text)"
             borderColor="gray"
             marginBottom={2}
             placeholder="Email"
@@ -140,7 +140,7 @@ const Page_Register = () => {
           fontSize={{ base: "14px", md: "16px" }}
           marginX={{ base: "auto", md: "0" }}
         >
-          <Text color="white">Already have account? </Text>
+          <Text color="var(--circle-text)">Already have account? </Text>
           <ChakraLink
             as={ReactRouterLink}
             to="/login"

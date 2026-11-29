@@ -60,11 +60,11 @@ const Modal_DeleteThread: React.FC<IThreadPostProps> = ({ threadId }) => {
         onClose={onClose}
       >
         <ModalOverlay />
-        <ModalContent bg="#424242" borderRadius={"12px"}>
-          <ModalHeader color="white">
+        <ModalContent bg="var(--circle-input)" borderRadius={"12px"}>
+          <ModalHeader color="var(--circle-text)">
             Are you sure to delete this thread?
           </ModalHeader>
-          <ModalCloseButton color="white" />
+          <ModalCloseButton color="var(--circle-text)" />
           <ModalBody pb={6}>
             <Button
               type="submit"

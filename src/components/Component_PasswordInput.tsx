@@ -22,7 +22,7 @@ const Component_PasswordInput: React.FC<IPasswordInputProps> = ({
     <InputGroup marginBottom={marginBottom}>
       <Input
         type={showPassword ? "text" : "password"}
-        color="white"
+        color="var(--circle-text)"
         borderColor="gray"
         pr="2.75rem"
         {...props}

@@ -165,7 +165,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
           <FormControl>
             <Input
               padding="0"
-              color="white"
+              color="var(--circle-text)"
               autoComplete="off"
               placeholder="Type here..."
               resize={"none"}
@@ -180,7 +180,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
           </FormControl>
           <Flex alignItems="center">
             <FormControl>
-              <FormLabel color="white" mt={2}>
+              <FormLabel color="var(--circle-text)" mt={2}>
                 {formInput.image ? (
                   <Box display={"flex"} gap={"2"} alignItems={"center"}>
                     {formInput.image?.length === 1 && (
@@ -244,7 +244,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
                 multiple
                 max={4}
                 height={"10px"}
-                color="white"
+                color="var(--circle-text)"
                 style={{ display: "none" }}
                 placeholder="Your image..."
                 name="image"

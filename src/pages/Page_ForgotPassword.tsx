@@ -42,7 +42,7 @@ const Page_ForgotPassword = () => {
   };
 
   return (
-    <Box bg={"#1d1d1d"}>
+    <Box bg={"var(--circle-bg)"}>
       <Flex
         minHeight={"100vh"}
         flexDir={"column"}
@@ -58,14 +58,14 @@ const Page_ForgotPassword = () => {
           />
           circle
         </Heading>
-        <Text color="white" fontSize={"20px"} marginBottom={3}>
+        <Text color="var(--circle-text)" fontSize={"20px"} marginBottom={3}>
           Forgot password
         </Text>
         <form onSubmit={handleForgotPassword}>
           <Input
             type={"email"}
             required
-            color={"white"}
+            color={"var(--circle-text)"}
             borderColor={"gray"}
             marginBottom={2}
             placeholder={"Email"}
@@ -104,7 +104,7 @@ const Page_ForgotPassword = () => {
           fontSize={{ base: "14px", md: "16px" }}
           marginX={{ base: "auto", md: "0" }}
         >
-          <Text color="white">Already have account? </Text>
+          <Text color="var(--circle-text)">Already have account? </Text>
           <ChakraLink
             as={ReactRouterLink}
             to="/login"

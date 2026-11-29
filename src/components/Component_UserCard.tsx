@@ -36,7 +36,7 @@ const Component_UserCard: React.FC<IUserCardProps> = ({
           style={{height, width}}
         />
         <Box display="flex" flexDir="column">
-          <Text fontWeight="semibold" color="white" fontSize="14px">
+          <Text fontWeight="semibold" color="var(--circle-text)" fontSize="14px">
             {fullname}
           </Text>
           <Text color="gray" fontSize="14px">

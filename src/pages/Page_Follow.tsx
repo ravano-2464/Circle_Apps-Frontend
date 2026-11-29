@@ -27,11 +27,11 @@ const Page_Follow = () => {
           padding={isLargeScreen ? "24px 0 0" : "16px 0 0"}
           pos="relative"
           position={"static"}
-          bg={"#1d1d1d"}
+          bg={"var(--circle-bg)"}
           zIndex={"9999"}
         >
           <Heading
-            color="white"
+            color="var(--circle-text)"
             fontSize={isLargeScreen ? "22px" : "18px"}
             px={4}
             marginTop="8px"
@@ -42,14 +42,13 @@ const Page_Follow = () => {
             Follows
           </Heading>
           <Flex padding="0">
-            <Tabs width={"100%"} color={"white"} variant="unstyled">
-              <TabList mb={0} borderBottom="1px solid #424242">
+            <Tabs width={"100%"} color={"var(--circle-text)"} variant="unstyled">
+              <TabList mb={0} borderBottom="1px solid var(--circle-border)">
                 <Tab
                   width={"100%"}
                   fontWeight={"bold"}
                   border={"3px solid transparent"}
-                  _selected={{
-                    color: "white",
+                  _selected={{ color: "var(--circle-text)",
                     borderBottom: "3px solid green",
                   }}
                 >
@@ -59,8 +58,7 @@ const Page_Follow = () => {
                   width={"100%"}
                   fontWeight={"bold"}
                   border={"3px solid transparent"}
-                  _selected={{
-                    color: "white",
+                  _selected={{ color: "var(--circle-text)",
                     borderBottom: "3px solid green",
                   }}
                 >
@@ -69,10 +67,10 @@ const Page_Follow = () => {
               </TabList>
 
               <TabPanels padding={0}>
-                <TabPanel color={"white"} px={4} py={3}>
+                <TabPanel color={"var(--circle-text)"} px={4} py={3}>
                   <Component_Follower />
                 </TabPanel>
-                <TabPanel color={"white"} px={4} py={3}>
+                <TabPanel color={"var(--circle-text)"} px={4} py={3}>
                   <Component_Following />
                 </TabPanel>
               </TabPanels>

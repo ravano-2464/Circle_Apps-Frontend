@@ -35,7 +35,7 @@ const Page_ImageDetail: React.FC = () => {
         top={6}
         left={8}
         borderRadius={50}
-        _hover={{ backgroundColor: "#424242" }}
+        _hover={{ backgroundColor: "var(--circle-border)" }}
         onClick={() => navigate(-1)}
       >
         <SlClose color={"gray"} />
