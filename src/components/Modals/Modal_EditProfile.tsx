@@ -14,11 +14,15 @@ import {
   ModalContent,
   ModalHeader,
   ModalOverlay,
+  Progress,
   Text,
   Textarea,
   useDisclosure,
 } from "@chakra-ui/react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { toast } from "react-toastify";
+import { useQueryClient } from "@tanstack/react-query";
+import { getApiErrorMessage } from "@/libs/api";
 import { updatedProfile } from "@/libs/api/call/profile";
 import { getProfileAsync } from "@/store/async/auth";
 import { getThreadAsync } from "@/store/async/thread";
@@ -35,6 +39,9 @@ const Modal_EditProfile: React.FC = () => {
   const dispatch = useAppDispatch();
 
   const { loading } = useAppSelector((state: RootState) => state.profile);
+  const queryClient = useQueryClient();
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   console.log("ini lpading", loading);
 
@@ -60,19 +67,43 @@ const Modal_EditProfile: React.FC = () => {
     string | undefined
   >();
 
+  useEffect(() => {
+    if (isOpen && profile) {
+      setUpdateProfile({
+        username: profile.user?.username || "",
+        fullname: profile.user?.fullname || "",
+        bio: profile.bio || "",
+        avatar: null,
+        cover: null,
+      });
+      setImageCoverPreview(undefined);
+      setImageAvatarPreview(undefined);
+      setUploadProgress(0);
+    }
+  }, [isOpen, profile]);
+
   const handleEdit = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsUploading(true);
+    setUploadProgress(0);
     try {
-      e.preventDefault();
+      await updatedProfile(updateProfile, (percent) => {
+        setUploadProgress(percent);
+      });
 
-      await updatedProfile(updateProfile);
-
-      setUpdateProfile(updateProfile);
-      await dispatch(getThreadAsync());
-      await dispatch(getProfileAsync());
-      await dispatch(getMyProfileAsync());
+      await Promise.all([
+        dispatch(getThreadAsync()),
+        dispatch(getProfileAsync()),
+        dispatch(getMyProfileAsync()),
+        queryClient.invalidateQueries({ queryKey: ["threads"] }),
+      ]);
+      toast.success("Profile updated successfully!");
       onClose();
     } catch (error) {
+      toast.error(getApiErrorMessage(error, "Failed to update profile"));
       console.log(error);
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -136,7 +167,9 @@ const Modal_EditProfile: React.FC = () => {
                 <FormLabel position={"relative"} margin={0}>
                   <Image
                     src={
-                      profile?.cover
+                      imageCoverPreview
+                        ? imageCoverPreview
+                        : profile?.cover
                         ? profile?.cover
                         : "https://images.unsplash.com/photo-1545431781-3e1b506e9a37?q=80&w=1770&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
                     }
@@ -307,15 +340,31 @@ const Modal_EditProfile: React.FC = () => {
               alignItems="center"
               justifyContent="end"
             >
+              {isUploading && (
+                <Box width="100%" mr={4}>
+                  <Progress
+                    value={uploadProgress}
+                    size="sm"
+                    colorScheme="green"
+                    borderRadius="full"
+                    hasStripe
+                    isAnimated
+                  />
+                  <Text fontSize="xs" color="gray.400" mt={1}>
+                    Uploading... {uploadProgress}%
+                  </Text>
+                </Box>
+              )}
               <Button
                 bg="#00a013"
                 borderRadius="30px"
                 color="white"
                 _hover={{ bg: "#028311" }}
+                isDisabled={isUploading}
                 onClick={handleEdit}
               >
-                {loading ? (
-                  <HashLoader color={"#fff"} loading={loading} size={24} />
+                {isUploading || loading ? (
+                  <HashLoader color={"#fff"} loading={true} size={24} />
                 ) : (
                   "Save"
                 )}

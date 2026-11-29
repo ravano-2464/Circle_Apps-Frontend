@@ -16,13 +16,16 @@ export const getMyProfile = async () => {
   });
 };
 
-export const updatedProfile = async (body: {
-  username?: string;
-  fullname?: string;
-  bio?: string | null;
-  avatar?: File | null | string;
-  cover?: File | null | string;
-}) => {
+export const updatedProfile = async (
+  body: {
+    username?: string;
+    fullname?: string;
+    bio?: string | null;
+    avatar?: File | null | string;
+    cover?: File | null | string;
+  },
+  onUploadProgress?: (percent: number) => void
+) => {
   const formData = new FormData();
   if (body.username) {
     formData.append("username", body.username);
@@ -56,6 +59,14 @@ export const updatedProfile = async (body: {
       headers: {
         "Content-Type": "multipart/form-data",
         Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+      onUploadProgress: (progressEvent) => {
+        if (progressEvent.total && onUploadProgress) {
+          const percent = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total
+          );
+          onUploadProgress(percent);
+        }
       },
     });
     console.log(response.data)
