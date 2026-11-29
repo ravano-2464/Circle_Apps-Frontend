@@ -21,6 +21,7 @@ import Component_ProfilePost from "@/components/UserProfile/Component_ProfilePos
 import Component_ProfileMedia from "@/components/UserProfile/Component_ProfileMedia";
 import { getThreadByUserId } from "@/libs/api/call/thread";
 import Component_FollowButton from "@/components/Buttons/Component_FollowButton";
+import { getSocket } from "@/libs/socket";
 
 const Page_ProfileDetail = () => {
   const [profile, setProfile] = useState<IProfile | null>(null);
@@ -48,7 +49,27 @@ const Page_ProfileDetail = () => {
   useEffect(() => {
     getProfileDetail();
     getThreadByUserIdFunc();
-  }, []);
+  }, [userId]);
+
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const targetId = Number(userId);
+    const onFollowUpdated = (payload: {
+      followerId: number;
+      followingId: number;
+    }) => {
+      if (payload.followerId === targetId || payload.followingId === targetId) {
+        getProfileDetail();
+      }
+    };
+
+    socket.on("follow_updated", onFollowUpdated);
+    return () => {
+      socket.off("follow_updated", onFollowUpdated);
+    };
+  }, [userId]);
 
   return (
     <Box minHeight={"100vh"}>
@@ -97,7 +118,8 @@ const Page_ProfileDetail = () => {
               marginLeft={4}
             />
             <Component_FollowButton
-              followingId={Number(userId) as unknown as number}
+              followingId={Number(userId)}
+              callback={getProfileDetail}
             />
           </Box>
         </Box>

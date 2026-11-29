@@ -12,6 +12,8 @@ import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import Modal_EditProfile from "./Modals/Modal_EditProfile";
 import { useEffect } from "react";
 import { getMyProfileAsync } from "@/store/async/profile";
+import { getProfileAsync } from "@/store/async/auth";
+import { getSocket } from "@/libs/socket";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 export default function Component_ProfileCard(): React.JSX.Element {
@@ -23,6 +25,21 @@ export default function Component_ProfileCard(): React.JSX.Element {
   useEffect(() => {
     dispatch(getMyProfileAsync());
   }, []);
+
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const onFollowUpdated = () => {
+      dispatch(getProfileAsync());
+      dispatch(getMyProfileAsync());
+    };
+
+    socket.on("follow_updated", onFollowUpdated);
+    return () => {
+      socket.off("follow_updated", onFollowUpdated);
+    };
+  }, [dispatch]);
 
   return (
     <Box display="flex" width="100%" height="fit-content">

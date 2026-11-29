@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import Component_UserCard from "./Component_UserCard";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import { getFollowingAsync } from "@/store/async/follow";
+import { getSocket } from "@/libs/socket";
 import { IUser } from "@/type/app";
 
 interface IFollowing {
@@ -21,6 +22,20 @@ const Component_Following: React.FC<IFollowing> = () => {
   useEffect(() => {
     dispatch(getFollowingAsync());
   }, []);
+
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const onFollowUpdated = () => {
+      dispatch(getFollowingAsync());
+    };
+
+    socket.on("follow_updated", onFollowUpdated);
+    return () => {
+      socket.off("follow_updated", onFollowUpdated);
+    };
+  }, [dispatch]);
 
   return (
     <Box>

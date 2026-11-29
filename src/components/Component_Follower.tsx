@@ -3,6 +3,7 @@ import { IUser } from "@/type/app";
 import { Box, Text } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 import Component_UserCard from "./Component_UserCard";
+import { getSocket } from "@/libs/socket";
 
 const Component_Follower = () => {
   const [followers, setFollowers] = useState<IUser[]>([]);
@@ -18,6 +19,20 @@ const Component_Follower = () => {
 
   useEffect(() => {
     getFollowerFunc();
+  }, []);
+
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const onFollowUpdated = () => {
+      getFollowerFunc();
+    };
+
+    socket.on("follow_updated", onFollowUpdated);
+    return () => {
+      socket.off("follow_updated", onFollowUpdated);
+    };
   }, []);
 
   return (
