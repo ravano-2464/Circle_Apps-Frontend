@@ -5,6 +5,7 @@ import { getProfileById } from "@/libs/api/call/profile";
 import {
   Avatar,
   Box,
+  Button,
   Flex,
   Heading,
   Image,
@@ -21,6 +22,8 @@ import Component_ProfilePost from "@/components/UserProfile/Component_ProfilePos
 import Component_ProfileMedia from "@/components/UserProfile/Component_ProfileMedia";
 import { getThreadByUserId } from "@/libs/api/call/thread";
 import Component_FollowButton from "@/components/Buttons/Component_FollowButton";
+import { FaRegEnvelope } from "react-icons/fa";
+import { RootState, useAppSelector } from "@/store";
 import { getSocket } from "@/libs/socket";
 
 const Page_ProfileDetail = () => {
@@ -28,6 +31,8 @@ const Page_ProfileDetail = () => {
   const navigate = useNavigate();
 
   const { userId } = useParams();
+  const myProfile = useAppSelector((state: RootState) => state.auth.user);
+  const myId = myProfile?.userId;
 
   const getProfileDetail = async () => {
     try {
@@ -117,10 +122,27 @@ const Page_ProfileDetail = () => {
               marginTop={-12}
               marginLeft={4}
             />
-            <Component_FollowButton
-              followingId={Number(userId)}
-              callback={getProfileDetail}
-            />
+            <Flex alignItems="center" gap={2}>
+              {Number(userId) !== myId && (
+                <Button
+                  size="sm"
+                  height="32px"
+                  borderRadius="20px"
+                  variant="outline"
+                  borderColor="#00a013"
+                  color="var(--circle-text)"
+                  leftIcon={<FaRegEnvelope />}
+                  _hover={{ backgroundColor: "#00a013", color: "white" }}
+                  onClick={() => navigate(`/messages/${userId}`)}
+                >
+                  Message
+                </Button>
+              )}
+              <Component_FollowButton
+                followingId={Number(userId)}
+                callback={getProfileDetail}
+              />
+            </Flex>
           </Box>
         </Box>
         <Box padding="4px 12px 6px 12px">
