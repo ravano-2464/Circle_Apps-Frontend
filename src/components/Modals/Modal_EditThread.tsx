@@ -107,10 +107,10 @@ const Modal_EditThread: React.FC<IModalEditThreadProps> = ({
                   type="button"
                   variant="outline"
                   borderColor="gray.500"
-                  color="white"
+                  color="var(--circle-text)"
                   width="50%"
                   borderRadius="30px"
-                  _hover={{ bg: "#3a3a3a" }}
+                  _hover={{ bg: "var(--circle-input)" }}
                   onClick={onClose}
                 >
                   Cancel

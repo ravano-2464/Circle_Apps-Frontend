@@ -7,6 +7,7 @@ import { SET_LOGOUT } from "@/store/slice/auth";
 import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
 import Component_ColorModeButton from "./Buttons/Component_ColorModeButton";
+import { toast } from "react-toastify";
 import { getThreads } from "@/libs/api/call/thread";
 // import { IThread } from "@/type/app";
 import { IoBookmarkOutline, IoHeartOutline, IoHomeOutline, IoLogOutOutline, IoMailOutline, IoNotificationsOutline, IoPersonOutline, IoSearchOutline } from "react-icons/io5";
@@ -80,6 +81,7 @@ const Component_SidebarMobile = (): React.JSX.Element => {
   const handleLogout = () => {
     onClose();
     dispatch(SET_LOGOUT());
+    toast.success("Logged out successfully");
     navigate("/login");
   };
 

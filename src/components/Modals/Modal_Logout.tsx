@@ -29,17 +29,17 @@ const Modal_Logout: React.FC<IModalLogoutProps> = ({
         <ModalHeader color="var(--circle-text)">Confirm Logout</ModalHeader>
         <ModalCloseButton color="var(--circle-text)" />
         <ModalBody pb={6}>
-          <Text color="gray.300" mb={5}>
+          <Text color="var(--circle-text-muted)" mb={5}>
             Are you sure you want to log out of your account?
           </Text>
           <Flex gap={3}>
             <Button
               variant="outline"
               borderColor="gray.500"
-              color="white"
+              color="var(--circle-text)"
               width="50%"
               borderRadius="30px"
-              _hover={{ bg: "#3a3a3a" }}
+              _hover={{ bg: "var(--circle-input)" }}
               onClick={onClose}
             >
               Cancel

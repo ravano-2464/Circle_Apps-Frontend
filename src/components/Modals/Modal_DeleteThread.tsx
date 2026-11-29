@@ -87,7 +87,7 @@ const Modal_DeleteThread: React.FC<IThreadDeleteProps> = ({
           <ModalHeader color="var(--circle-text)">Delete Thread</ModalHeader>
           <ModalCloseButton color="var(--circle-text)" />
           <ModalBody pb={6}>
-            <Text color="gray.400" mb={5} fontSize="sm">
+            <Text color="var(--circle-text-muted)" mb={5} fontSize="sm">
               This action cannot be undone. Are you sure you want to delete this
               thread?
             </Text>

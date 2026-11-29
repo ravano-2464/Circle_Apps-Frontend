@@ -25,7 +25,7 @@ import {
 } from "react-icons/tb";
 import HashLoader from "react-spinners/HashLoader";
 import { useQueryClient } from "@tanstack/react-query";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 interface IThreadPostProps {
@@ -274,7 +274,6 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
             </FormControl>
           </Flex>
         </form>
-        <ToastContainer position="bottom-right" />
       </Flex>
     </>
   );

@@ -14,6 +14,7 @@ import { getProfileAsync, loginAsync } from "@/store/async/auth";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import HashLoader from "react-spinners/HashLoader";
 import Component_PasswordInput from "@/components/Component_PasswordInput";
+import { toast } from "react-toastify";
 
 const Page_Login: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -35,10 +36,16 @@ const Page_Login: React.FC = () => {
     e.preventDefault();
 
     try {
-      await dispatch(loginAsync(formInput));
+      await dispatch(loginAsync(formInput)).unwrap();
       await dispatch(getProfileAsync());
+      toast.success("Login successful!");
       navigate("/");
     } catch (error) {
+      const msg =
+        typeof error === "string"
+          ? error
+          : "Login failed. Please check your username or password.";
+      toast.error(msg);
       console.log(error);
     }
   };
