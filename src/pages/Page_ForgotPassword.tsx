@@ -12,6 +12,7 @@ import {
 import { Link as ReactRouterLink } from "react-router-dom";
 import HashLoader from "react-spinners/HashLoader";
 import { forgotPasswordApi } from "@/libs/api/call/user";
+import { getApiErrorMessage } from "@/libs/api";
 
 const Page_ForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -31,11 +32,10 @@ const Page_ForgotPassword = () => {
         response.data?.message || "Reset password instructions sent to email"
       );
       setEmail("");
-    } catch (error: any) {
-      const msg =
-        error?.response?.data?.message ||
-        "Failed to send reset password instructions";
-      setErrorMessage(msg);
+    } catch (error) {
+      setErrorMessage(
+        getApiErrorMessage(error, "Failed to send reset password instructions")
+      );
     } finally {
       setLoading(false);
     }

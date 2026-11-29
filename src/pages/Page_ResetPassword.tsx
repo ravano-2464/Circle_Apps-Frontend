@@ -16,6 +16,7 @@ import {
 import HashLoader from "react-spinners/HashLoader";
 import Component_PasswordInput from "@/components/Component_PasswordInput";
 import { resetPasswordApi } from "@/libs/api/call/user";
+import { getApiErrorMessage } from "@/libs/api";
 
 const Page_ResetPassword = () => {
   const [searchParams] = useSearchParams();
@@ -52,10 +53,8 @@ const Page_ResetPassword = () => {
       setTimeout(() => {
         navigate("/login");
       }, 1500);
-    } catch (error: any) {
-      const msg =
-        error?.response?.data?.message || "Failed to reset password";
-      setErrorMessage(msg);
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, "Failed to reset password"));
     } finally {
       setLoading(false);
     }
