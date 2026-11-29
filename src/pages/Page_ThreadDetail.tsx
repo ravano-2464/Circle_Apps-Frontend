@@ -209,6 +209,7 @@ const Page_ThreadDetail = (): React.JSX.Element => {
               {threadDetail.create
                 ? format(new Date(threadDetail.create), "dd MMMM yyyy")
                 : ""}
+              {threadDetail.isEdited ? " • Edited" : ""}
             </Text>
             <Flex gap={6} marginTop={"0"}>
               <Flex gap={6} marginTop={"0"}>

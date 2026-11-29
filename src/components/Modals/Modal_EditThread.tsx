@@ -1,0 +1,139 @@
+import React, { useEffect, useState } from "react";
+import {
+  Box,
+  Button,
+  Flex,
+  Modal,
+  ModalBody,
+  ModalCloseButton,
+  ModalContent,
+  ModalHeader,
+  ModalOverlay,
+  Textarea,
+  useDisclosure,
+} from "@chakra-ui/react";
+import { FiEdit2 } from "react-icons/fi";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-toastify";
+import { updateThread } from "@/libs/api/call/thread";
+
+interface IModalEditThreadProps {
+  threadId?: number;
+  initialContent: string;
+  callback?: () => void;
+}
+
+const Modal_EditThread: React.FC<IModalEditThreadProps> = ({
+  threadId,
+  initialContent,
+  callback,
+}) => {
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const [content, setContent] = useState(initialContent);
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (isOpen) {
+      setContent(initialContent);
+    }
+  }, [isOpen, initialContent]);
+
+  const mutation = useMutation({
+    mutationFn: () => updateThread(Number(threadId), content),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["threads"] }),
+        queryClient.invalidateQueries({ queryKey: ["replies"] }),
+        queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
+        queryClient.invalidateQueries({ queryKey: ["hashtag-threads"] }),
+        queryClient.invalidateQueries({ queryKey: ["trending-hashtags"] }),
+      ]);
+      if (callback) callback();
+      toast.success("Thread updated");
+      onClose();
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || "Failed to update thread");
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!content.trim() || !threadId) return;
+    mutation.mutate();
+  };
+
+  return (
+    <>
+      <Box
+        as="button"
+        type="button"
+        onClick={(e: React.MouseEvent) => {
+          e.stopPropagation();
+          onOpen();
+        }}
+        color="gray.400"
+        _hover={{ color: "#04a51e" }}
+        cursor="pointer"
+        aria-label="Edit thread"
+      >
+        <FiEdit2 size={15} />
+      </Box>
+
+      <Modal isOpen={isOpen} onClose={onClose} isCentered>
+        <ModalOverlay />
+        <ModalContent
+          bg="#262626"
+          borderRadius="12px"
+          border="1px solid #424242"
+        >
+          <ModalHeader color="white">Edit Thread</ModalHeader>
+          <ModalCloseButton color="white" />
+          <ModalBody pb={6}>
+            <form onSubmit={handleSubmit}>
+              <Textarea
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                color="white"
+                borderColor="#424242"
+                focusBorderColor="#04a51e"
+                rows={4}
+                mb={4}
+                placeholder="Update your thread..."
+                required
+              />
+              <Flex gap={3}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  borderColor="gray.500"
+                  color="white"
+                  width="50%"
+                  borderRadius="30px"
+                  _hover={{ bg: "#3a3a3a" }}
+                  onClick={onClose}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  bg="#04a51e"
+                  color="white"
+                  width="50%"
+                  borderRadius="30px"
+                  _hover={{ bg: "#05c424" }}
+                  isLoading={mutation.isPending}
+                  isDisabled={!content.trim()}
+                >
+                  Save
+                </Button>
+              </Flex>
+            </form>
+          </ModalBody>
+        </ModalContent>
+      </Modal>
+    </>
+  );
+};
+
+export default Modal_EditThread;

@@ -6,6 +6,7 @@ import Component_BookmarkButton from "./Buttons/Component_BookmarkButton";
 import Component_RichThreadText from "./Component_RichThreadText";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import Modal_DeleteThread from "./Modals/Modal_DeleteThread";
+import Modal_EditThread from "./Modals/Modal_EditThread";
 import { formatDistanceToNow } from "date-fns";
 import { TfiCommentAlt } from "react-icons/tfi";
 import { getThreads } from "@/libs/api/call/thread";
@@ -128,11 +129,19 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                         addSuffix: false,
                       }).replace("about", "")
                     : ""}
+                  {thread.isEdited ? " • Edited" : ""}
                 </Text>
               </Flex>
             </Flex>
           </Flex>
-          <Flex>
+          <Flex alignItems="center" gap={3}>
+            {thread.userId === myId ? (
+              <Modal_EditThread
+                threadId={thread.id}
+                initialContent={thread.content || ""}
+                callback={getThreadFunc}
+              />
+            ) : null}
             {isProfile && userId === myId ? (
               <Modal_DeleteThread threadId={thread.id} />
             ) : null}

@@ -90,3 +90,15 @@ export const searchThreads = async (query: string, mediaOnly = false) => {
     params: { query, media: mediaOnly },
   });
 };
+
+export const updateThread = async (threadId: number, content: string) => {
+  return await API.patch(
+    `thread/${threadId}`,
+    { content },
+    {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    }
+  );
+};

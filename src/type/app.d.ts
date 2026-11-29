@@ -5,6 +5,7 @@ export interface IThread {
   userId?: number;
   threadId?: number;
   author?: IUser;
+  isEdited?: boolean;
   create?: number;
   _count?: {
     replies: number;
