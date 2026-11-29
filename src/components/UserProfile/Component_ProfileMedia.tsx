@@ -8,18 +8,18 @@ const Component_ProfileMedia: React.FC = () => {
   const [threadUser, setThreadUser] = useState<IThread[]>([]);
   const { userId } = useParams();
 
-  const getThreadByUserIdFunc = async () => {
+  const getThreadByUserIdFunc = React.useCallback(async () => {
     try {
       const res = await getThreadByUserId(Number(userId));
       setThreadUser(res.data.data);
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [userId]);
 
   useEffect(() => {
     getThreadByUserIdFunc();
-  }, [userId]);
+  }, [getThreadByUserIdFunc]);
 
   return (
     <div

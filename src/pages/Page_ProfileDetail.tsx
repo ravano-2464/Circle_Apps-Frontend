@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { IProfile } from "@/type/app";
 import { useNavigate, useParams } from "react-router-dom";
 import { getProfileById } from "@/libs/api/call/profile";
@@ -38,7 +38,7 @@ const Page_ProfileDetail = () => {
   const myProfile = useAppSelector((state: RootState) => state.auth.user);
   const myId = myProfile?.userId;
 
-  const getProfileDetail = async () => {
+  const getProfileDetail = useCallback(async () => {
     try {
       const res = await getProfileById(Number(userId));
       setProfile(res.data.data);
@@ -47,20 +47,20 @@ const Page_ProfileDetail = () => {
     } finally {
       setLoadingProfile(false);
     }
-  };
+  }, [userId]);
 
-  const getThreadByUserIdFunc = async () => {
+  const getThreadByUserIdFunc = useCallback(async () => {
     try {
       await getThreadByUserId(Number(userId));
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [userId]);
 
   useEffect(() => {
     getProfileDetail();
     getThreadByUserIdFunc();
-  }, [userId]);
+  }, [getProfileDetail, getThreadByUserIdFunc]);
 
   useEffect(() => {
     const socket = getSocket();
@@ -80,7 +80,7 @@ const Page_ProfileDetail = () => {
     return () => {
       socket.off("follow_updated", onFollowUpdated);
     };
-  }, [userId]);
+  }, [userId, getProfileDetail]);
 
   return (
     <Box minHeight={"100vh"}>

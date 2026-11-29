@@ -7,7 +7,7 @@ import { getMyProfileAsync } from "@/store/async/profile";
 import { getUserSuggestAsync } from "@/store/async/user";
 import { Box, Button } from "@chakra-ui/react";
 import { useQueryClient } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 interface IFollowButtonProps {
   followingId: number;
@@ -46,7 +46,7 @@ const Component_FollowButton: React.FC<IFollowButtonProps> = ({
     }
   };
 
-  const getFollowers = async () => {
+  const getFollowers = useCallback(async () => {
     if (!followingId) return;
     try {
       const res = await getFollowingById(followingId);
@@ -57,11 +57,11 @@ const Component_FollowButton: React.FC<IFollowButtonProps> = ({
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [followingId]);
 
   useEffect(() => {
     getFollowers();
-  }, [followTrigger, followingId]);
+  }, [followTrigger, getFollowers]);
 
   useEffect(() => {
     const socket = getSocket();
@@ -83,7 +83,7 @@ const Component_FollowButton: React.FC<IFollowButtonProps> = ({
     return () => {
       socket.off("follow_updated", onFollowUpdated);
     };
-  }, [followingId]);
+  }, [getFollowers, followingId]);
 
   const buttonLabel = postFollow
     ? "Unfollow"

@@ -12,18 +12,18 @@ const Page_ImageDetail: React.FC = () => {
   const [threadUser, setThreadUser] = useState<IThread | null>(null);
   const { threadId } = useParams();
 
-  const getThreadByUserIdFunc = async () => {
+  const getThreadByUserIdFunc = React.useCallback(async () => {
     try {
       const res = await getThreadById(Number(threadId));
       setThreadUser(res.data.data);
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [threadId]);
 
   useEffect(() => {
     getThreadByUserIdFunc();
-  }, []);
+  }, [getThreadByUserIdFunc]);
 
   return (
     <div style={{ height: "100vh", overflow: "hidden", position: "relative" }}>

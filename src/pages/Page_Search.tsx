@@ -12,7 +12,7 @@ import {
   Text,
   useBreakpointValue,
 } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { searchUsers } from "@/libs/api/call/user";
 import { searchThreads } from "@/libs/api/call/thread";
 import Component_UserCard from "@/components/Component_UserCard";
@@ -42,7 +42,7 @@ const Page_Search = () => {
     lg: true,
   });
 
-  const executeSearch = async (
+  const executeSearch = useCallback(async (
     searchQuery: string,
     tab: SearchTab,
     isCancelled?: () => boolean
@@ -115,7 +115,7 @@ const Page_Search = () => {
     } finally {
       if (!isCancelled?.()) setLoading(false);
     }
-  };
+  }, [loginUser]);
 
   useEffect(() => {
     let cancelled = false;
@@ -126,7 +126,7 @@ const Page_Search = () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query, activeTab]);
+  }, [query, activeTab, executeSearch]);
 
   return (
     <Box minHeight={"100vh"} bg={"brand.900"}>

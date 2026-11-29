@@ -2,7 +2,7 @@ import {API} from "@/libs/api";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { getMyThreadAsync, getThreadAsync, getThreadByIdAsync } from "@/store/async/thread";
 import { Box } from "@chakra-ui/react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { GoHeart } from "react-icons/go";
 import { GoHeartFill } from "react-icons/go";
 import { useParams } from "react-router-dom";
@@ -18,8 +18,10 @@ const Component_LikeButton: React.FC<ILikeButtonProps> = ({ threadId, callback }
 
   const dispatch = useAppDispatch()
   const { userId } = useParams();
+  const callbackRef = useRef(callback);
+  callbackRef.current = callback;
 
-  const getLike = async () => {
+  const getLike = useCallback(async () => {
     try {
       const res = await API.get(`like/${threadId}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
@@ -27,13 +29,13 @@ const Component_LikeButton: React.FC<ILikeButtonProps> = ({ threadId, callback }
 
       setLiked(res.data.data.like === null ? false : true)
 
-      if(callback) {
-        await callback()
+      if (callbackRef.current) {
+        await callbackRef.current();
       }
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [threadId]);
 
   const handleLike = async () => {
     try {
@@ -69,7 +71,7 @@ const Component_LikeButton: React.FC<ILikeButtonProps> = ({ threadId, callback }
 
   useEffect(() => {
     getLike();
-  }, []);
+  }, [getLike]);
 
   return (
     <Box onClick={handleLike}>

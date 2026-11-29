@@ -20,7 +20,7 @@ const Component_MyProfilePost: FC<IProps> = ({ userId }) => {
     if (profile?.id) {
       dispatch(getMyThreadAsync(profile.id));
     }
-  }, []);
+  }, [dispatch, profile?.id]);
 
   return (
     <>

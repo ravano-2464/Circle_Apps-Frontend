@@ -1,6 +1,6 @@
 import { getReplies, getThreadById } from "@/libs/api/call/thread";
 import { Box, Flex, Image, Text } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AwesomeSlider from "react-awesome-slider";
 import "react-awesome-slider/dist/styles.css";
@@ -18,7 +18,7 @@ const Page_ThreadImageDetail: React.FC = () => {
   const [replies, setReplies] = useState<IThread[]>([]);
   const { threadId } = useParams();
 
-  const getThreadByUserIdFunc = async () => {
+  const getThreadByUserIdFunc = useCallback(async () => {
     try {
       const res = await getThreadById(Number(threadId));
       const resReplies = await getReplies(Number(threadId));
@@ -27,11 +27,11 @@ const Page_ThreadImageDetail: React.FC = () => {
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [threadId]);
 
   useEffect(() => {
     getThreadByUserIdFunc();
-  }, []);
+  }, [getThreadByUserIdFunc]);
 
   return (
     <Flex bg={"brand.900"} height="100vh">

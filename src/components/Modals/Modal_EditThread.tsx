@@ -54,8 +54,11 @@ const Modal_EditThread: React.FC<IModalEditThreadProps> = ({
       toast.success("Thread updated");
       onClose();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to update thread");
+    onError: (error: unknown) => {
+      toast.error(
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          "Failed to update thread"
+      );
     },
   });
 

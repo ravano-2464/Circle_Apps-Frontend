@@ -78,7 +78,7 @@ const Page_ThreadDetail = (): React.JSX.Element => {
   const replies: IThread[] =
     repliesData?.pages.flatMap((page) => page.data) ?? [];
 
-  const fetchThreadDetail = async () => {
+  const fetchThreadDetail = React.useCallback(async () => {
     try {
       const response = await getThreadById(Number(threadId));
       setThreadDetail(response.data.data);
@@ -86,11 +86,11 @@ const Page_ThreadDetail = (): React.JSX.Element => {
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [threadId, refetchReplies]);
 
   useEffect(() => {
     fetchThreadDetail();
-  }, [threadId]);
+  }, [fetchThreadDetail]);
 
   useEffect(() => {
     const target = loadMoreRepliesRef.current;

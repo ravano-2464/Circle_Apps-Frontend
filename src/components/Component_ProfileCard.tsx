@@ -24,7 +24,7 @@ export default function Component_ProfileCard(): React.JSX.Element {
 
   useEffect(() => {
     dispatch(getMyProfileAsync());
-  }, []);
+  }, [dispatch]);
 
   useEffect(() => {
     const socket = getSocket();

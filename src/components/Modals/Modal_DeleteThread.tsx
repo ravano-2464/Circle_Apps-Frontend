@@ -55,8 +55,11 @@ const Modal_DeleteThread: React.FC<IThreadDeleteProps> = ({
       toast.success("Thread deleted");
       onClose();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to delete thread");
+    onError: (error: unknown) => {
+      toast.error(
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          "Failed to delete thread"
+      );
     },
   });
 

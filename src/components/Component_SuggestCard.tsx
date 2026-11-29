@@ -12,7 +12,7 @@ export default function Component_SuggestCard (): React.JSX.Element {
   
   useEffect(() => {
     dispatch(getUserSuggestAsync())
-  }, []);
+  }, [dispatch]);
 
   return (
     <Box display="flex" width="100%" height={"fit-content"}>

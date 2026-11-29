@@ -50,7 +50,7 @@ const App: React.FC = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const checkToken = async () => {
+  const checkToken = React.useCallback(async () => {
     try {
       const token = localStorage.getItem("token");
       if (!token) return;
@@ -60,12 +60,11 @@ const App: React.FC = () => {
       dispatch(SET_AUTH_ERROR());
       navigate("/login");
     }
-  };
+  }, [dispatch, navigate]);
 
   useEffect(() => {
     checkToken();
-  }, []);
-
+  }, [checkToken]);
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>

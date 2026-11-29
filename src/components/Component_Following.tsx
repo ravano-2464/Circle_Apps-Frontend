@@ -21,7 +21,7 @@ const Component_Following: React.FC<IFollowing> = () => {
 
   useEffect(() => {
     dispatch(getFollowingAsync());
-  }, []);
+  }, [dispatch]);
 
   useEffect(() => {
     const socket = getSocket();
