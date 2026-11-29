@@ -19,11 +19,12 @@ const Component_ProfilePost = () => {
 
   useEffect(() => {
     getThreadByUserIdFunc();
-  }, []);
+  }, [userId]);
   return (
     <>
       {threadUser?.map((post: IThread) => (
         <Component_ThreadCard
+          key={post.id}
           thread={post}
           isProfile={true}
           userId={Number(userId)}

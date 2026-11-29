@@ -29,6 +29,9 @@ export const translations = {
     repost: "Repost",
     quoteThread: "Quote Thread",
     repostedBy: "reposted",
+    pinnedThread: "Pinned",
+    pinThread: "Pin to profile",
+    unpinThread: "Unpin from profile",
 
     // Search
     searchTitle: "Search",
@@ -115,6 +118,9 @@ export const translations = {
     repost: "Repost",
     quoteThread: "Kutip Thread",
     repostedBy: "membagikan ulang",
+    pinnedThread: "Disematkan",
+    pinThread: "Sematkan di profil",
+    unpinThread: "Lepas sematan",
 
     // Search
     searchTitle: "Pencarian",

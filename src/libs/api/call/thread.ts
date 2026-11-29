@@ -114,3 +114,15 @@ export const repostThread = async (threadId: number, content?: string) => {
     }
   );
 };
+
+export const togglePinThread = async (threadId: number) => {
+  return await API.patch(
+    `thread/${threadId}/pin`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    }
+  );
+};

@@ -4,7 +4,10 @@ import { useNavigate } from "react-router-dom";
 import Component_LikeButton from "./Buttons/Component_LikeButton";
 import Component_BookmarkButton from "./Buttons/Component_BookmarkButton";
 import Component_RepostButton from "./Buttons/Component_RepostButton";
+import Component_PinButton from "./Buttons/Component_PinButton";
 import { FaRetweet } from "react-icons/fa";
+import { BsPinAngleFill } from "react-icons/bs";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 import Component_RichThreadText from "./Component_RichThreadText";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import Modal_DeleteThread from "./Modals/Modal_DeleteThread";
@@ -26,6 +29,7 @@ interface IThreadCardProps {
 
 const Component_ThreadCard: React.FC<IThreadCardProps> = ({
   thread,
+  isProfile,
   userId,
   isReply,
   callback,
@@ -36,6 +40,7 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
 
   const isPureRepost = Boolean(thread.repostOf && !thread.content);
   const displayThread = isPureRepost && thread.repostOf ? thread.repostOf : thread;
@@ -102,6 +107,12 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
         sx={{zIndex: 0}}
       />
       <Box width={"100%"}>
+        {isProfile && displayThread.isPinned && (
+          <Flex alignItems="center" gap={1.5} color="#04a51e" fontSize="xs" mb={1}>
+            <BsPinAngleFill />
+            <Text fontWeight="semibold">{t("pinnedThread")}</Text>
+          </Flex>
+        )}
         {isPureRepost && (
           <Flex alignItems="center" gap={1.5} color="gray.400" fontSize="xs" mb={1}>
             <FaRetweet color="#04a51e" />
@@ -145,6 +156,13 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
             </Flex>
           </Flex>
           <Flex alignItems="center" gap={3}>
+            {thread.userId === myId && !isReply && !isPureRepost ? (
+              <Component_PinButton
+                threadId={thread.id}
+                isPinned={Boolean(thread.isPinned)}
+                callback={getThreadFunc}
+              />
+            ) : null}
             {thread.userId === myId ? (
               <Modal_EditThread
                 threadId={thread.id}

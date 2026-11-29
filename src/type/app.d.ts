@@ -8,6 +8,7 @@ export interface IThread {
   repostOfId?: number | null;
   repostOf?: IThread | null;
   isEdited?: boolean;
+  isPinned?: boolean;
   create?: number;
   _count?: {
     replies: number;

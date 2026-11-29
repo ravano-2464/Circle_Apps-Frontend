@@ -33,10 +33,14 @@ const Component_MyProfilePost: FC<IProps> = ({ userId }) => {
       </Box>
       {thread.map((post: IThread) => (
         <Component_ThreadCard
+          key={post.id}
           thread={post}
           isProfile={true}
           userId={Number(userId)}
           isReply={false}
+          callback={() => {
+            if (profile?.id) dispatch(getMyThreadAsync(profile.id));
+          }}
         />
       ))}
     </>
