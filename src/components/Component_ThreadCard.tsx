@@ -24,6 +24,8 @@ import { MdBlock, MdFlag, MdVolumeOff } from "react-icons/md";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 import Component_RichThreadText from "./Component_RichThreadText";
 import Component_PollCard from "./Component_PollCard";
+import Component_LinkPreview from "./Component_LinkPreview";
+import { extractFirstUrl } from "@/libs/api/call/linkPreview";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import Modal_DeleteThread from "./Modals/Modal_DeleteThread";
 import Modal_EditThread from "./Modals/Modal_EditThread";
@@ -328,6 +330,11 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
               ))}
           </div>
           {displayThread.poll && <Component_PollCard poll={displayThread.poll} />}
+          {!displayThread.poll && extractFirstUrl(displayThread.content) && (
+            <Component_LinkPreview
+              url={extractFirstUrl(displayThread.content) as string}
+            />
+          )}
           {!isPureRepost && thread.repostOf && (
             <Box
               mt={2}
