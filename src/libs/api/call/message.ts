@@ -6,6 +6,7 @@ export interface IDirectMessage {
   senderId: number;
   receiverId: number;
   isRead: boolean;
+  readAt?: string | null;
   createdAt: string;
   sender?: {
     id: number;

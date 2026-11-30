@@ -13,8 +13,8 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 import { io, Socket } from "socket.io-client";
-import { formatDistanceToNow } from "date-fns";
-import { IoSend } from "react-icons/io5";
+import { format, formatDistanceToNow } from "date-fns";
+import { IoCheckmark, IoCheckmarkDone, IoSend } from "react-icons/io5";
 import {
   getConversations,
   getMessagesWithUser,
@@ -42,6 +42,10 @@ const Page_Messages: React.FC = () => {
   const [searchResults, setSearchResults] = useState<IUser[]>([]);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const socketRef = useRef<Socket | null>(null);
+  const [isPartnerTyping, setIsPartnerTyping] = useState(false);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopTypingEmitTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTypingEmitRef = useRef<number>(0);
 
   const isMobile = useBreakpointValue({ base: true, md: false });
 
@@ -78,6 +82,8 @@ const Page_Messages: React.FC = () => {
     });
     socketRef.current = socket;
 
+    setIsPartnerTyping(false);
+
     socket.on("receive_message", (incoming: IDirectMessage) => {
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
       if (
@@ -85,22 +91,71 @@ const Page_Messages: React.FC = () => {
         (incoming.senderId === selectedUserId ||
           incoming.receiverId === selectedUserId)
       ) {
+        if (incoming.senderId === selectedUserId) {
+          setIsPartnerTyping(false);
+          socket.emit("mark_read", { partnerId: selectedUserId });
+        }
         queryClient.invalidateQueries({
           queryKey: ["messages", selectedUserId],
         });
       }
     });
 
+    socket.on("typing", (payload: { senderId: number }) => {
+      if (selectedUserId && payload.senderId === selectedUserId) {
+        setIsPartnerTyping(true);
+        if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+        typingTimeoutRef.current = setTimeout(() => {
+          setIsPartnerTyping(false);
+        }, 3000);
+      }
+    });
+
+    socket.on("stop_typing", (payload: { senderId: number }) => {
+      if (selectedUserId && payload.senderId === selectedUserId) {
+        setIsPartnerTyping(false);
+        if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+      }
+    });
+
+    socket.on(
+      "messages_read",
+      (payload: { readerId: number; partnerId: number; readAt: string }) => {
+        if (selectedUserId && payload.readerId === selectedUserId) {
+          queryClient.setQueryData<{
+            status: boolean;
+            message: string;
+            partner: IConversationSummary["partner"] | null;
+            data: IDirectMessage[];
+          }>(["messages", selectedUserId], (old) => {
+            if (!old?.data) return old;
+            return {
+              ...old,
+              data: old.data.map((msg) =>
+                msg.senderId === myId && !msg.isRead
+                  ? { ...msg, isRead: true, readAt: payload.readAt }
+                  : msg
+              ),
+            };
+          });
+        }
+      }
+    );
+
     return () => {
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+      if (stopTypingEmitTimeoutRef.current) {
+        clearTimeout(stopTypingEmitTimeoutRef.current);
+      }
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [selectedUserId, queryClient]);
+  }, [selectedUserId, queryClient, myId]);
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatData?.data]);
+  }, [chatData?.data, isPartnerTyping]);
 
   // User search for starting a new DM
   useEffect(() => {
@@ -137,6 +192,10 @@ const Page_Messages: React.FC = () => {
     e.preventDefault();
     if (!selectedUserId || !messageText.trim() || sending) return;
 
+    if (stopTypingEmitTimeoutRef.current) {
+      clearTimeout(stopTypingEmitTimeoutRef.current);
+    }
+    socketRef.current?.emit("stop_typing", { receiverId: selectedUserId });
     setSending(true);
     try {
       await sendDirectMessage(selectedUserId, messageText.trim());
@@ -324,8 +383,10 @@ const Page_Messages: React.FC = () => {
                       <Text fontSize="sm" fontWeight="bold">
                         {activePartner?.fullname || "User"}
                       </Text>
-                      <Text fontSize="xs" color="gray.400">
-                        @{activePartner?.username}
+                      <Text fontSize="xs" color={isPartnerTyping ? "#04a51e" : "gray.400"}>
+                        {isPartnerTyping
+                          ? "sedang mengetik..."
+                          : `@${activePartner?.username}`}
                       </Text>
                     </Box>
                   </Flex>
@@ -382,20 +443,60 @@ const Page_Messages: React.FC = () => {
                             color="var(--circle-text)"
                           >
                             <Text fontSize="sm">{msg.content}</Text>
-                            <Text
-                              fontSize="10px"
-                              color={isMine ? "whiteAlpha.800" : "gray.400"}
-                              mt={0.5}
-                              textAlign="right"
-                            >
-                              {formatDistanceToNow(new Date(msg.createdAt), {
-                                addSuffix: true,
-                              })}
-                            </Text>
+                            <Flex align="center" justify="flex-end" gap={1} mt={0.5}>
+                              <Text
+                                fontSize="10px"
+                                color={isMine ? "whiteAlpha.800" : "gray.400"}
+                              >
+                                {formatDistanceToNow(new Date(msg.createdAt), {
+                                  addSuffix: true,
+                                })}
+                              </Text>
+                              {isMine && (
+                                <Flex
+                                  align="center"
+                                  gap={0.5}
+                                  color={
+                                    msg.isRead ? "#bae6fd" : "whiteAlpha.700"
+                                  }
+                                  title={
+                                    msg.isRead && msg.readAt
+                                      ? `Dibaca ${format(new Date(msg.readAt), "HH:mm")}`
+                                      : "Terkirim"
+                                  }
+                                >
+                                  {msg.isRead ? (
+                                    <IoCheckmarkDone size={13} />
+                                  ) : (
+                                    <IoCheckmark size={13} />
+                                  )}
+                                  {msg.isRead && msg.readAt && (
+                                    <Text fontSize="9px">
+                                      Dibaca {format(new Date(msg.readAt), "HH:mm")}
+                                    </Text>
+                                  )}
+                                </Flex>
+                              )}
+                            </Flex>
                           </Box>
                         </Flex>
                       );
                     })
+                  )}
+                  {isPartnerTyping && (
+                    <Flex justifyContent="flex-start">
+                      <Box
+                        px={3.5}
+                        py={2}
+                        borderRadius="14px"
+                        bg="var(--circle-card)"
+                        color="gray.400"
+                        fontSize="xs"
+                        fontStyle="italic"
+                      >
+                        {activePartner?.fullname || "User"} sedang mengetik...
+                      </Box>
+                    </Flex>
                   )}
                   <div ref={messagesEndRef} />
                 </Flex>
@@ -415,7 +516,32 @@ const Page_Messages: React.FC = () => {
                       borderRadius="full"
                       color="var(--circle-text)"
                       value={messageText}
-                      onChange={(e) => setMessageText(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setMessageText(val);
+                        if (!selectedUserId || !socketRef.current) return;
+                        const now = Date.now();
+                        if (val.trim()) {
+                          if (now - lastTypingEmitRef.current > 1000) {
+                            socketRef.current.emit("typing", {
+                              receiverId: selectedUserId,
+                            });
+                            lastTypingEmitRef.current = now;
+                          }
+                          if (stopTypingEmitTimeoutRef.current) {
+                            clearTimeout(stopTypingEmitTimeoutRef.current);
+                          }
+                          stopTypingEmitTimeoutRef.current = setTimeout(() => {
+                            socketRef.current?.emit("stop_typing", {
+                              receiverId: selectedUserId,
+                            });
+                          }, 1500);
+                        } else {
+                          socketRef.current.emit("stop_typing", {
+                            receiverId: selectedUserId,
+                          });
+                        }
+                      }}
                     />
                     <Button
                       type="submit"
