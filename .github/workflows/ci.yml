@@ -37,3 +37,6 @@ jobs:
 
       - name: Build application
         run: npm run build
+
+      - name: Run unit/component tests
+        run: npm test
