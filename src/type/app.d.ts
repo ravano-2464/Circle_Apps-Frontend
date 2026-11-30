@@ -9,6 +9,7 @@ export interface IThread {
   repostOf?: IThread | null;
   isEdited?: boolean;
   isPinned?: boolean;
+  poll?: IPoll | null;
   create?: number;
   _count?: {
     replies: number;
@@ -20,6 +21,28 @@ export interface IThread {
 interface IThreadImage {
   id?: number;
   image?: string;
+}
+
+export interface IPollOption {
+  id: number;
+  pollId: number;
+  text: string;
+  _count?: {
+    votes: number;
+  };
+}
+
+export interface IPollVote {
+  userId: number;
+  optionId: number;
+}
+
+export interface IPoll {
+  id: number;
+  threadId: number;
+  expiresAt: string;
+  options: IPollOption[];
+  votes: IPollVote[];
 }
 
 export interface IUser {

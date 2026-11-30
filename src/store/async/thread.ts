@@ -14,6 +14,8 @@ export const createThreadAsync = createAsyncThunk(
       content: string;
       image: FileList | null;
       threadId?: number;
+      pollOptions?: string[];
+      pollDurationHours?: number;
     },
     thunkAPI
   ) => {

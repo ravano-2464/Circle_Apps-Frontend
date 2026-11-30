@@ -9,6 +9,7 @@ import { FaRetweet } from "react-icons/fa";
 import { BsPinAngleFill } from "react-icons/bs";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 import Component_RichThreadText from "./Component_RichThreadText";
+import Component_PollCard from "./Component_PollCard";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import Modal_DeleteThread from "./Modals/Modal_DeleteThread";
 import Modal_EditThread from "./Modals/Modal_EditThread";
@@ -223,6 +224,7 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                 />
               ))}
           </div>
+          {displayThread.poll && <Component_PollCard poll={displayThread.poll} />}
           {!isPureRepost && thread.repostOf && (
             <Box
               mt={2}

@@ -18,6 +18,8 @@ export const createThread = async (body: {
   content: string;
   image: FileList | null;
   threadId?: number;
+  pollOptions?: string[];
+  pollDurationHours?: number;
 }) => {
   const formData = new FormData();
 
@@ -29,6 +31,13 @@ export const createThread = async (body: {
 
   if (body.threadId) {
     formData.append("threadId", body.threadId.toString());
+  }
+
+  if (body.pollOptions && body.pollOptions.length >= 2) {
+    formData.append("pollOptions", JSON.stringify(body.pollOptions));
+    if (body.pollDurationHours) {
+      formData.append("pollDurationHours", String(body.pollDurationHours));
+    }
   }
 
   formData.append("content", body.content);
@@ -119,6 +128,18 @@ export const togglePinThread = async (threadId: number) => {
   return await API.patch(
     `thread/${threadId}/pin`,
     {},
+    {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    }
+  );
+};
+
+export const votePoll = async (pollId: number, optionId: number) => {
+  return await API.post(
+    "thread/poll/vote",
+    { pollId, optionId },
     {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,

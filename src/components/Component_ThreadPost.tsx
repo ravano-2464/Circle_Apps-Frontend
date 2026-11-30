@@ -11,12 +11,18 @@ import {
   Flex,
   FormControl,
   FormLabel,
+  IconButton,
   Input,
+  Select,
+  Text,
   useBreakpointValue,
 } from "@chakra-ui/react";
 import { ChangeEvent, useState } from "react";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { RiImageAddLine } from "react-icons/ri";
+import { MdPoll } from "react-icons/md";
+import { FiPlus, FiX } from "react-icons/fi";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 import {
   TbCircleDashedNumber1,
   TbCircleDashedNumber2,
@@ -41,6 +47,10 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
   const profile = useAppSelector((state: RootState) => state.auth.user);
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
+  const [showPoll, setShowPoll] = useState(false);
+  const [pollOptions, setPollOptions] = useState<string[]>(["", ""]);
+  const [pollDurationHours, setPollDurationHours] = useState<number>(24);
 
   const { loading, successMessage } = useAppSelector(
     (state: RootState) => state.thread
@@ -97,7 +107,18 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
         formInput.threadId = threadId;
       }
 
-      await dispatch(createThreadAsync(formInput));
+      const cleanedPollOptions = showPoll
+        ? pollOptions.map((o) => o.trim()).filter(Boolean)
+        : undefined;
+
+      await dispatch(
+        createThreadAsync({
+          ...formInput,
+          ...(cleanedPollOptions && cleanedPollOptions.length >= 2
+            ? { pollOptions: cleanedPollOptions, pollDurationHours }
+            : {}),
+        })
+      );
       notify();
 
       if (callback) {
@@ -178,7 +199,100 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
               onChange={handleChange}
             />
           </FormControl>
-          <Flex alignItems="center">
+          {!threadId && showPoll && (
+            <Box
+              mt={2}
+              mb={3}
+              p={3}
+              borderRadius="12px"
+              border="1px solid var(--circle-border)"
+              bg="var(--circle-card)"
+            >
+              <Flex justify="space-between" align="center" mb={2}>
+                <Text fontSize="xs" fontWeight="bold" color="var(--circle-text)">
+                  {t("addPoll")}
+                </Text>
+                <IconButton
+                  aria-label={t("removePoll")}
+                  icon={<FiX size={14} />}
+                  size="xs"
+                  variant="ghost"
+                  color="gray.400"
+                  onClick={() => {
+                    setShowPoll(false);
+                    setPollOptions(["", ""]);
+                  }}
+                />
+              </Flex>
+              <Flex flexDir="column" gap={2}>
+                {pollOptions.map((opt, idx) => (
+                  <Flex key={idx} gap={2} align="center">
+                    <Input
+                      size="sm"
+                      placeholder={`${t("pollOptionPlaceholder")} ${idx + 1}`}
+                      bg="var(--circle-input)"
+                      border="none"
+                      color="var(--circle-text)"
+                      value={opt}
+                      onChange={(e) => {
+                        const next = [...pollOptions];
+                        next[idx] = e.target.value;
+                        setPollOptions(next);
+                      }}
+                    />
+                    {pollOptions.length > 2 && (
+                      <IconButton
+                        aria-label="Remove option"
+                        icon={<FiX size={14} />}
+                        size="xs"
+                        variant="ghost"
+                        color="red.400"
+                        onClick={() =>
+                          setPollOptions(pollOptions.filter((_, i) => i !== idx))
+                        }
+                      />
+                    )}
+                  </Flex>
+                ))}
+              </Flex>
+              <Flex justify="space-between" align="center" mt={2.5} gap={2} flexWrap="wrap">
+                {pollOptions.length < 4 ? (
+                  <Button
+                    size="xs"
+                    leftIcon={<FiPlus />}
+                    variant="ghost"
+                    color="#04a51e"
+                    onClick={() => setPollOptions([...pollOptions, ""])}
+                  >
+                    {t("addOption")}
+                  </Button>
+                ) : (
+                  <Box />
+                )}
+                <Flex align="center" gap={2}>
+                  <Text fontSize="xs" color="gray.400">
+                    {t("pollDuration")}:
+                  </Text>
+                  <Select
+                    size="xs"
+                    w="110px"
+                    bg="var(--circle-input)"
+                    border="none"
+                    color="var(--circle-text)"
+                    value={pollDurationHours}
+                    onChange={(e) => setPollDurationHours(Number(e.target.value))}
+                  >
+                    <option value={1} style={{ color: "#000" }}>{t("poll1Hour")}</option>
+                    <option value={6} style={{ color: "#000" }}>{t("poll6Hours")}</option>
+                    <option value={24} style={{ color: "#000" }}>{t("poll24Hours")}</option>
+                    <option value={72} style={{ color: "#000" }}>{t("poll3Days")}</option>
+                    <option value={168} style={{ color: "#000" }}>{t("poll7Days")}</option>
+                  </Select>
+                </Flex>
+              </Flex>
+            </Box>
+          )}
+          <Flex alignItems="center" gap={2}>
             <FormControl>
               <FormLabel color="var(--circle-text)" mt={2}>
                 {formInput.image ? (
@@ -251,6 +365,16 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
                 onChange={handleChange}
               />
             </FormControl>
+            {!threadId && (
+              <IconButton
+                aria-label={t("addPoll")}
+                icon={<MdPoll size={24} />}
+                variant="ghost"
+                color={showPoll ? "#04a51e" : "#00a013"}
+                onClick={() => setShowPoll((prev) => !prev)}
+                mr={2}
+              />
+            )}
             <FormControl
               display="flex"
               alignItems="center"
