@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Avatar,
+  AvatarBadge,
   Box,
   Button,
   Flex,
@@ -13,7 +14,8 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 import { io, Socket } from "socket.io-client";
-import { format, formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow, isToday, isYesterday } from "date-fns";
+import { enUS, id as idLocale } from "date-fns/locale";
 import { IoCheckmark, IoCheckmarkDone, IoSend } from "react-icons/io5";
 import {
   getConversations,
@@ -24,13 +26,34 @@ import {
 } from "@/libs/api/call/message";
 import { searchUsers } from "@/libs/api/call/user";
 import { RootState, useAppSelector } from "@/store";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { TranslationKey } from "@/libs/i18n/translations";
 import { IUser } from "@/type/app";
+
+const formatLastSeen = (
+  lastSeen: string | null | undefined,
+  lang: "en" | "id",
+  t: (key: TranslationKey) => string
+): string => {
+  if (!lastSeen) return t("offline");
+  const date = new Date(lastSeen);
+  if (Number.isNaN(date.getTime())) return t("offline");
+  const locale = lang === "id" ? idLocale : enUS;
+  if (isToday(date)) {
+    return `${t("lastSeenTodayAt")} ${format(date, "HH:mm", { locale })}`;
+  }
+  if (isYesterday(date)) {
+    return `${t("lastSeenYesterdayAt")} ${format(date, "HH:mm", { locale })}`;
+  }
+  return `${t("lastSeenOn")} ${format(date, "dd MMM, HH:mm", { locale })}`;
+};
 
 const Page_Messages: React.FC = () => {
   const { userId: paramUserId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const myProfile = useAppSelector((state: RootState) => state.auth.user);
+  const { t, lang } = useLanguage();
   const myId = myProfile?.userId;
 
   const [selectedUserId, setSelectedUserId] = useState<number | null>(
@@ -43,6 +66,9 @@ const Page_Messages: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const socketRef = useRef<Socket | null>(null);
   const [isPartnerTyping, setIsPartnerTyping] = useState(false);
+  const [presenceMap, setPresenceMap] = useState<
+    Record<number, { isOnline: boolean; lastSeen?: string | null }>
+  >({});
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stopTypingEmitTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingEmitRef = useRef<number>(0);
@@ -142,6 +168,23 @@ const Page_Messages: React.FC = () => {
       }
     );
 
+    socket.on(
+      "user_status",
+      (payload: {
+        userId: number;
+        isOnline: boolean;
+        lastSeen?: string | null;
+      }) => {
+        setPresenceMap((prev) => ({
+          ...prev,
+          [payload.userId]: {
+            isOnline: payload.isOnline,
+            lastSeen: payload.lastSeen ?? prev[payload.userId]?.lastSeen ?? null,
+          },
+        }));
+      }
+    );
+
     return () => {
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       if (stopTypingEmitTimeoutRef.current) {
@@ -218,6 +261,22 @@ const Page_Messages: React.FC = () => {
   const showList = !isMobile || !selectedUserId;
   const showChat = !isMobile || Boolean(selectedUserId);
 
+  const getPartnerPresence = (partner?: {
+    id: number;
+    isOnline?: boolean;
+    lastSeen?: string | null;
+  } | null) => {
+    if (!partner) return { isOnline: false, lastSeen: null };
+    return (
+      presenceMap[partner.id] ?? {
+        isOnline: Boolean(partner.isOnline),
+        lastSeen: partner.lastSeen ?? null,
+      }
+    );
+  };
+
+  const activePresence = getPartnerPresence(activePartner);
+
   return (
     <Box minHeight="100vh" bg="brand.900" color="var(--circle-text)">
       <Box
@@ -226,7 +285,7 @@ const Page_Messages: React.FC = () => {
         bg="var(--circle-bg)"
       >
         <Heading fontSize={{ base: "20px", lg: "24px" }} fontWeight="semibold">
-          Messages
+          {t("messagesTitle")}
         </Heading>
       </Box>
 
@@ -241,7 +300,7 @@ const Page_Messages: React.FC = () => {
             <Box p={3} borderBottom="1px solid #2e2e2e">
               <Input
                 size="sm"
-                placeholder="Start new chat (search user)..."
+                placeholder={t("startNewChat")}
                 bg="var(--circle-input)"
                 border="none"
                 borderRadius="full"
@@ -287,7 +346,7 @@ const Page_Messages: React.FC = () => {
               </Flex>
             ) : conversations.length === 0 ? (
               <Text color="gray.500" fontSize="xs" textAlign="center" p={6}>
-                No conversations yet. Search a user above to start chatting!
+                {t("noConversations")}
               </Text>
             ) : (
               conversations.map((conv) => (
@@ -310,7 +369,15 @@ const Page_Messages: React.FC = () => {
                     size="sm"
                     src={conv.partner.profile?.avatar || ""}
                     name={conv.partner.fullname}
-                  />
+                  >
+                    {getPartnerPresence(conv.partner).isOnline && (
+                      <AvatarBadge
+                        boxSize="10px"
+                        bg="#22c55e"
+                        borderColor="var(--circle-bg)"
+                      />
+                    )}
+                  </Avatar>
                   <Box flex={1} minW={0}>
                     <Flex justifyContent="space-between" alignItems="center">
                       <Text fontSize="sm" fontWeight="bold" isTruncated>
@@ -331,7 +398,7 @@ const Page_Messages: React.FC = () => {
                       )}
                     </Flex>
                     <Text fontSize="xs" color="gray.400" isTruncated>
-                      {conv.lastMessage.senderId === myId ? "You: " : ""}
+                      {conv.lastMessage.senderId === myId ? t("youPrefix") : ""}
                       {conv.lastMessage.content}
                     </Text>
                   </Box>
@@ -378,14 +445,35 @@ const Page_Messages: React.FC = () => {
                       size="sm"
                       src={activePartner?.profile?.avatar || ""}
                       name={activePartner?.fullname}
-                    />
+                    >
+                      {activePresence.isOnline && (
+                        <AvatarBadge
+                          boxSize="10px"
+                          bg="#22c55e"
+                          borderColor="var(--circle-bg)"
+                        />
+                      )}
+                    </Avatar>
                     <Box>
                       <Text fontSize="sm" fontWeight="bold">
                         {activePartner?.fullname || "User"}
                       </Text>
-                      <Text fontSize="xs" color={isPartnerTyping ? "#04a51e" : "gray.400"}>
+                      <Text
+                        fontSize="xs"
+                        color={
+                          isPartnerTyping
+                            ? "#04a51e"
+                            : activePresence.isOnline
+                            ? "#22c55e"
+                            : "gray.400"
+                        }
+                      >
                         {isPartnerTyping
-                          ? "sedang mengetik..."
+                          ? t("typing")
+                          : activePresence.isOnline
+                          ? t("online")
+                          : activePresence.lastSeen
+                          ? formatLastSeen(activePresence.lastSeen, lang, t)
                           : `@${activePartner?.username}`}
                       </Text>
                     </Box>
@@ -400,7 +488,7 @@ const Page_Messages: React.FC = () => {
                         navigate("/messages");
                       }}
                     >
-                      Back
+                      {t("back")}
                     </Button>
                   )}
                 </Flex>
@@ -424,7 +512,7 @@ const Page_Messages: React.FC = () => {
                       textAlign="center"
                       mt={8}
                     >
-                      No messages yet. Say hello!
+                      {t("noMessages")}
                     </Text>
                   ) : (
                     messages.map((msg) => {
@@ -450,6 +538,7 @@ const Page_Messages: React.FC = () => {
                               >
                                 {formatDistanceToNow(new Date(msg.createdAt), {
                                   addSuffix: true,
+                                  locale: lang === "id" ? idLocale : enUS,
                                 })}
                               </Text>
                               {isMine && (
@@ -461,8 +550,8 @@ const Page_Messages: React.FC = () => {
                                   }
                                   title={
                                     msg.isRead && msg.readAt
-                                      ? `Dibaca ${format(new Date(msg.readAt), "HH:mm")}`
-                                      : "Terkirim"
+                                      ? `${t("readAt")} ${format(new Date(msg.readAt), "HH:mm")}`
+                                      : t("sent")
                                   }
                                 >
                                   {msg.isRead ? (
@@ -472,7 +561,7 @@ const Page_Messages: React.FC = () => {
                                   )}
                                   {msg.isRead && msg.readAt && (
                                     <Text fontSize="9px">
-                                      Dibaca {format(new Date(msg.readAt), "HH:mm")}
+                                      {t("readAt")} {format(new Date(msg.readAt), "HH:mm")}
                                     </Text>
                                   )}
                                 </Flex>
@@ -494,7 +583,7 @@ const Page_Messages: React.FC = () => {
                         fontSize="xs"
                         fontStyle="italic"
                       >
-                        {activePartner?.fullname || "User"} sedang mengetik...
+                        {activePartner?.fullname || "User"} {t("isTyping")}
                       </Box>
                     </Flex>
                   )}
@@ -510,7 +599,7 @@ const Page_Messages: React.FC = () => {
                     bg="var(--circle-bg)"
                   >
                     <Input
-                      placeholder="Write a message..."
+                      placeholder={t("writeMessage")}
                       bg="var(--circle-input)"
                       border="none"
                       borderRadius="full"

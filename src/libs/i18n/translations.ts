@@ -66,6 +66,17 @@ export const translations = {
     selectConversation:
       "Select a conversation or search for a user to start a direct message.",
     noMessages: "No messages yet. Say hello!",
+    typing: "typing...",
+    isTyping: "is typing...",
+    online: "Online",
+    offline: "Offline",
+    lastSeenTodayAt: "last seen today at",
+    lastSeenYesterdayAt: "last seen yesterday at",
+    lastSeenOn: "last seen",
+    readAt: "Read",
+    sent: "Sent",
+    youPrefix: "You: ",
+    back: "Back",
 
     // Follow
     followsTitle: "Follows",
@@ -89,6 +100,16 @@ export const translations = {
     editThreadTitle: "Edit Thread",
     editThreadPlaceholder: "Update your thread...",
     save: "Save",
+    errorBoundaryTitle: "Oops! Something went wrong",
+    errorBoundaryDesc:
+      "An unexpected error occurred while rendering this page. Please reload the page or return to the home feed.",
+    reloadPage: "Reload Page",
+    goHome: "Go Home",
+    zoomIn: "Zoom In (+)",
+    zoomOut: "Zoom Out (-)",
+    resetZoom: "Reset Zoom (0)",
+    downloadImage: "Download Image",
+    closeEsc: "Close (Esc)",
   },
   id: {
     // Sidebar & Navigation
@@ -155,6 +176,17 @@ export const translations = {
     selectConversation:
       "Pilih percakapan atau cari pengguna untuk memulai pesan langsung.",
     noMessages: "Belum ada pesan. Sapa sekarang!",
+    typing: "sedang mengetik...",
+    isTyping: "sedang mengetik...",
+    online: "Online",
+    offline: "Offline",
+    lastSeenTodayAt: "terakhir dilihat hari ini pukul",
+    lastSeenYesterdayAt: "terakhir dilihat kemarin pukul",
+    lastSeenOn: "terakhir dilihat",
+    readAt: "Dibaca",
+    sent: "Terkirim",
+    youPrefix: "Kamu: ",
+    back: "Kembali",
 
     // Follow
     followsTitle: "Pengikut",
@@ -178,6 +210,16 @@ export const translations = {
     editThreadTitle: "Edit Thread",
     editThreadPlaceholder: "Perbarui isi thread kamu...",
     save: "Simpan",
+    errorBoundaryTitle: "Ups! Terjadi kesalahan",
+    errorBoundaryDesc:
+      "Terjadi kesalahan tak terduga saat memuat halaman ini. Silakan muat ulang halaman atau kembali ke beranda.",
+    reloadPage: "Muat Ulang",
+    goHome: "Ke Beranda",
+    zoomIn: "Perbesar (+)",
+    zoomOut: "Perkecil (-)",
+    resetZoom: "Reset Zoom (0)",
+    downloadImage: "Unduh Gambar",
+    closeEsc: "Tutup (Esc)",
   },
 } as const;
 

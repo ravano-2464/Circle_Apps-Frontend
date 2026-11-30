@@ -10,7 +10,7 @@ interface ILanguageContext {
 
 const STORAGE_KEY = "circle_lang";
 
-const LanguageContext = createContext<ILanguageContext>({
+export const LanguageContext = createContext<ILanguageContext>({
   lang: "en",
   setLang: () => {},
   toggleLang: () => {},

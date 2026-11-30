@@ -1,6 +1,8 @@
 import React from "react";
 import { Box, Button, Flex, Heading, Text, VStack } from "@chakra-ui/react";
 import { FiAlertTriangle, FiHome, FiRefreshCw } from "react-icons/fi";
+import { LanguageContext } from "@/libs/i18n/LanguageContext";
+import { TranslationKey, translations } from "@/libs/i18n/translations";
 
 interface IErrorBoundaryProps {
   children: React.ReactNode;
@@ -16,6 +18,9 @@ class Component_ErrorBoundary extends React.Component<
   IErrorBoundaryProps,
   IErrorBoundaryState
 > {
+  static contextType = LanguageContext;
+  declare context: React.ContextType<typeof LanguageContext>;
+
   constructor(props: IErrorBoundaryProps) {
     super(props);
     this.state = {
@@ -52,6 +57,7 @@ class Component_ErrorBoundary extends React.Component<
 
   render(): React.ReactNode {
     if (this.state.hasError) {
+      const t = this.context?.t ?? ((k: TranslationKey) => translations.en[k]);
       return (
         <Flex
           minH="100vh"
@@ -85,11 +91,10 @@ class Component_ErrorBoundary extends React.Component<
                 <FiAlertTriangle size={28} />
               </Flex>
 
-              <Heading size="md">Oops! Something went wrong</Heading>
+              <Heading size="md">{t("errorBoundaryTitle")}</Heading>
 
               <Text fontSize="sm" color="var(--circle-text-muted, #9ca3af)">
-                An unexpected error occurred while rendering this page. Please
-                reload the page or return to the home feed.
+                {t("errorBoundaryDesc")}
               </Text>
 
               {this.state.errorMessage && (
@@ -123,7 +128,7 @@ class Component_ErrorBoundary extends React.Component<
                   px={6}
                   onClick={this.handleReload}
                 >
-                  Reload Page
+                  {t("reloadPage")}
                 </Button>
                 <Button
                   leftIcon={<FiHome />}
@@ -135,7 +140,7 @@ class Component_ErrorBoundary extends React.Component<
                   px={6}
                   onClick={this.handleGoHome}
                 >
-                  Go Home
+                  {t("goHome")}
                 </Button>
               </Flex>
             </VStack>

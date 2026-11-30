@@ -12,6 +12,8 @@ export interface IDirectMessage {
     id: number;
     username: string;
     fullname: string;
+    isOnline?: boolean;
+    lastSeen?: string | null;
     profile?: { avatar?: string | null } | null;
   };
 }
@@ -21,6 +23,8 @@ export interface IConversationSummary {
     id: number;
     username: string;
     fullname: string;
+    isOnline?: boolean;
+    lastSeen?: string | null;
     profile?: { avatar?: string | null } | null;
   };
   lastMessage: {

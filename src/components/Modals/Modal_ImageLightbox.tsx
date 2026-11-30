@@ -21,6 +21,7 @@ import {
   FiZoomOut,
 } from "react-icons/fi";
 import { toast } from "react-toastify";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 interface IImageLightboxProps {
   images: string[];
@@ -42,6 +43,7 @@ const Modal_ImageLightbox: React.FC<IImageLightboxProps> = ({
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [zoom, setZoom] = useState(1);
   const [downloading, setDownloading] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (isOpen) {
@@ -143,7 +145,7 @@ const Modal_ImageLightbox: React.FC<IImageLightboxProps> = ({
             </Text>
 
             <Flex align="center" gap={2}>
-              <Tooltip label="Zoom Out (-)">
+              <Tooltip label={t("zoomOut")}>
                 <IconButton
                   aria-label="Zoom out"
                   icon={<FiZoomOut size={18} />}
@@ -156,7 +158,7 @@ const Modal_ImageLightbox: React.FC<IImageLightboxProps> = ({
                 />
               </Tooltip>
 
-              <Tooltip label="Reset Zoom (0)">
+              <Tooltip label={t("resetZoom")}>
                 <Box
                   as="button"
                   type="button"
@@ -174,7 +176,7 @@ const Modal_ImageLightbox: React.FC<IImageLightboxProps> = ({
                 </Box>
               </Tooltip>
 
-              <Tooltip label="Zoom In (+)">
+              <Tooltip label={t("zoomIn")}>
                 <IconButton
                   aria-label="Zoom in"
                   icon={<FiZoomIn size={18} />}
@@ -199,7 +201,7 @@ const Modal_ImageLightbox: React.FC<IImageLightboxProps> = ({
                 />
               </Tooltip>
 
-              <Tooltip label="Download Image">
+              <Tooltip label={t("downloadImage")}>
                 <IconButton
                   aria-label="Download image"
                   icon={<FiDownload size={18} />}
@@ -212,7 +214,7 @@ const Modal_ImageLightbox: React.FC<IImageLightboxProps> = ({
                 />
               </Tooltip>
 
-              <Tooltip label="Close (Esc)">
+              <Tooltip label={t("closeEsc")}>
                 <IconButton
                   aria-label="Close lightbox"
                   icon={<FiX size={20} />}
