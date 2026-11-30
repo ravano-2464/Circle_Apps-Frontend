@@ -1,12 +1,26 @@
 import { IThread } from "@/type/app";
-import { Avatar, Box, Flex, Image, Text, useBreakpointValue } from "@chakra-ui/react";
+import {
+  Avatar,
+  Box,
+  Flex,
+  IconButton,
+  Image,
+  Menu,
+  MenuButton,
+  MenuItem,
+  MenuList,
+  Text,
+  useBreakpointValue,
+  useDisclosure,
+} from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import Component_LikeButton from "./Buttons/Component_LikeButton";
 import Component_BookmarkButton from "./Buttons/Component_BookmarkButton";
 import Component_RepostButton from "./Buttons/Component_RepostButton";
 import Component_PinButton from "./Buttons/Component_PinButton";
 import { FaRetweet } from "react-icons/fa";
-import { BsPinAngleFill } from "react-icons/bs";
+import { BsPinAngleFill, BsThreeDotsVertical } from "react-icons/bs";
+import { MdBlock, MdFlag, MdVolumeOff } from "react-icons/md";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 import Component_RichThreadText from "./Component_RichThreadText";
 import Component_PollCard from "./Component_PollCard";
@@ -14,6 +28,9 @@ import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import Modal_DeleteThread from "./Modals/Modal_DeleteThread";
 import Modal_EditThread from "./Modals/Modal_EditThread";
 import Modal_ImageLightbox from "./Modals/Modal_ImageLightbox";
+import Modal_ReportThread from "./Modals/Modal_ReportThread";
+import { toggleBlockUser, toggleMuteUser } from "@/libs/api/call/moderation";
+import { toast } from "react-toastify";
 import { formatDistanceToNow } from "date-fns";
 import { TfiCommentAlt } from "react-icons/tfi";
 import { getThreads } from "@/libs/api/call/thread";
@@ -43,6 +60,11 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { t } = useLanguage();
+  const {
+    isOpen: isReportOpen,
+    onOpen: onReportOpen,
+    onClose: onReportClose,
+  } = useDisclosure();
   const [lightboxState, setLightboxState] = useState<{
     isOpen: boolean;
     images: string[];
@@ -182,6 +204,87 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                 threadId={thread.id}
                 callback={getThreadFunc}
               />
+            ) : myId && displayThread.userId && displayThread.userId !== myId ? (
+              <Box onClick={(e) => e.stopPropagation()}>
+                <Menu>
+                  <MenuButton
+                    as={IconButton}
+                    aria-label="Thread moderation options"
+                    icon={<BsThreeDotsVertical size={15} />}
+                    size="xs"
+                    variant="ghost"
+                    color="gray.400"
+                    _hover={{ color: "var(--circle-text)" }}
+                  />
+                  <MenuList
+                    bg="var(--circle-card)"
+                    borderColor="var(--circle-border)"
+                    minW="170px"
+                  >
+                    <MenuItem
+                      bg="var(--circle-card)"
+                      color="var(--circle-text)"
+                      _hover={{ bg: "var(--circle-input)" }}
+                      icon={<MdVolumeOff size={16} />}
+                      onClick={async () => {
+                        try {
+                          const res = await toggleMuteUser(
+                            displayThread.userId as number
+                          );
+                          toast.success(
+                            res.data.data.muted
+                              ? t("userMutedMsg")
+                              : t("userUnmutedMsg")
+                          );
+                          await queryClient.invalidateQueries({
+                            queryKey: ["threads"],
+                          });
+                        } catch {
+                          toast.error("Failed to mute user");
+                        }
+                      }}
+                    >
+                      {t("muteUser")} @{displayThread.author?.username}
+                    </MenuItem>
+                    <MenuItem
+                      bg="var(--circle-card)"
+                      color="red.400"
+                      _hover={{ bg: "var(--circle-input)" }}
+                      icon={<MdBlock size={16} />}
+                      onClick={async () => {
+                        try {
+                          const res = await toggleBlockUser(
+                            displayThread.userId as number
+                          );
+                          toast.success(
+                            res.data.data.blocked
+                              ? t("userBlockedMsg")
+                              : t("userUnblockedMsg")
+                          );
+                          await queryClient.invalidateQueries({
+                            queryKey: ["threads"],
+                          });
+                        } catch {
+                          toast.error("Failed to block user");
+                        }
+                      }}
+                    >
+                      {t("blockUser")} @{displayThread.author?.username}
+                    </MenuItem>
+                    {displayThread.id && (
+                      <MenuItem
+                        bg="var(--circle-card)"
+                        color="orange.300"
+                        _hover={{ bg: "var(--circle-input)" }}
+                        icon={<MdFlag size={16} />}
+                        onClick={onReportOpen}
+                      >
+                        {t("reportThreadTitle")}
+                      </MenuItem>
+                    )}
+                  </MenuList>
+                </Menu>
+              </Box>
             ) : null}
           </Flex>
         </Flex>
@@ -312,6 +415,13 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
           )}
         </Flex>
       </Box>
+      {displayThread.id && (
+        <Modal_ReportThread
+          threadId={displayThread.id}
+          isOpen={isReportOpen}
+          onClose={onReportClose}
+        />
+      )}
       <Modal_ImageLightbox
         isOpen={lightboxState.isOpen}
         images={lightboxState.images}

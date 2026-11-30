@@ -8,7 +8,12 @@ import {
   Button,
   Flex,
   Heading,
+  IconButton,
   Image,
+  Menu,
+  MenuButton,
+  MenuItem,
+  MenuList,
   Link,
   Skeleton,
   SkeletonCircle,
@@ -26,6 +31,11 @@ import Component_ProfileMedia from "@/components/UserProfile/Component_ProfileMe
 import { getThreadByUserId } from "@/libs/api/call/thread";
 import Component_FollowButton from "@/components/Buttons/Component_FollowButton";
 import { FaRegEnvelope } from "react-icons/fa";
+import { BsThreeDotsVertical } from "react-icons/bs";
+import { MdBlock, MdVolumeOff } from "react-icons/md";
+import { getModerationStatus, toggleBlockUser, toggleMuteUser } from "@/libs/api/call/moderation";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { toast } from "react-toastify";
 import { RootState, useAppSelector } from "@/store";
 import { getSocket } from "@/libs/socket";
 
@@ -37,6 +47,11 @@ const Page_ProfileDetail = () => {
   const { userId } = useParams();
   const myProfile = useAppSelector((state: RootState) => state.auth.user);
   const myId = myProfile?.userId;
+  const { t } = useLanguage();
+  const [modStatus, setModStatus] = useState<{
+    isBlocked: boolean;
+    isMuted: boolean;
+  }>({ isBlocked: false, isMuted: false });
 
   const getProfileDetail = useCallback(async () => {
     try {
@@ -60,7 +75,14 @@ const Page_ProfileDetail = () => {
   useEffect(() => {
     getProfileDetail();
     getThreadByUserIdFunc();
-  }, [getProfileDetail, getThreadByUserIdFunc]);
+    if (userId && myId && Number(userId) !== myId) {
+      getModerationStatus(Number(userId))
+        .then((res) => {
+          if (res.data?.data) setModStatus(res.data.data);
+        })
+        .catch(() => {});
+    }
+  }, [getProfileDetail, getThreadByUserIdFunc, userId, myId]);
 
   useEffect(() => {
     const socket = getSocket();
@@ -167,6 +189,69 @@ const Page_ProfileDetail = () => {
                 >
                   Message
                 </Button>
+              )}
+              {Number(userId) !== myId && (
+                <Menu>
+                  <MenuButton
+                    as={IconButton}
+                    aria-label="User moderation options"
+                    icon={<BsThreeDotsVertical size={16} />}
+                    size="sm"
+                    height="32px"
+                    borderRadius="full"
+                    variant="outline"
+                    borderColor="var(--circle-border)"
+                    color="var(--circle-text)"
+                  />
+                  <MenuList
+                    bg="var(--circle-card)"
+                    borderColor="var(--circle-border)"
+                  >
+                    <MenuItem
+                      bg="var(--circle-card)"
+                      color="var(--circle-text)"
+                      _hover={{ bg: "var(--circle-input)" }}
+                      icon={<MdVolumeOff size={16} />}
+                      onClick={async () => {
+                        try {
+                          const res = await toggleMuteUser(Number(userId));
+                          const muted = res.data.data.muted;
+                          setModStatus((prev) => ({ ...prev, isMuted: muted }));
+                          toast.success(
+                            muted ? t("userMutedMsg") : t("userUnmutedMsg")
+                          );
+                        } catch {
+                          toast.error("Failed to update mute status");
+                        }
+                      }}
+                    >
+                      {modStatus.isMuted ? t("unmuteUser") : t("muteUser")}
+                    </MenuItem>
+                    <MenuItem
+                      bg="var(--circle-card)"
+                      color="red.400"
+                      _hover={{ bg: "var(--circle-input)" }}
+                      icon={<MdBlock size={16} />}
+                      onClick={async () => {
+                        try {
+                          const res = await toggleBlockUser(Number(userId));
+                          const blocked = res.data.data.blocked;
+                          setModStatus((prev) => ({
+                            ...prev,
+                            isBlocked: blocked,
+                          }));
+                          toast.success(
+                            blocked ? t("userBlockedMsg") : t("userUnblockedMsg")
+                          );
+                        } catch {
+                          toast.error("Failed to update block status");
+                        }
+                      }}
+                    >
+                      {modStatus.isBlocked ? t("unblockUser") : t("blockUser")}
+                    </MenuItem>
+                  </MenuList>
+                </Menu>
               )}
               <Component_FollowButton
                 followingId={Number(userId)}

@@ -8,8 +8,10 @@ import {
 } from "react-icons/ai";
 import Logo from "@/assets/images/main-logo.png";
 import { Link } from "react-router-dom";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 export default function Component_Footer() {
+  const { t } = useLanguage();
   return (
     <Box display="flex" width="100%" height="fit-content">
       <Card
@@ -21,7 +23,7 @@ export default function Component_Footer() {
       >
         <CardBody padding="0 8px" display="flex" alignItems="center" gap={1}>
           <Text fontWeight="semibold">
-            Developed by{" "}
+            {t("developedBy")}{" "}
             <Link
               to="https://personal-web-day9.vercel.app/"
               target="_blank"
@@ -74,7 +76,7 @@ export default function Component_Footer() {
           alignItems="center"
           padding="0 8px"
         >
-          Powered by <Image src={Logo} margin="4px" width={"auto"} height={3} />{" "}
+          {t("poweredBy")} <Image src={Logo} margin="4px" width={"auto"} height={3} />{" "}
           DumbWays - #1 Coding Bootcamp Indonesia
         </Text>
       </Card>
