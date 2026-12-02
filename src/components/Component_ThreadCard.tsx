@@ -26,6 +26,7 @@ import Component_RichThreadText from "./Component_RichThreadText";
 import Component_PollCard from "./Component_PollCard";
 import Component_LinkPreview from "./Component_LinkPreview";
 import { extractFirstUrl } from "@/libs/api/call/linkPreview";
+import { isVideoUrl } from "@/libs/media";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import Modal_DeleteThread from "./Modals/Modal_DeleteThread";
 import Modal_EditThread from "./Modals/Modal_EditThread";
@@ -307,27 +308,48 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
             }}
           >
             {displayThread.image &&
-              displayThread.image.map((image, index: number) => (
-                <Image
-                  key={index}
-                  src={image.image}
-                  alt="image not found!"
-                  cursor={"pointer"}
-                  maxHeight={"300px"}
-                  objectFit={"contain"}
-                  borderRadius="8px"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setLightboxState({
-                      isOpen: true,
-                      images: (displayThread.image || [])
+              displayThread.image.map((image, index: number) =>
+                isVideoUrl(image.image) ? (
+                  <Box
+                    key={index}
+                    as="video"
+                    src={image.image}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    maxHeight="360px"
+                    width="100%"
+                    borderRadius="8px"
+                    bg="black"
+                    onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                  />
+                ) : (
+                  <Image
+                    key={index}
+                    src={image.image}
+                    alt="image not found!"
+                    cursor={"pointer"}
+                    maxHeight={"300px"}
+                    objectFit={"contain"}
+                    borderRadius="8px"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const onlyImages = (displayThread.image || [])
                         .map((img) => img.image)
-                        .filter((src): src is string => Boolean(src)),
-                      index,
-                    });
-                  }}
-                />
-              ))}
+                        .filter(
+                          (src): src is string =>
+                            Boolean(src) && !isVideoUrl(src)
+                        );
+                      const imgIdx = onlyImages.indexOf(image.image || "");
+                      setLightboxState({
+                        isOpen: true,
+                        images: onlyImages,
+                        index: imgIdx >= 0 ? imgIdx : 0,
+                      });
+                    }}
+                  />
+                )
+              )}
           </div>
           {displayThread.poll && <Component_PollCard poll={displayThread.poll} />}
           {!displayThread.poll && extractFirstUrl(displayThread.content) && (
@@ -368,24 +390,43 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                 </Text>
               )}
               {thread.repostOf.image && thread.repostOf.image.length > 0 && (
-                <Image
-                  src={thread.repostOf.image[0].image}
-                  mt={2}
-                  maxHeight="200px"
-                  objectFit="contain"
-                  borderRadius="8px"
-                  cursor="pointer"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setLightboxState({
-                      isOpen: true,
-                      images: (thread.repostOf?.image || [])
-                        .map((img) => img.image)
-                        .filter((src): src is string => Boolean(src)),
-                      index: 0,
-                    });
-                  }}
-                />
+                isVideoUrl(thread.repostOf.image[0].image) ? (
+                  <Box
+                    as="video"
+                    src={thread.repostOf.image[0].image}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    mt={2}
+                    maxHeight="240px"
+                    width="100%"
+                    borderRadius="8px"
+                    bg="black"
+                    onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                  />
+                ) : (
+                  <Image
+                    src={thread.repostOf.image[0].image}
+                    mt={2}
+                    maxHeight="200px"
+                    objectFit="contain"
+                    borderRadius="8px"
+                    cursor="pointer"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setLightboxState({
+                        isOpen: true,
+                        images: (thread.repostOf?.image || [])
+                          .map((img) => img.image)
+                          .filter(
+                            (src): src is string =>
+                              Boolean(src) && !isVideoUrl(src)
+                          ),
+                        index: 0,
+                      });
+                    }}
+                  />
+                )
               )}
             </Box>
           )}

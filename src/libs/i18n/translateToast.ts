@@ -72,6 +72,12 @@ export const translateBackendMessage = (
   if (lower.includes("already exists in filter list")) {
     return "Kata tersebut sudah ada di daftar filter";
   }
+  if (lower.includes("video size exceeds")) {
+    return "Ukuran video melebihi batas maksimal 25 MB";
+  }
+  if (lower.includes("only image and video files are allowed")) {
+    return "Hanya file gambar dan video yang diperbolehkan";
+  }
   if (lower.includes("file size exceeds") || lower.includes("file too large")) {
     return "Ukuran file melebihi batas maksimal 4 MB";
   }

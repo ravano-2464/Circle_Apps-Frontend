@@ -12,12 +12,13 @@ import {
   FormControl,
   FormLabel,
   IconButton,
+  Image,
   Input,
   Select,
   Text,
   useBreakpointValue,
 } from "@chakra-ui/react";
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { RiImageAddLine } from "react-icons/ri";
 import { MdPoll } from "react-icons/md";
@@ -150,9 +151,24 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
     }
   };
 
+  const mediaPreviews = useMemo(() => {
+    if (!formInput.image) return [];
+    return Array.from(formInput.image).map((file) => ({
+      url: URL.createObjectURL(file),
+      isVideo: file.type.startsWith("video/"),
+      name: file.name,
+    }));
+  }, [formInput.image]);
+
+  useEffect(() => {
+    return () => {
+      mediaPreviews.forEach((m) => URL.revokeObjectURL(m.url));
+    };
+  }, [mediaPreviews]);
+
   const removeImage = () => {
     setFormInput({
-      content: "",
+      ...formInput,
       image: null,
     });
   };
@@ -212,7 +228,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
                     {formInput.image?.length === 1 && (
                       <TbCircleDashedNumber1
                         style={{
-                          cursor: "none",
+                          cursor: "pointer",
                           color: "#00a013",
                           fontSize: "28px",
                         }}
@@ -221,7 +237,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
                     {formInput.image?.length === 2 && (
                       <TbCircleDashedNumber2
                         style={{
-                          cursor: "none",
+                          cursor: "pointer",
                           color: "#00a013",
                           fontSize: "28px",
                         }}
@@ -230,7 +246,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
                     {formInput.image?.length === 3 && (
                       <TbCircleDashedNumber3
                         style={{
-                          cursor: "none",
+                          cursor: "pointer",
                           color: "#00a013",
                           fontSize: "28px",
                         }}
@@ -239,7 +255,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
                     {formInput.image?.length === 4 && (
                       <TbCircleDashedNumber4
                         style={{
-                          cursor: "none",
+                          cursor: "pointer",
                           color: "#00a013",
                           fontSize: "28px",
                         }}
@@ -265,7 +281,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
                 )}
               </FormLabel>
               <Input
-                accept="image/*"
+                accept="image/*,video/*"
                 type="file"
                 multiple
                 max={4}
@@ -310,6 +326,32 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
             </FormControl>
           </Flex>
           </Flex>
+          {mediaPreviews.length > 0 && (
+            <Flex gap={2} flexWrap="wrap" mb={2}>
+              {mediaPreviews.map((m, idx) =>
+                m.isVideo ? (
+                  <Box
+                    key={idx}
+                    as="video"
+                    src={m.url}
+                    controls
+                    maxH="180px"
+                    borderRadius="8px"
+                    bg="black"
+                  />
+                ) : (
+                  <Image
+                    key={idx}
+                    src={m.url}
+                    alt={m.name}
+                    maxH="140px"
+                    borderRadius="8px"
+                    objectFit="cover"
+                  />
+                )
+              )}
+            </Flex>
+          )}
           {!threadId && showPoll && (
             <Box
               mt={2}

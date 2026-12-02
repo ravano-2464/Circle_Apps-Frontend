@@ -22,6 +22,7 @@ import Component_ThreadSkeleton from "@/components/Skeletons/Component_ThreadSke
 import Component_LikeButton from "@/components/Buttons/Component_LikeButton";
 import Component_BookmarkButton from "@/components/Buttons/Component_BookmarkButton";
 import Component_RichThreadText from "@/components/Component_RichThreadText";
+import { isVideoUrl } from "@/libs/media";
 import { format } from "date-fns";
 import { TfiCommentAlt } from "react-icons/tfi";
 
@@ -196,16 +197,33 @@ const Page_ThreadDetail = (): React.JSX.Element => {
               <Component_RichThreadText content={threadDetail.content} />
             </Text>
             {threadDetail.image &&
-              threadDetail.image.map((image) => (
-                <Image
-                  src={image.image}
-                  mt={3}
-                  height={"300px"}
-                  objectFit={"contain"}
-                  marginRight={"20px"}
-                  borderRadius="8px"
-                />
-              ))}
+              threadDetail.image.map((image, idx) =>
+                isVideoUrl(image.image) ? (
+                  <Box
+                    key={idx}
+                    as="video"
+                    src={image.image}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    mt={3}
+                    maxHeight="380px"
+                    width="100%"
+                    borderRadius="8px"
+                    bg="black"
+                  />
+                ) : (
+                  <Image
+                    key={idx}
+                    src={image.image}
+                    mt={3}
+                    height={"300px"}
+                    objectFit={"contain"}
+                    marginRight={"20px"}
+                    borderRadius="8px"
+                  />
+                )
+              )}
             <Text color="gray" fontSize="14px" mt={2} mb={2}>
               {threadDetail.create
                 ? format(new Date(threadDetail.create), "dd MMMM yyyy")
