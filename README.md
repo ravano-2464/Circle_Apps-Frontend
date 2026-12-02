@@ -45,11 +45,13 @@ This is the frontend client for **Circle App**, a responsive, real-time thread-b
   - Instant notification updates (`new_notification`) and live **Followers/Following** sync (`follow_updated` + **`Follow Back`**).
   - 1-on-1 Direct Messaging (`/messages`, `/messages/:userId`) with **Typing Indicator** (`typing` / `stop_typing`), **Read Receipts** (`readAt` checkmarks), and **Online / Last Seen** presence badges (`user_status`).
 
-- 🛡️ **Moderation, Resilience, PWA & i18n**
+- 🛡️ **Admin Panel, Moderation, Resilience, PWA & i18n**
+  - **Admin Panel** (`/admin`, `ADMIN` role): manage **Word Filter** (`BlockedWord`), moderate **Reported Threads** (view, dismiss, or delete thread), and manage **Users** (suspend `1d–5y`, unsuspend, permanent ban with email blocking, and promote/demote `USER` ↔ `ADMIN`).
   - **Block / Mute User** and **Report Thread** (`Modal_ReportThread`) from thread cards and user profiles.
+  - **Floating Mobile Navigation** (`Component_SidebarMobile`): sticky mobile topbar with left drawer overlay, unread badges, Settings, and Admin links.
   - **React Error Boundary** (`Component_ErrorBoundary`) with themed fallback UI, reload, and route-reset support.
-  - **PWA Ready** (`public/manifest.webmanifest` + Open Graph / Twitter meta tags in `index.html`) and **Docker + Nginx** (`Dockerfile`, `nginx.conf`).
-  - **Light / Dark Mode** (`useColorMode` + CSS variables) and consistent **English / Indonesian (`EN` / `ID`)** i18n across all pages and components.
+  - **Installable PWA** (`public/sw.js`, `public/offline.html`, `public/manifest.webmanifest`, and Open Graph / Twitter meta tags in `index.html`) and **Docker + Nginx** (`Dockerfile`, `nginx.conf`).
+  - **Light / Dark Mode** (`useColorMode` + CSS variables) and consistent **English / Indonesian (`EN` / `ID`)** i18n across all pages, modals, and toasts.
 
 ---
 
@@ -132,6 +134,7 @@ This is the frontend client for **Circle App**, a responsive, real-time thread-b
 | `/messages` | `Page_Messages` | Protected | Real-time DMs with Typing, Read Receipts & Online/Last Seen |
 | `/messages/:userId` | `Page_Messages` | Protected | Open DM directly with a specific user |
 | `/settings` | `Page_Settings` | Protected | Blocked Users, Muted Users & Change Password |
+| `/admin` | `Page_Admin` | Admin Only | Word Filter (`BlockedWord`), Reported Threads, and User Suspend/Ban/Role management |
 | `/login` | `Page_Login` | Guest | User login |
 | `/register` | `Page_Register` | Guest | New account registration |
 | `/forgot-password` | `Page_ForgotPassword` | Guest | Request password reset email |
