@@ -71,3 +71,17 @@ export const getAdminReports = async () => {
     data: IAdminReport[];
   }>("admin/reports", { headers: getAuthHeaders() });
 };
+
+export const dismissReport = async (id: number) => {
+  return await API.delete<{
+    status: boolean;
+    message: string;
+  }>(`admin/reports/${id}`, { headers: getAuthHeaders() });
+};
+
+export const deleteReportedThread = async (threadId: number) => {
+  return await API.delete<{
+    status: boolean;
+    message: string;
+  }>(`admin/threads/${threadId}`, { headers: getAuthHeaders() });
+};

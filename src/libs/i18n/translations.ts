@@ -205,6 +205,11 @@ export const translations = {
     toastWordDeleteFailed: "Failed to delete word",
     toastPasswordUpdateFailed: "Failed to update password",
     toastImageOpenedNewTab: "Opened image in a new tab for download",
+    dismissReportBtn: "Dismiss Report",
+    deleteReportedThreadBtn: "Delete Thread",
+    toastReportDismissed: "Report dismissed",
+    toastReportedThreadDeleted: "Reported thread deleted",
+    toastReportActionFailed: "Failed to process report action",
   },
   id: {
     // Sidebar & Navigation
@@ -410,6 +415,11 @@ export const translations = {
     toastWordDeleteFailed: "Gagal menghapus kata",
     toastPasswordUpdateFailed: "Gagal memperbarui password",
     toastImageOpenedNewTab: "Gambar dibuka di tab baru untuk diunduh",
+    dismissReportBtn: "Abaikan Laporan",
+    deleteReportedThreadBtn: "Hapus Thread",
+    toastReportDismissed: "Laporan ditutup",
+    toastReportedThreadDeleted: "Thread yang dilaporkan berhasil dihapus",
+    toastReportActionFailed: "Gagal memproses laporan",
   },
 } as const;
 

@@ -23,6 +23,8 @@ import { toast } from "react-toastify";
 import {
   addBlockedWord,
   deleteBlockedWord,
+  deleteReportedThread,
+  dismissReport,
   getAdminReports,
   getBlockedWords,
   toggleBlockedWord,
@@ -89,6 +91,25 @@ const Page_Admin: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-blocked-words"] });
     },
     onError: () => toast.error(t("toastWordDeleteFailed")),
+  });
+
+  const dismissMutation = useMutation({
+    mutationFn: (reportId: number) => dismissReport(reportId),
+    onSuccess: () => {
+      toast.success(t("toastReportDismissed"));
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+    },
+    onError: () => toast.error(t("toastReportActionFailed")),
+  });
+
+  const deleteThreadMutation = useMutation({
+    mutationFn: (threadId: number) => deleteReportedThread(threadId),
+    onSuccess: () => {
+      toast.success(t("toastReportedThreadDeleted"));
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+      queryClient.invalidateQueries({ queryKey: ["threads"] });
+    },
+    onError: () => toast.error(t("toastReportActionFailed")),
   });
 
   const handleAddSubmit = (e: React.FormEvent) => {
@@ -288,9 +309,31 @@ const Page_Admin: React.FC = () => {
                           {rep.details}
                         </Text>
                       )}
-                      <Text fontSize="11px" color="gray.500">
-                        {t("reportedBy")} @{rep.reporter?.username}
-                      </Text>
+                      <Flex justify="space-between" align="center" mt={2} gap={2} flexWrap="wrap">
+                        <Text fontSize="11px" color="gray.500">
+                          {t("reportedBy")} @{rep.reporter?.username}
+                        </Text>
+                        <Flex gap={2}>
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            borderColor="var(--circle-border)"
+                            color="var(--circle-text)"
+                            isLoading={dismissMutation.isPending}
+                            onClick={() => dismissMutation.mutate(rep.id)}
+                          >
+                            {t("dismissReportBtn")}
+                          </Button>
+                          <Button
+                            size="xs"
+                            colorScheme="red"
+                            isLoading={deleteThreadMutation.isPending}
+                            onClick={() => deleteThreadMutation.mutate(rep.threadId)}
+                          >
+                            {t("deleteReportedThreadBtn")}
+                          </Button>
+                        </Flex>
+                      </Flex>
                     </Box>
                   ))}
                 </Flex>
