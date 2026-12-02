@@ -49,3 +49,46 @@ export const reportThread = async (
     { headers: getAuthHeaders() }
   );
 };
+
+
+export interface IModeratedUser {
+  id: number;
+  username: string;
+  fullname: string;
+  profile?: {
+    avatar?: string | null;
+    bio?: string | null;
+  } | null;
+  blockedAt?: string;
+  mutedAt?: string;
+}
+
+export const getBlockedUsers = async () => {
+  return await API.get<{
+    status: boolean;
+    message: string;
+    data: IModeratedUser[];
+  }>("moderation/blocked", { headers: getAuthHeaders() });
+};
+
+export const getMutedUsers = async () => {
+  return await API.get<{
+    status: boolean;
+    message: string;
+    data: IModeratedUser[];
+  }>("moderation/muted", { headers: getAuthHeaders() });
+};
+
+export const changePassword = async (
+  currentPassword: string,
+  newPassword: string
+) => {
+  return await API.patch<{
+    status: boolean;
+    message: string;
+  }>(
+    "auth/change-password",
+    { currentPassword, newPassword },
+    { headers: getAuthHeaders() }
+  );
+};

@@ -2,6 +2,7 @@ import { Box, Flex, Text, Link, Image, useBreakpointValue, useDisclosure } from 
 import React, { useEffect } from "react";
 import { BiLogOut } from "react-icons/bi";
 import { BsPersonCircle } from "react-icons/bs";
+import { FiSettings } from "react-icons/fi";
 import { FaHome, FaRegBell, FaRegBookmark, FaRegEnvelope, FaRegHeart } from "react-icons/fa";
 import { MdPersonSearch } from "react-icons/md";
 import { Link as ReactRouterLink, useNavigate, useLocation } from "react-router-dom";
@@ -57,6 +58,11 @@ const Component_Sidebar = (): React.JSX.Element => {
       title: t("profile"),
       link: `/my-profile`,
       icon: <BsPersonCircle />,
+    },
+    {
+      title: t("settings"),
+      link: "/settings",
+      icon: <FiSettings />,
     },
   ];
 
