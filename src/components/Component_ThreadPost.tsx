@@ -168,7 +168,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
   return (
     <>
       <Flex
-        alignItems={"center"}
+        alignItems={"flex-start"}
         width={"100%"}
         ml={{ base: "-1px", lg: "0px" }}
       >
@@ -183,11 +183,11 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
           encType="multipart/form-data"
           style={{
             display: "flex",
+            flexDirection: "column",
             width: "100%",
-            height: "36px",
-            alignItems: "center",
           }}
         >
+          <Flex alignItems="center" width="100%" minH="36px">
           <FormControl>
             <Input
               padding="0"
@@ -204,99 +204,6 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
               onChange={handleChange}
             />
           </FormControl>
-          {!threadId && showPoll && (
-            <Box
-              mt={2}
-              mb={3}
-              p={3}
-              borderRadius="12px"
-              border="1px solid var(--circle-border)"
-              bg="var(--circle-card)"
-            >
-              <Flex justify="space-between" align="center" mb={2}>
-                <Text fontSize="xs" fontWeight="bold" color="var(--circle-text)">
-                  {t("addPoll")}
-                </Text>
-                <IconButton
-                  aria-label={t("removePoll")}
-                  icon={<FiX size={14} />}
-                  size="xs"
-                  variant="ghost"
-                  color="gray.400"
-                  onClick={() => {
-                    setShowPoll(false);
-                    setPollOptions(["", ""]);
-                  }}
-                />
-              </Flex>
-              <Flex flexDir="column" gap={2}>
-                {pollOptions.map((opt, idx) => (
-                  <Flex key={idx} gap={2} align="center">
-                    <Input
-                      size="sm"
-                      placeholder={`${t("pollOptionPlaceholder")} ${idx + 1}`}
-                      bg="var(--circle-input)"
-                      border="none"
-                      color="var(--circle-text)"
-                      value={opt}
-                      onChange={(e) => {
-                        const next = [...pollOptions];
-                        next[idx] = e.target.value;
-                        setPollOptions(next);
-                      }}
-                    />
-                    {pollOptions.length > 2 && (
-                      <IconButton
-                        aria-label="Remove option"
-                        icon={<FiX size={14} />}
-                        size="xs"
-                        variant="ghost"
-                        color="red.400"
-                        onClick={() =>
-                          setPollOptions(pollOptions.filter((_, i) => i !== idx))
-                        }
-                      />
-                    )}
-                  </Flex>
-                ))}
-              </Flex>
-              <Flex justify="space-between" align="center" mt={2.5} gap={2} flexWrap="wrap">
-                {pollOptions.length < 4 ? (
-                  <Button
-                    size="xs"
-                    leftIcon={<FiPlus />}
-                    variant="ghost"
-                    color="#04a51e"
-                    onClick={() => setPollOptions([...pollOptions, ""])}
-                  >
-                    {t("addOption")}
-                  </Button>
-                ) : (
-                  <Box />
-                )}
-                <Flex align="center" gap={2}>
-                  <Text fontSize="xs" color="gray.400">
-                    {t("pollDuration")}:
-                  </Text>
-                  <Select
-                    size="xs"
-                    w="110px"
-                    bg="var(--circle-input)"
-                    border="none"
-                    color="var(--circle-text)"
-                    value={pollDurationHours}
-                    onChange={(e) => setPollDurationHours(Number(e.target.value))}
-                  >
-                    <option value={1} style={{ color: "#000" }}>{t("poll1Hour")}</option>
-                    <option value={6} style={{ color: "#000" }}>{t("poll6Hours")}</option>
-                    <option value={24} style={{ color: "#000" }}>{t("poll24Hours")}</option>
-                    <option value={72} style={{ color: "#000" }}>{t("poll3Days")}</option>
-                    <option value={168} style={{ color: "#000" }}>{t("poll7Days")}</option>
-                  </Select>
-                </Flex>
-              </Flex>
-            </Box>
-          )}
           <Flex alignItems="center" gap={2}>
             <FormControl>
               <FormLabel color="var(--circle-text)" mt={2}>
@@ -402,6 +309,100 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
               </Button>
             </FormControl>
           </Flex>
+          </Flex>
+          {!threadId && showPoll && (
+            <Box
+              mt={2}
+              mb={3}
+              p={3}
+              borderRadius="12px"
+              border="1px solid var(--circle-border)"
+              bg="var(--circle-card)"
+            >
+              <Flex justify="space-between" align="center" mb={2}>
+                <Text fontSize="xs" fontWeight="bold" color="var(--circle-text)">
+                  {t("addPoll")}
+                </Text>
+                <IconButton
+                  aria-label={t("removePoll")}
+                  icon={<FiX size={14} />}
+                  size="xs"
+                  variant="ghost"
+                  color="gray.400"
+                  onClick={() => {
+                    setShowPoll(false);
+                    setPollOptions(["", ""]);
+                  }}
+                />
+              </Flex>
+              <Flex flexDir="column" gap={2}>
+                {pollOptions.map((opt, idx) => (
+                  <Flex key={idx} gap={2} align="center">
+                    <Input
+                      size="sm"
+                      placeholder={`${t("pollOptionPlaceholder")} ${idx + 1}`}
+                      bg="var(--circle-input)"
+                      border="none"
+                      color="var(--circle-text)"
+                      value={opt}
+                      onChange={(e) => {
+                        const next = [...pollOptions];
+                        next[idx] = e.target.value;
+                        setPollOptions(next);
+                      }}
+                    />
+                    {pollOptions.length > 2 && (
+                      <IconButton
+                        aria-label="Remove option"
+                        icon={<FiX size={14} />}
+                        size="xs"
+                        variant="ghost"
+                        color="red.400"
+                        onClick={() =>
+                          setPollOptions(pollOptions.filter((_, i) => i !== idx))
+                        }
+                      />
+                    )}
+                  </Flex>
+                ))}
+              </Flex>
+              <Flex justify="space-between" align="center" mt={2.5} gap={2} flexWrap="wrap">
+                {pollOptions.length < 4 ? (
+                  <Button
+                    size="xs"
+                    leftIcon={<FiPlus />}
+                    variant="ghost"
+                    color="#04a51e"
+                    onClick={() => setPollOptions([...pollOptions, ""])}
+                  >
+                    {t("addOption")}
+                  </Button>
+                ) : (
+                  <Box />
+                )}
+                <Flex align="center" gap={2}>
+                  <Text fontSize="xs" color="gray.400">
+                    {t("pollDuration")}:
+                  </Text>
+                  <Select
+                    size="xs"
+                    w="110px"
+                    bg="var(--circle-input)"
+                    border="none"
+                    color="var(--circle-text)"
+                    value={pollDurationHours}
+                    onChange={(e) => setPollDurationHours(Number(e.target.value))}
+                  >
+                    <option value={1} style={{ color: "#000" }}>{t("poll1Hour")}</option>
+                    <option value={6} style={{ color: "#000" }}>{t("poll6Hours")}</option>
+                    <option value={24} style={{ color: "#000" }}>{t("poll24Hours")}</option>
+                    <option value={72} style={{ color: "#000" }}>{t("poll3Days")}</option>
+                    <option value={168} style={{ color: "#000" }}>{t("poll7Days")}</option>
+                  </Select>
+                </Flex>
+              </Flex>
+            </Box>
+          )}
         </form>
       </Flex>
     </>
