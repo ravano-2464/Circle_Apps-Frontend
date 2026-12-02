@@ -26,7 +26,7 @@ const Component_MyProfilePost: FC<IProps> = ({ userId }) => {
     <>
       <Box>
         {!thread.length && (
-          <Text color={"gray"} textAlign={"center"}>
+          <Text color={"gray"} textAlign={"center"} py={8}>
             No post yet
           </Text>
         )}

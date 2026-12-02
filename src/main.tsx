@@ -41,14 +41,14 @@ const theme = extendTheme({
   styles: {
     global: (props: { colorMode: "light" | "dark" }) => ({
       "body.chakra-ui-dark": {
-        "--chakra-colors-brand-900": "var(--circle-bg)",
-        "--circle-bg": "var(--circle-bg)",
-        "--circle-card": "var(--circle-card)",
-        "--circle-input": "var(--circle-input)",
-        "--circle-border": "var(--circle-border)",
+        "--chakra-colors-brand-900": "#1d1d1d",
+        "--circle-bg": "#1d1d1d",
+        "--circle-card": "#262626",
+        "--circle-input": "#333333",
+        "--circle-border": "#3f3f3f",
         "--circle-text": "#ffffff",
         "--circle-text-muted": "#9ca3af",
-        bg: "var(--circle-bg)",
+        bg: "#1d1d1d",
         color: "#ffffff",
       },
       "body.chakra-ui-light": {
@@ -63,7 +63,7 @@ const theme = extendTheme({
         color: "#0f172a",
       },
       body: {
-        bg: props.colorMode === "dark" ? "var(--circle-bg)" : "#f8fafc",
+        bg: props.colorMode === "dark" ? "#1d1d1d" : "#f8fafc",
         color: props.colorMode === "dark" ? "#ffffff" : "#0f172a",
       },
     }),

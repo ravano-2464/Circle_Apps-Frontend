@@ -282,7 +282,7 @@ const Page_ProfileDetail = () => {
       </Box>
       )}
       <Box>
-        <Flex borderBottom={"1px solid var(--circle-border)"} padding="0">
+        <Flex padding="0">
           <Tabs width={"100%"} color={"var(--circle-text)"} variant="unstyled">
             <TabList style={{ borderBottom: "1px solid var(--circle-border)" }}>
               <Tab

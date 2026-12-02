@@ -1,5 +1,5 @@
 import { getMyThreads } from "@/libs/api/call/thread";
-import { AspectRatio, Image } from "@chakra-ui/react";
+import { AspectRatio, Image, Text } from "@chakra-ui/react";
 import React, { useEffect, useMemo, useState } from "react";
 import Modal_ImageLightbox from "../Modals/Modal_ImageLightbox";
 
@@ -43,6 +43,11 @@ const Component_MyProfileMedia: React.FC<IProps> = () => {
 
   return (
     <>
+      {allImages.length === 0 && (
+        <Text color="gray" textAlign="center" py={8}>
+          No media yet
+        </Text>
+      )}
       <div
         style={{
           display: "grid",

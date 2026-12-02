@@ -111,7 +111,7 @@ const Page_MyProfile: FC = (): React.JSX.Element => {
           <Text color="gray" mb={2}>
             @{profile?.user.username}
           </Text>
-          <Divider bg={"black"} />
+          <Divider my={3} borderColor="var(--circle-border)" />
           <Text marginBottom="4px">{profile?.bio}</Text>
           <Box display="flex" gap={4}>
             <Box display="flex" gap={1}>
@@ -126,7 +126,7 @@ const Page_MyProfile: FC = (): React.JSX.Element => {
         </Box>
       </Box>
       <Box>
-        <Flex borderBottom={"1px solid var(--circle-border)"} padding="0">
+        <Flex padding="0">
           <Tabs width={"100%"} color={"var(--circle-text)"} variant="unstyled">
             <TabList style={{ borderBottom: "1px solid var(--circle-border)" }}>
               <Tab
