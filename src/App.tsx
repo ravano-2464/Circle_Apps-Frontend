@@ -25,6 +25,7 @@ const Page_ThreadImageDetail = lazy(() => import("./pages/Page_ThreadImageDetail
 const Page_Login = lazy(() => import("./pages/Page_Login"));
 const Page_ImageDetail = lazy(() => import("./pages/Page_ImageDetail"));
 const Page_Settings = lazy(() => import("@/pages/Page_Settings"));
+const Page_Admin = lazy(() => import("@/pages/Page_Admin"));
 
 const IsLogin = () => {
   if (!localStorage.token) {
@@ -83,6 +84,7 @@ const App: React.FC = () => {
             <Route path="bookmarks" element={<Page_Bookmarks />} />
             <Route path="hashtag/:tag" element={<Page_Hashtag />} />
             <Route path="settings" element={<Page_Settings />} />
+            <Route path="admin" element={<Page_Admin />} />
             <Route path="messages" element={<Page_Messages />} />
             <Route path="messages/:userId" element={<Page_Messages />} />
           </Route>

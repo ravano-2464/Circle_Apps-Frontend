@@ -50,6 +50,7 @@ export interface IUser {
   username: string;
   fullname: string;
   email: string;
+  role?: "USER" | "ADMIN";
   profile?: IProfile;
   follower: IFollower;
   following: IFollowing;

@@ -3,11 +3,12 @@ import React, { useEffect } from "react";
 import { BiLogOut } from "react-icons/bi";
 import { BsPersonCircle } from "react-icons/bs";
 import { FiSettings } from "react-icons/fi";
+import { MdAdminPanelSettings } from "react-icons/md";
 import { FaHome, FaRegBell, FaRegBookmark, FaRegEnvelope, FaRegHeart } from "react-icons/fa";
 import { MdPersonSearch } from "react-icons/md";
 import { Link as ReactRouterLink, useNavigate, useLocation } from "react-router-dom";
 import { Link as ChakraLink } from "@chakra-ui/react";
-import { useAppDispatch } from "@/store";
+import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import { SET_LOGOUT } from "@/store/slice/auth";
 import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
@@ -23,6 +24,8 @@ import { getSocket } from "@/libs/socket";
 
 const Component_Sidebar = (): React.JSX.Element => {
   const { t } = useLanguage();
+  const profile = useAppSelector((state: RootState) => state.auth.user);
+  const isAdmin = profile?.user?.role === "ADMIN";
   const MENU = [
     {
       title: t("home"),
@@ -64,6 +67,15 @@ const Component_Sidebar = (): React.JSX.Element => {
       link: "/settings",
       icon: <FiSettings />,
     },
+    ...(isAdmin
+      ? [
+          {
+            title: t("adminPanel"),
+            link: "/admin",
+            icon: <MdAdminPanelSettings />,
+          },
+        ]
+      : []),
   ];
 
   const navigate = useNavigate();

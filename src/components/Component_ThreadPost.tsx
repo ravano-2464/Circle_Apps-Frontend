@@ -98,7 +98,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
     }
   };
 
-  const notify = () => toast.success(successMessage);
+  const notify = () => toast.success(successMessage || "Thread posted");
 
   const handlePost = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -118,7 +118,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
             ? { pollOptions: cleanedPollOptions, pollDurationHours }
             : {}),
         })
-      );
+      ).unwrap();
       notify();
 
       if (callback) {
@@ -141,7 +141,11 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
         image: null,
       });
     } catch (error) {
-      console.log(error);
+      const msg =
+        typeof error === "string"
+          ? error
+          : (error as { message?: string })?.message || "Failed to post thread";
+      toast.error(msg);
     }
   };
 

@@ -17,6 +17,7 @@ import { io, Socket } from "socket.io-client";
 import { format, formatDistanceToNow, isToday, isYesterday } from "date-fns";
 import { enUS, id as idLocale } from "date-fns/locale";
 import { IoCheckmark, IoCheckmarkDone, IoSend } from "react-icons/io5";
+import { toast } from "react-toastify";
 import {
   getConversations,
   getMessagesWithUser,
@@ -248,7 +249,10 @@ const Page_Messages: React.FC = () => {
         queryClient.invalidateQueries({ queryKey: ["conversations"] }),
       ]);
     } catch (error) {
-      console.error("Failed to send message:", error);
+      const msg =
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message || "Failed to send message";
+      toast.error(msg);
     } finally {
       setSending(false);
     }
