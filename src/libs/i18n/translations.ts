@@ -235,6 +235,9 @@ export const translations = {
     toastUserUnsuspended: "User suspension lifted",
     toastUserBanned: "User permanently banned and deleted",
     toastUserModerationFailed: "Failed to update user status",
+    promoteToAdminBtn: "Make Admin",
+    demoteToUserBtn: "Revoke Admin",
+    toastUserRoleUpdated: "User role updated",
   },
   id: {
     // Sidebar & Navigation
@@ -470,6 +473,9 @@ export const translations = {
     toastUserUnsuspended: "Penangguhan akun berhasil dicabut",
     toastUserBanned: "Pengguna berhasil diban permanen dan dihapus",
     toastUserModerationFailed: "Gagal memperbarui status pengguna",
+    promoteToAdminBtn: "Jadikan Admin",
+    demoteToUserBtn: "Jadikan User",
+    toastUserRoleUpdated: "Role pengguna berhasil diperbarui",
   },
 } as const;
 

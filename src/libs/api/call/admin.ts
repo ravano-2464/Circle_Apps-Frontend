@@ -148,3 +148,11 @@ export const getBannedEmails = async () => {
     data: IBannedEmail[];
   }>("admin/banned-emails", { headers: getAuthHeaders() });
 };
+
+export const updateUserRole = async (id: number, role: "USER" | "ADMIN") => {
+  return await API.patch<{
+    status: boolean;
+    message: string;
+    data: IAdminUser;
+  }>(`admin/users/${id}/role`, { role }, { headers: getAuthHeaders() });
+};

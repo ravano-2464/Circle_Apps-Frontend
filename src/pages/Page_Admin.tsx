@@ -43,6 +43,7 @@ import {
   suspendUserAccount,
   toggleBlockedWord,
   unsuspendUserAccount,
+  updateUserRole,
 } from "@/libs/api/call/admin";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 import { translateBackendMessage } from "@/libs/i18n/translateToast";
@@ -54,6 +55,7 @@ const Page_Admin: React.FC = () => {
   const queryClient = useQueryClient();
   const profile = useAppSelector((state: RootState) => state.auth.user);
   const isAdmin = profile?.user?.role === "ADMIN";
+  const currentUserId = profile?.user?.id;
 
   const [newWord, setNewWord] = useState("");
   const [userSearch, setUserSearch] = useState("");
@@ -190,6 +192,22 @@ const Page_Admin: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
       queryClient.invalidateQueries({ queryKey: ["admin-banned-emails"] });
       queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+    },
+    onError: (error: unknown) => {
+      const raw = (error as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message;
+      toast.error(
+        translateBackendMessage(raw, lang, t("toastUserModerationFailed"))
+      );
+    },
+  });
+
+  const roleMutation = useMutation({
+    mutationFn: ({ id, role }: { id: number; role: "USER" | "ADMIN" }) =>
+      updateUserRole(id, role),
+    onSuccess: () => {
+      toast.success(t("toastUserRoleUpdated"));
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
     onError: (error: unknown) => {
       const raw = (error as { response?: { data?: { message?: string } } })
@@ -583,12 +601,39 @@ const Page_Admin: React.FC = () => {
 
                               <Button
                                 size="xs"
+                                colorScheme="purple"
+                                variant="outline"
+                                isLoading={roleMutation.isPending}
+                                onClick={() =>
+                                  roleMutation.mutate({ id: u.id, role: "ADMIN" })
+                                }
+                              >
+                                {t("promoteToAdminBtn")}
+                              </Button>
+
+                              <Button
+                                size="xs"
                                 colorScheme="red"
                                 onClick={() => setBanTarget(u)}
                               >
                                 {t("banBtn")}
                               </Button>
                             </Flex>
+                          )}
+
+                          {u.role === "ADMIN" && u.id !== currentUserId && (
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              borderColor="var(--circle-border)"
+                              color="var(--circle-text)"
+                              isLoading={roleMutation.isPending}
+                              onClick={() =>
+                                roleMutation.mutate({ id: u.id, role: "USER" })
+                              }
+                            >
+                              {t("demoteToUserBtn")}
+                            </Button>
                           )}
                         </Flex>
                       </Box>

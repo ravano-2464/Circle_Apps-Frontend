@@ -42,6 +42,12 @@ export const translateBackendMessage = (
   if (lower.includes("cannot suspend your own") || lower.includes("cannot ban your own")) {
     return "Kamu tidak dapat menangguhkan atau memblokir akun sendiri";
   }
+  if (lower.includes("cannot change your own role")) {
+    return "Kamu tidak dapat mengubah role akun sendiri";
+  }
+  if (lower.includes("invalid role")) {
+    return "Role tidak valid";
+  }
   if (lower.includes("cannot suspend an admin") || lower.includes("cannot ban an admin")) {
     return "Tidak dapat menangguhkan atau memblokir akun admin";
   }
