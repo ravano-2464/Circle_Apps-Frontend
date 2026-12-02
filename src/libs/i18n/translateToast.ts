@@ -17,7 +17,34 @@ export const translateBackendMessage = (
     return `Konten kamu mengandung kata terlarang: "${restrictedMatch[1]}"`;
   }
 
+  const suspendedMatch = msg.match(
+    /Your account is suspended until\s+(.+)/i
+  );
+  if (suspendedMatch) {
+    const untilDate = new Date(suspendedMatch[1].trim());
+    const formatted = Number.isNaN(untilDate.getTime())
+      ? suspendedMatch[1].trim()
+      : untilDate.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+    return `Akun kamu ditangguhkan hingga ${formatted}`;
+  }
+
   const lower = msg.toLowerCase();
+  if (lower.includes("permanently banned")) {
+    return "Email ini telah diblokir permanen dan tidak dapat digunakan untuk mendaftar";
+  }
+  if (lower.includes("account no longer exists")) {
+    return "Akun sudah tidak tersedia";
+  }
+  if (lower.includes("cannot suspend your own") || lower.includes("cannot ban your own")) {
+    return "Kamu tidak dapat menangguhkan atau memblokir akun sendiri";
+  }
+  if (lower.includes("cannot suspend an admin") || lower.includes("cannot ban an admin")) {
+    return "Tidak dapat menangguhkan atau memblokir akun admin";
+  }
   if (lower.includes("current password is incorrect")) {
     return "Password saat ini salah";
   }

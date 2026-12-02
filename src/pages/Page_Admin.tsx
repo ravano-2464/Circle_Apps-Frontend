@@ -7,6 +7,14 @@ import {
   Heading,
   IconButton,
   Input,
+  Modal,
+  ModalBody,
+  ModalCloseButton,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  ModalOverlay,
+  Select,
   Spinner,
   Switch,
   Tab,
@@ -15,19 +23,26 @@ import {
   TabPanels,
   Tabs,
   Text,
+  Textarea,
 } from "@chakra-ui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
+  IAdminUser,
   addBlockedWord,
+  banUserPermanently,
   deleteBlockedWord,
   deleteReportedThread,
   dismissReport,
   getAdminReports,
   getBlockedWords,
+  getAdminUsers,
+  getBannedEmails,
+  suspendUserAccount,
   toggleBlockedWord,
+  unsuspendUserAccount,
 } from "@/libs/api/call/admin";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 import { translateBackendMessage } from "@/libs/i18n/translateToast";
@@ -41,11 +56,33 @@ const Page_Admin: React.FC = () => {
   const isAdmin = profile?.user?.role === "ADMIN";
 
   const [newWord, setNewWord] = useState("");
+  const [userSearch, setUserSearch] = useState("");
+  const [suspendDaysMap, setSuspendDaysMap] = useState<Record<number, number>>({});
+  const [banTarget, setBanTarget] = useState<IAdminUser | null>(null);
+  const [banReason, setBanReason] = useState("");
 
   const { data: words = [], isLoading: loadingWords } = useQuery({
     queryKey: ["admin-blocked-words"],
     queryFn: async () => {
       const res = await getBlockedWords();
+      return res.data?.data ?? [];
+    },
+    enabled: isAdmin,
+  });
+
+  const { data: users = [], isLoading: loadingUsers } = useQuery({
+    queryKey: ["admin-users", userSearch],
+    queryFn: async () => {
+      const res = await getAdminUsers(userSearch);
+      return res.data?.data ?? [];
+    },
+    enabled: isAdmin,
+  });
+
+  const { data: bannedEmails = [], isLoading: loadingBannedEmails } = useQuery({
+    queryKey: ["admin-banned-emails"],
+    queryFn: async () => {
+      const res = await getBannedEmails();
       return res.data?.data ?? [];
     },
     enabled: isAdmin,
@@ -112,6 +149,57 @@ const Page_Admin: React.FC = () => {
     onError: () => toast.error(t("toastReportActionFailed")),
   });
 
+  const suspendMutation = useMutation({
+    mutationFn: ({ id, days }: { id: number; days: number }) =>
+      suspendUserAccount(id, days),
+    onSuccess: () => {
+      toast.success(t("toastUserSuspended"));
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (error: unknown) => {
+      const raw = (error as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message;
+      toast.error(
+        translateBackendMessage(raw, lang, t("toastUserModerationFailed"))
+      );
+    },
+  });
+
+  const unsuspendMutation = useMutation({
+    mutationFn: (id: number) => unsuspendUserAccount(id),
+    onSuccess: () => {
+      toast.success(t("toastUserUnsuspended"));
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (error: unknown) => {
+      const raw = (error as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message;
+      toast.error(
+        translateBackendMessage(raw, lang, t("toastUserModerationFailed"))
+      );
+    },
+  });
+
+  const banMutation = useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason?: string }) =>
+      banUserPermanently(id, reason),
+    onSuccess: () => {
+      toast.success(t("toastUserBanned"));
+      setBanTarget(null);
+      setBanReason("");
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-banned-emails"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+    },
+    onError: (error: unknown) => {
+      const raw = (error as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message;
+      toast.error(
+        translateBackendMessage(raw, lang, t("toastUserModerationFailed"))
+      );
+    },
+  });
+
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newWord.trim()) return;
@@ -172,6 +260,19 @@ const Page_Admin: React.FC = () => {
               }}
             >
               {t("reportsTab")} ({reports.length})
+            </Tab>
+            <Tab
+              px={2}
+              py={2}
+              fontSize="sm"
+              fontWeight="semibold"
+              color="gray.400"
+              _selected={{
+                color: "var(--circle-text)",
+                borderBottom: "2px solid #04a51e",
+              }}
+            >
+              {t("usersTab")} ({users.length})
             </Tab>
           </TabList>
 
@@ -339,9 +440,278 @@ const Page_Admin: React.FC = () => {
                 </Flex>
               )}
             </TabPanel>
+
+            {/* User Moderation (Suspend & Ban) */}
+            <TabPanel p={0}>
+              <Input
+                mb={4}
+                placeholder={t("adminSearchUsersPlaceholder")}
+                bg="var(--circle-input)"
+                border="none"
+                color="var(--circle-text)"
+                value={userSearch}
+                onChange={(e) => setUserSearch(e.target.value)}
+              />
+
+              {loadingUsers ? (
+                <Flex justify="center" py={8}>
+                  <Spinner color="#04a51e" />
+                </Flex>
+              ) : users.length === 0 ? (
+                <Text color="gray.400" fontSize="sm" textAlign="center" py={8}>
+                  {t("noUsersFound")}
+                </Text>
+              ) : (
+                <Flex flexDir="column" gap={3}>
+                  {users.map((u) => {
+                    const isSuspended =
+                      Boolean(u.suspendedUntil) &&
+                      new Date(u.suspendedUntil as string).getTime() > Date.now();
+                    const selectedDays = suspendDaysMap[u.id] ?? 1;
+
+                    return (
+                      <Box
+                        key={u.id}
+                        p={3.5}
+                        borderRadius="12px"
+                        bg="var(--circle-card)"
+                        border="1px solid var(--circle-border)"
+                      >
+                        <Flex
+                          justify="space-between"
+                          align="flex-start"
+                          gap={3}
+                          flexWrap="wrap"
+                        >
+                          <Box>
+                            <Flex align="center" gap={2} flexWrap="wrap">
+                              <Text fontWeight="bold" fontSize="sm">
+                                {u.fullname}
+                              </Text>
+                              <Text fontSize="xs" color="gray.400">
+                                @{u.username}
+                              </Text>
+                              {u.role === "ADMIN" && (
+                                <Badge colorScheme="purple" fontSize="10px">
+                                  ADMIN
+                                </Badge>
+                              )}
+                              {isSuspended ? (
+                                <Badge colorScheme="orange" fontSize="10px">
+                                  {t("userStatusSuspendedUntil")}{" "}
+                                  {new Date(
+                                    u.suspendedUntil as string
+                                  ).toLocaleDateString(
+                                    lang === "id" ? "id-ID" : "en-US"
+                                  )}
+                                </Badge>
+                              ) : (
+                                <Badge colorScheme="green" fontSize="10px">
+                                  {t("userStatusActive")}
+                                </Badge>
+                              )}
+                            </Flex>
+                            <Text fontSize="xs" color="gray.400" mt={0.5}>
+                              {u.email}
+                            </Text>
+                          </Box>
+
+                          {u.role !== "ADMIN" && (
+                            <Flex
+                              align="center"
+                              gap={2}
+                              flexWrap="wrap"
+                              justify="flex-end"
+                            >
+                              <Select
+                                size="xs"
+                                w="110px"
+                                bg="var(--circle-input)"
+                                borderColor="var(--circle-border)"
+                                color="var(--circle-text)"
+                                value={selectedDays}
+                                onChange={(e) =>
+                                  setSuspendDaysMap((prev) => ({
+                                    ...prev,
+                                    [u.id]: Number(e.target.value),
+                                  }))
+                                }
+                              >
+                                <option value={1} style={{ background: "#1d1d1d" }}>
+                                  {t("suspendDuration1d")}
+                                </option>
+                                <option value={15} style={{ background: "#1d1d1d" }}>
+                                  {t("suspendDuration15d")}
+                                </option>
+                                <option value={30} style={{ background: "#1d1d1d" }}>
+                                  {t("suspendDuration30d")}
+                                </option>
+                                <option value={365} style={{ background: "#1d1d1d" }}>
+                                  {t("suspendDuration1y")}
+                                </option>
+                                <option value={1825} style={{ background: "#1d1d1d" }}>
+                                  {t("suspendDuration5y")}
+                                </option>
+                              </Select>
+
+                              <Button
+                                size="xs"
+                                colorScheme="orange"
+                                isLoading={suspendMutation.isPending}
+                                onClick={() =>
+                                  suspendMutation.mutate({
+                                    id: u.id,
+                                    days: selectedDays,
+                                  })
+                                }
+                              >
+                                {t("suspendBtn")}
+                              </Button>
+
+                              {isSuspended && (
+                                <Button
+                                  size="xs"
+                                  variant="outline"
+                                  borderColor="var(--circle-border)"
+                                  color="var(--circle-text)"
+                                  isLoading={unsuspendMutation.isPending}
+                                  onClick={() => unsuspendMutation.mutate(u.id)}
+                                >
+                                  {t("unsuspendBtn")}
+                                </Button>
+                              )}
+
+                              <Button
+                                size="xs"
+                                colorScheme="red"
+                                onClick={() => setBanTarget(u)}
+                              >
+                                {t("banBtn")}
+                              </Button>
+                            </Flex>
+                          )}
+                        </Flex>
+                      </Box>
+                    );
+                  })}
+                </Flex>
+              )}
+
+              {/* Permanently Banned Emails List */}
+              <Box mt={6}>
+                <Heading size="xs" mb={3} color="gray.300">
+                  {t("bannedEmailsHeading")} ({bannedEmails.length})
+                </Heading>
+                {loadingBannedEmails ? (
+                  <Spinner size="sm" color="#04a51e" />
+                ) : bannedEmails.length === 0 ? (
+                  <Text color="gray.500" fontSize="xs">
+                    {t("noBannedEmails")}
+                  </Text>
+                ) : (
+                  <Flex flexDir="column" gap={2}>
+                    {bannedEmails.map((b) => (
+                      <Flex
+                        key={b.id}
+                        px={3}
+                        py={2}
+                        borderRadius="10px"
+                        bg="var(--circle-card)"
+                        border="1px solid var(--circle-border)"
+                        justify="space-between"
+                        align="center"
+                        gap={2}
+                        flexWrap="wrap"
+                      >
+                        <Box>
+                          <Text fontSize="xs" fontWeight="bold" color="red.300">
+                            {b.email}
+                          </Text>
+                          {b.reason && (
+                            <Text fontSize="11px" color="gray.400">
+                              {b.reason}
+                            </Text>
+                          )}
+                        </Box>
+                        <Text fontSize="11px" color="gray.500">
+                          {new Date(b.createdAt).toLocaleDateString(
+                            lang === "id" ? "id-ID" : "en-US"
+                          )}
+                        </Text>
+                      </Flex>
+                    ))}
+                  </Flex>
+                )}
+              </Box>
+            </TabPanel>
           </TabPanels>
         </Tabs>
       </Box>
+
+      {/* Permanent Ban Confirmation Modal */}
+      <Modal
+        isOpen={Boolean(banTarget)}
+        onClose={() => {
+          setBanTarget(null);
+          setBanReason("");
+        }}
+        isCentered
+      >
+        <ModalOverlay bg="blackAlpha.700" backdropFilter="blur(4px)" />
+        <ModalContent
+          bg="var(--circle-surface)"
+          color="var(--circle-text)"
+          border="1px solid var(--circle-border)"
+          borderRadius="14px"
+        >
+          <ModalHeader fontSize="md">{t("banConfirmTitle")}</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            <Text fontSize="sm" mb={2} fontWeight="bold">
+              @{banTarget?.username} ({banTarget?.email})
+            </Text>
+            <Text fontSize="xs" color="gray.400" mb={3}>
+              {t("banConfirmDesc")}
+            </Text>
+            <Textarea
+              size="sm"
+              bg="var(--circle-input)"
+              borderColor="var(--circle-border)"
+              color="var(--circle-text)"
+              placeholder={t("banReasonPlaceholder")}
+              value={banReason}
+              onChange={(e) => setBanReason(e.target.value)}
+            />
+          </ModalBody>
+          <ModalFooter gap={2}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setBanTarget(null);
+                setBanReason("");
+              }}
+            >
+              {t("cancelBtn")}
+            </Button>
+            <Button
+              size="sm"
+              colorScheme="red"
+              isLoading={banMutation.isPending}
+              onClick={() => {
+                if (banTarget) {
+                  banMutation.mutate({
+                    id: banTarget.id,
+                    reason: banReason,
+                  });
+                }
+              }}
+            >
+              {t("confirmBanBtn")}
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
     </Box>
   );
 };

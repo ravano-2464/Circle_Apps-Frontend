@@ -85,3 +85,66 @@ export const deleteReportedThread = async (threadId: number) => {
     message: string;
   }>(`admin/threads/${threadId}`, { headers: getAuthHeaders() });
 };
+
+export interface IAdminUser {
+  id: number;
+  username: string;
+  fullname: string;
+  email: string;
+  role: "USER" | "ADMIN";
+  suspendedUntil: string | null;
+  profile?: {
+    avatar?: string | null;
+  } | null;
+}
+
+export interface IBannedEmail {
+  id: number;
+  email: string;
+  reason?: string | null;
+  createdAt: string;
+}
+
+export const getAdminUsers = async (search?: string) => {
+  const query = search?.trim() ? `?search=${encodeURIComponent(search.trim())}` : "";
+  return await API.get<{
+    status: boolean;
+    message: string;
+    data: IAdminUser[];
+  }>(`admin/users${query}`, { headers: getAuthHeaders() });
+};
+
+export const suspendUserAccount = async (id: number, days: number) => {
+  return await API.patch<{
+    status: boolean;
+    message: string;
+    data: IAdminUser;
+  }>(`admin/users/${id}/suspend`, { days }, { headers: getAuthHeaders() });
+};
+
+export const unsuspendUserAccount = async (id: number) => {
+  return await API.patch<{
+    status: boolean;
+    message: string;
+    data: IAdminUser;
+  }>(`admin/users/${id}/unsuspend`, {}, { headers: getAuthHeaders() });
+};
+
+export const banUserPermanently = async (id: number, reason?: string) => {
+  return await API.delete<{
+    status: boolean;
+    message: string;
+    data: { id: number; username: string; email: string };
+  }>(`admin/users/${id}/ban`, {
+    headers: getAuthHeaders(),
+    data: { reason },
+  });
+};
+
+export const getBannedEmails = async () => {
+  return await API.get<{
+    status: boolean;
+    message: string;
+    data: IBannedEmail[];
+  }>("admin/banned-emails", { headers: getAuthHeaders() });
+};
