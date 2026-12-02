@@ -72,6 +72,9 @@ export const translateBackendMessage = (
   if (lower.includes("already exists in filter list")) {
     return "Kata tersebut sudah ada di daftar filter";
   }
+  if (lower.includes("exceeds cloudinary account upload limit")) {
+    return "Ukuran media melebihi batas kuota/limit upload Cloudinary";
+  }
   if (lower.includes("video size exceeds")) {
     return "Ukuran video melebihi batas maksimal 25 MB";
   }

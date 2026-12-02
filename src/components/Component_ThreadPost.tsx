@@ -261,6 +261,20 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
                         }}
                       />
                     )}
+                    {(formInput.image?.length ?? 0) > 4 && (
+                      <Box
+                        px={2}
+                        py={0.5}
+                        borderRadius="full"
+                        border="2px solid #00a013"
+                        color="#00a013"
+                        fontWeight="bold"
+                        fontSize="xs"
+                        cursor="pointer"
+                      >
+                        {formInput.image?.length}
+                      </Box>
+                    )}
                     <FaRegTrashAlt
                       onClick={removeImage}
                       style={{
@@ -284,7 +298,6 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
                 accept="image/*,video/*"
                 type="file"
                 multiple
-                max={4}
                 height={"10px"}
                 color="var(--circle-text)"
                 style={{ display: "none" }}
