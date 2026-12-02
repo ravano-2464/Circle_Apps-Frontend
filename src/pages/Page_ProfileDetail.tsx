@@ -221,7 +221,7 @@ const Page_ProfileDetail = () => {
                             muted ? t("userMutedMsg") : t("userUnmutedMsg")
                           );
                         } catch {
-                          toast.error("Failed to update mute status");
+                          toast.error(t("toastMuteFailed"));
                         }
                       }}
                     >
@@ -244,7 +244,7 @@ const Page_ProfileDetail = () => {
                             blocked ? t("userBlockedMsg") : t("userUnblockedMsg")
                           );
                         } catch {
-                          toast.error("Failed to update block status");
+                          toast.error(t("toastBlockFailed"));
                         }
                       }}
                     >

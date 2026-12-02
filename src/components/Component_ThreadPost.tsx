@@ -23,6 +23,7 @@ import { RiImageAddLine } from "react-icons/ri";
 import { MdPoll } from "react-icons/md";
 import { FiPlus, FiX } from "react-icons/fi";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { translateBackendMessage } from "@/libs/i18n/translateToast";
 import {
   TbCircleDashedNumber1,
   TbCircleDashedNumber2,
@@ -47,12 +48,12 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
   const profile = useAppSelector((state: RootState) => state.auth.user);
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [showPoll, setShowPoll] = useState(false);
   const [pollOptions, setPollOptions] = useState<string[]>(["", ""]);
   const [pollDurationHours, setPollDurationHours] = useState<number>(24);
 
-  const { loading, successMessage } = useAppSelector(
+  const { loading } = useAppSelector(
     (state: RootState) => state.thread
   );
 
@@ -98,7 +99,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
     }
   };
 
-  const notify = () => toast.success(successMessage || "Thread posted");
+  const notify = () => toast.success(t("toastThreadPosted"));
 
   const handlePost = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -141,11 +142,11 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
         image: null,
       });
     } catch (error) {
-      const msg =
+      const raw =
         typeof error === "string"
           ? error
-          : (error as { message?: string })?.message || "Failed to post thread";
-      toast.error(msg);
+          : (error as { message?: string })?.message;
+      toast.error(translateBackendMessage(raw, lang, t("toastThreadPostFailed")));
     }
   };
 

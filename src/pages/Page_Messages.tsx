@@ -28,6 +28,7 @@ import {
 import { searchUsers } from "@/libs/api/call/user";
 import { RootState, useAppSelector } from "@/store";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { translateBackendMessage } from "@/libs/i18n/translateToast";
 import { TranslationKey } from "@/libs/i18n/translations";
 import { IUser } from "@/type/app";
 
@@ -249,10 +250,8 @@ const Page_Messages: React.FC = () => {
         queryClient.invalidateQueries({ queryKey: ["conversations"] }),
       ]);
     } catch (error) {
-      const msg =
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message || "Failed to send message";
-      toast.error(msg);
+      const raw = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(translateBackendMessage(raw, lang, t("toastSendMessageFailed")));
     } finally {
       setSending(false);
     }

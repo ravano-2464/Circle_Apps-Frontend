@@ -28,10 +28,11 @@ import {
   toggleBlockedWord,
 } from "@/libs/api/call/admin";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { translateBackendMessage } from "@/libs/i18n/translateToast";
 import { RootState, useAppSelector } from "@/store";
 
 const Page_Admin: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const profile = useAppSelector((state: RootState) => state.auth.user);
@@ -65,10 +66,8 @@ const Page_Admin: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-blocked-words"] });
     },
     onError: (error: unknown) => {
-      const msg =
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message || "Failed to add word";
-      toast.error(msg);
+      const raw = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(translateBackendMessage(raw, lang, t("toastWordAddFailed")));
     },
   });
 
@@ -80,7 +79,7 @@ const Page_Admin: React.FC = () => {
       );
       queryClient.invalidateQueries({ queryKey: ["admin-blocked-words"] });
     },
-    onError: () => toast.error("Failed to update word status"),
+    onError: () => toast.error(t("toastWordToggleFailed")),
   });
 
   const deleteMutation = useMutation({
@@ -89,7 +88,7 @@ const Page_Admin: React.FC = () => {
       toast.success(t("wordDeletedMsg"));
       queryClient.invalidateQueries({ queryKey: ["admin-blocked-words"] });
     },
-    onError: () => toast.error("Failed to delete word"),
+    onError: () => toast.error(t("toastWordDeleteFailed")),
   });
 
   const handleAddSubmit = (e: React.FormEvent) => {

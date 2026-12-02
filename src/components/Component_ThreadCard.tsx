@@ -242,7 +242,7 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                             queryKey: ["threads"],
                           });
                         } catch {
-                          toast.error("Failed to mute user");
+                          toast.error(t("toastMuteFailed"));
                         }
                       }}
                     >
@@ -267,7 +267,7 @@ const Component_ThreadCard: React.FC<IThreadCardProps> = ({
                             queryKey: ["threads"],
                           });
                         } catch {
-                          toast.error("Failed to block user");
+                          toast.error(t("toastBlockFailed"));
                         }
                       }}
                     >

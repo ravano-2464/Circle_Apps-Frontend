@@ -17,6 +17,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { updateThread } from "@/libs/api/call/thread";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { translateBackendMessage } from "@/libs/i18n/translateToast";
 
 interface IModalEditThreadProps {
   threadId?: number;
@@ -32,7 +33,7 @@ const Modal_EditThread: React.FC<IModalEditThreadProps> = ({
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [content, setContent] = useState(initialContent);
   const queryClient = useQueryClient();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   useEffect(() => {
     if (isOpen) {
@@ -51,14 +52,12 @@ const Modal_EditThread: React.FC<IModalEditThreadProps> = ({
         queryClient.invalidateQueries({ queryKey: ["trending-hashtags"] }),
       ]);
       if (callback) callback();
-      toast.success("Thread updated");
+      toast.success(t("toastThreadUpdated"));
       onClose();
     },
     onError: (error: unknown) => {
-      toast.error(
-        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-          "Failed to update thread"
-      );
+      const raw = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(translateBackendMessage(raw, lang, t("toastThreadUpdateFailed")));
     },
   });
 

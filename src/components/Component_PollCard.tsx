@@ -5,6 +5,7 @@ import { FaCheckCircle } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { votePoll } from "@/libs/api/call/thread";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { translateBackendMessage } from "@/libs/i18n/translateToast";
 import { RootState, useAppSelector } from "@/store";
 import { IPoll } from "@/type/app";
 
@@ -65,10 +66,8 @@ const Component_PollCard: React.FC<IPollCardProps> = ({ poll: initialPoll }) => 
       if (context?.previousPoll) {
         setLocalPoll(context.previousPoll);
       }
-      const msg =
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message || "Failed to submit vote";
-      toast.error(msg);
+      const raw = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(translateBackendMessage(raw, lang, t("toastVoteFailed")));
     },
   });
 

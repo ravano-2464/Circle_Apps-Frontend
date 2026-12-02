@@ -28,9 +28,10 @@ import {
   toggleMuteUser,
 } from "@/libs/api/call/moderation";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { translateBackendMessage } from "@/libs/i18n/translateToast";
 
 const Page_Settings: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -61,7 +62,7 @@ const Page_Settings: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["blocked-users"] });
       queryClient.invalidateQueries({ queryKey: ["threads"] });
     },
-    onError: () => toast.error("Failed to unblock user"),
+    onError: () => toast.error(t("toastBlockFailed")),
   });
 
   const unmuteMutation = useMutation({
@@ -71,7 +72,7 @@ const Page_Settings: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["muted-users"] });
       queryClient.invalidateQueries({ queryKey: ["threads"] });
     },
-    onError: () => toast.error("Failed to unmute user"),
+    onError: () => toast.error(t("toastMuteFailed")),
   });
 
   const passwordMutation = useMutation({
@@ -83,10 +84,8 @@ const Page_Settings: React.FC = () => {
       setConfirmNewPassword("");
     },
     onError: (error: unknown) => {
-      const msg =
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message || "Failed to update password";
-      toast.error(msg);
+      const raw = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(translateBackendMessage(raw, lang, t("toastPasswordUpdateFailed")));
     },
   });
 

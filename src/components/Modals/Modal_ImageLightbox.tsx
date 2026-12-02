@@ -118,7 +118,7 @@ const Modal_ImageLightbox: React.FC<IImageLightboxProps> = ({
       link.rel = "noopener noreferrer";
       link.download = `circle-image-${currentIndex + 1}`;
       link.click();
-      toast.info("Opened image in a new tab for download");
+      toast.info(t("toastImageOpenedNewTab"));
     } finally {
       setDownloading(false);
     }

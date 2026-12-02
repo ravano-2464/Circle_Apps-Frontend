@@ -17,6 +17,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { reportThread } from "@/libs/api/call/moderation";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { translateBackendMessage } from "@/libs/i18n/translateToast";
 
 interface IReportThreadModalProps {
   threadId: number;
@@ -29,7 +30,7 @@ const Modal_ReportThread: React.FC<IReportThreadModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [reason, setReason] = useState("Spam");
   const [details, setDetails] = useState("");
 
@@ -41,10 +42,8 @@ const Modal_ReportThread: React.FC<IReportThreadModalProps> = ({
       onClose();
     },
     onError: (error: unknown) => {
-      const msg =
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message || t("reportFailed");
-      toast.error(msg);
+      const raw = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(translateBackendMessage(raw, lang, t("reportFailed")));
     },
   });
 

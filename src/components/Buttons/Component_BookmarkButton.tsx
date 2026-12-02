@@ -3,6 +3,7 @@ import { Box } from "@chakra-ui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FaBookmark, FaRegBookmark } from "react-icons/fa";
 import { toast } from "react-toastify";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 import {
   getBookmarkStatus,
   toggleBookmark,
@@ -16,6 +17,7 @@ const Component_BookmarkButton: React.FC<IBookmarkButtonProps> = ({
   threadId,
 }) => {
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
 
   const { data } = useQuery({
     queryKey: ["bookmark-status", threadId],
@@ -56,14 +58,13 @@ const Component_BookmarkButton: React.FC<IBookmarkButtonProps> = ({
           context.previousStatus
         );
       }
-      toast.error("Failed to update bookmark");
+      toast.error(t("toastBookmarkFailed"));
     },
     onSuccess: (response) => {
       toast.success(
-        response.data?.message ||
-          (response.data?.bookmarked
-            ? "Thread saved to bookmarks"
-            : "Thread removed from bookmarks")
+        response.data?.bookmarked
+          ? t("toastBookmarkSaved")
+          : t("toastBookmarkRemoved")
       );
     },
     onSettled: () => {

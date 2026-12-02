@@ -9,6 +9,7 @@ import { Box, Button } from "@chakra-ui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { useEffect } from "react";
 import { toast } from "react-toastify";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 interface IFollowButtonProps {
   followingId: number;
@@ -26,6 +27,7 @@ const Component_FollowButton: React.FC<IFollowButtonProps> = ({
 }) => {
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
 
   const { data } = useQuery<FollowStatusResponse>({
     queryKey: ["follow-status", followingId],
@@ -71,7 +73,7 @@ const Component_FollowButton: React.FC<IFollowButtonProps> = ({
           context.previousStatus
         );
       }
-      toast.error("Failed to update follow status");
+      toast.error(t("toastFollowFailed"));
     },
     onSuccess: async () => {
       await Promise.all([

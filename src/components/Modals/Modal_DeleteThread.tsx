@@ -20,6 +20,7 @@ import { getMyThreadAsync } from "@/store/async/thread";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { translateBackendMessage } from "@/libs/i18n/translateToast";
 
 interface IThreadDeleteProps {
   threadId?: number;
@@ -35,7 +36,7 @@ const Modal_DeleteThread: React.FC<IThreadDeleteProps> = ({
   const queryClient = useQueryClient();
 
   const profile = useAppSelector((state) => state.auth.user);
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const mutation = useMutation({
     mutationFn: () => deleteThread(Number(threadId)),
@@ -52,14 +53,12 @@ const Modal_DeleteThread: React.FC<IThreadDeleteProps> = ({
         await dispatch(getMyThreadAsync(profile.id));
       }
       if (callback) callback();
-      toast.success("Thread deleted");
+      toast.success(t("toastThreadDeleted"));
       onClose();
     },
     onError: (error: unknown) => {
-      toast.error(
-        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-          "Failed to delete thread"
-      );
+      const raw = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(translateBackendMessage(raw, lang, t("toastThreadDeleteFailed")));
     },
   });
 

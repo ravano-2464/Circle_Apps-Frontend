@@ -122,7 +122,7 @@ const Component_Sidebar = (): React.JSX.Element => {
   const handleLogout = () => {
     onClose();
     dispatch(SET_LOGOUT());
-    toast.success("Logged out successfully");
+    toast.success(t("toastLoggedOut"));
     navigate("/login");
   };
 

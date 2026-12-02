@@ -15,10 +15,13 @@ import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import HashLoader from "react-spinners/HashLoader";
 import Component_PasswordInput from "@/components/Component_PasswordInput";
 import { toast } from "react-toastify";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { translateBackendMessage } from "@/libs/i18n/translateToast";
 
 const Page_Login: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const { t, lang } = useLanguage();
 
   const { errorMessage, loading } = useAppSelector(
     (state: RootState) => state.auth
@@ -38,14 +41,11 @@ const Page_Login: React.FC = () => {
     try {
       await dispatch(loginAsync(formInput)).unwrap();
       await dispatch(getProfileAsync());
-      toast.success("Login successful!");
+      toast.success(t("toastLoginSuccess"));
       navigate("/");
     } catch (error) {
-      const msg =
-        typeof error === "string"
-          ? error
-          : "Login failed. Please check your username or password.";
-      toast.error(msg);
+      const raw = typeof error === "string" ? error : undefined;
+      toast.error(translateBackendMessage(raw, lang, t("toastLoginFailed")));
       console.log(error);
     }
   };

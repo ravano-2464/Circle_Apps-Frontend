@@ -8,6 +8,7 @@ import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
 import Component_ColorModeButton from "./Buttons/Component_ColorModeButton";
 import Component_LanguageButton from "./Buttons/Component_LanguageButton";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 import { toast } from "react-toastify";
 import { getThreads } from "@/libs/api/call/thread";
 // import { IThread } from "@/type/app";
@@ -18,6 +19,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSocket } from "@/libs/socket";
 
 const Component_SidebarMobile = (): React.JSX.Element => {
+  const { t } = useLanguage();
   const MENU = [
     {
       link: "/",
@@ -97,7 +99,7 @@ const Component_SidebarMobile = (): React.JSX.Element => {
   const handleLogout = () => {
     onClose();
     dispatch(SET_LOGOUT());
-    toast.success("Logged out successfully");
+    toast.success(t("toastLoggedOut"));
     navigate("/login");
   };
 

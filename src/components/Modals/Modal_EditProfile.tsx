@@ -21,6 +21,8 @@ import {
 } from "@chakra-ui/react";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { translateBackendMessage } from "@/libs/i18n/translateToast";
 import { useQueryClient } from "@tanstack/react-query";
 import { getApiErrorMessage } from "@/libs/api";
 import { updatedProfile } from "@/libs/api/call/profile";
@@ -40,6 +42,7 @@ const Modal_EditProfile: React.FC = () => {
 
   const { loading } = useAppSelector((state: RootState) => state.profile);
   const queryClient = useQueryClient();
+  const { t, lang } = useLanguage();
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
@@ -97,10 +100,10 @@ const Modal_EditProfile: React.FC = () => {
         dispatch(getMyProfileAsync()),
         queryClient.invalidateQueries({ queryKey: ["threads"] }),
       ]);
-      toast.success("Profile updated successfully!");
+      toast.success(t("toastProfileUpdated"));
       onClose();
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Failed to update profile"));
+      toast.error(translateBackendMessage(getApiErrorMessage(error, ""), lang, t("toastProfileUpdateFailed")));
       console.log(error);
     } finally {
       setIsUploading(false);

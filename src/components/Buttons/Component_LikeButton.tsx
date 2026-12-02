@@ -16,6 +16,7 @@ import React, { useRef } from "react";
 import { GoHeart, GoHeartFill } from "react-icons/go";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
+import { useLanguage } from "@/libs/i18n/LanguageContext";
 
 interface ILikeButtonProps {
   threadId: number;
@@ -36,6 +37,7 @@ const Component_LikeButton: React.FC<ILikeButtonProps> = ({
   const dispatch = useAppDispatch();
   const { userId } = useParams();
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
   const callbackRef = useRef(callback);
   callbackRef.current = callback;
 
@@ -97,7 +99,7 @@ const Component_LikeButton: React.FC<ILikeButtonProps> = ({
         );
       }
       rollbackThreadQueries(queryClient, context?.previousThreads);
-      toast.error("Failed to update like");
+      toast.error(t("toastLikeFailed"));
     },
     onSuccess: async () => {
       if (callbackRef.current) {

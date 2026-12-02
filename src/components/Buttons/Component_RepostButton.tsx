@@ -29,6 +29,7 @@ import {
 } from "@/libs/optimisticThreads";
 import { IThread } from "@/type/app";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
+import { translateBackendMessage } from "@/libs/i18n/translateToast";
 
 interface IRepostButtonProps {
   thread: IThread;
@@ -42,7 +43,7 @@ const Component_RepostButton: React.FC<IRepostButtonProps> = ({
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [quoteText, setQuoteText] = useState("");
   const queryClient = useQueryClient();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const invalidateAll = async () => {
     await Promise.all([
@@ -66,17 +67,15 @@ const Component_RepostButton: React.FC<IRepostButtonProps> = ({
         );
       return { previousThreads };
     },
-    onSuccess: (res) => {
-      toast.success(res.data?.message || "Reposted");
+    onSuccess: () => {
+      toast.success(t("toastReposted"));
       setQuoteText("");
       onClose();
     },
     onError: (error: unknown, _vars, context) => {
       rollbackThreadQueries(queryClient, context?.previousThreads);
-      const msg =
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message || "Failed to repost";
-      toast.error(msg);
+      const raw = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(translateBackendMessage(raw, lang, t("toastRepostFailed")));
     },
     onSettled: async () => {
       await invalidateAll();
