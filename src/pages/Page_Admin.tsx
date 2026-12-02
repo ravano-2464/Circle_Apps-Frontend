@@ -24,6 +24,7 @@ import {
   Tabs,
   Text,
   Textarea,
+  useColorModeValue,
 } from "@chakra-ui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FaRegTrashAlt } from "react-icons/fa";
@@ -51,6 +52,8 @@ import { RootState, useAppSelector } from "@/store";
 
 const Page_Admin: React.FC = () => {
   const { t, lang } = useLanguage();
+  const modalBg = useColorModeValue("#ffffff", "#1d1d1d");
+  const modalColor = useColorModeValue("#0f172a", "#ffffff");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const profile = useAppSelector((state: RootState) => state.auth.user);
@@ -704,8 +707,8 @@ const Page_Admin: React.FC = () => {
       >
         <ModalOverlay bg="blackAlpha.700" backdropFilter="blur(4px)" />
         <ModalContent
-          bg="var(--circle-surface)"
-          color="var(--circle-text)"
+          bg={modalBg}
+          color={modalColor}
           border="1px solid var(--circle-border)"
           borderRadius="14px"
         >

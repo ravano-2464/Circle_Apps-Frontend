@@ -18,7 +18,7 @@ const Layout: React.FC<LayoutProps> = ({ isFull }): React.ReactElement => {
   });
 
   const paddingLeft = useBreakpointValue({
-    base: "52px",
+    base: 0,
     md: 0,
     lg: 0,
   });

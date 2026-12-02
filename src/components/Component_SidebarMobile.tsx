@@ -1,8 +1,24 @@
-import { Box, Flex, Link, Image, useDisclosure } from "@chakra-ui/react";
+import {
+  Badge,
+  Box,
+  Drawer,
+  DrawerBody,
+  DrawerCloseButton,
+  DrawerContent,
+  DrawerHeader,
+  DrawerOverlay,
+  Flex,
+  IconButton,
+  Image,
+  Link,
+  Text,
+  useColorModeValue,
+  useDisclosure,
+} from "@chakra-ui/react";
 import React, { useEffect } from "react";
-import { Link as ReactRouterLink, useNavigate } from "react-router-dom";
+import { Link as ReactRouterLink, useLocation, useNavigate } from "react-router-dom";
 import { Link as ChakraLink } from "@chakra-ui/react";
-import { useAppDispatch } from "@/store";
+import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import { SET_LOGOUT } from "@/store/slice/auth";
 import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
@@ -11,8 +27,19 @@ import Component_LanguageButton from "./Buttons/Component_LanguageButton";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 import { toast } from "react-toastify";
 import { getThreads } from "@/libs/api/call/thread";
-// import { IThread } from "@/type/app";
-import { IoBookmarkOutline, IoHeartOutline, IoHomeOutline, IoLogOutOutline, IoMailOutline, IoNotificationsOutline, IoPersonOutline, IoSearchOutline } from "react-icons/io5";
+import {
+  IoBookmarkOutline,
+  IoHeartOutline,
+  IoHomeOutline,
+  IoLogOutOutline,
+  IoMailOutline,
+  IoMenuOutline,
+  IoNotificationsOutline,
+  IoPersonOutline,
+  IoSearchOutline,
+} from "react-icons/io5";
+import { FiSettings } from "react-icons/fi";
+import { MdAdminPanelSettings } from "react-icons/md";
 import { getConversations } from "@/libs/api/call/message";
 import { getNotifications } from "@/libs/api/call/notification";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -20,45 +47,76 @@ import { getSocket } from "@/libs/socket";
 
 const Component_SidebarMobile = (): React.JSX.Element => {
   const { t } = useLanguage();
+  const location = useLocation();
+  const surfaceBg = useColorModeValue("#ffffff", "#1d1d1d");
+  const surfaceColor = useColorModeValue("#0f172a", "#ffffff");
+  const profile = useAppSelector((state: RootState) => state.auth.user);
+  const isAdmin = profile?.user?.role === "ADMIN";
+
   const MENU = [
     {
+      title: t("home"),
       link: "/",
       icon: <IoHomeOutline />,
     },
     {
+      title: t("search"),
       link: "/search",
       icon: <IoSearchOutline />,
     },
     {
+      title: t("follow"),
       link: "/follow",
       icon: <IoHeartOutline />,
     },
     {
+      title: t("notifications"),
       link: "/notifications",
       icon: <IoNotificationsOutline />,
     },
     {
+      title: t("bookmarks"),
       link: "/bookmarks",
       icon: <IoBookmarkOutline />,
     },
     {
+      title: t("messages"),
       link: "/messages",
       icon: <IoMailOutline />,
     },
     {
+      title: t("profile"),
       link: `/my-profile`,
       icon: <IoPersonOutline />,
     },
-    // {
-    //   link: "",
-    //   icon: <IoLogOutOutline />,
-    // },
+    {
+      title: t("settings"),
+      link: "/settings",
+      icon: <FiSettings />,
+    },
+    ...(isAdmin
+      ? [
+          {
+            title: t("adminPanel"),
+            link: "/admin",
+            icon: <MdAdminPanelSettings />,
+          },
+        ]
+      : []),
   ];
 
-  // const [threads, setThreads] = useState<IThread[] | []>([]);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const {
+    isOpen: isDrawerOpen,
+    onOpen: onDrawerOpen,
+    onClose: onDrawerClose,
+  } = useDisclosure();
+  const {
+    isOpen: isLogoutOpen,
+    onOpen: onLogoutOpen,
+    onClose: onLogoutClose,
+  } = useDisclosure();
   const queryClient = useQueryClient();
 
   const { data: notifData } = useQuery({
@@ -97,7 +155,8 @@ const Component_SidebarMobile = (): React.JSX.Element => {
   const unreadMessages = msgData?.totalUnread ?? 0;
 
   const handleLogout = () => {
-    onClose();
+    onLogoutClose();
+    onDrawerClose();
     dispatch(SET_LOGOUT());
     toast.success(t("toastLoggedOut"));
     navigate("/login");
@@ -106,7 +165,6 @@ const Component_SidebarMobile = (): React.JSX.Element => {
   async function getThread() {
     try {
       await getThreads();
-      // setThreads(res.data.data);
     } catch (error) {
       console.log(error);
     }
@@ -116,87 +174,192 @@ const Component_SidebarMobile = (): React.JSX.Element => {
     getThread();
   }, []);
 
-  return (
-    <Box
-      bg={"brand.900"}
-      position={"fixed"}
-      padding={"12px"}
-      height={"100vh"}
-      borderRight={"1px solid var(--circle-border)"}
-    >
-      <Flex flexDir="column" gap={6}>
-        <ChakraLink
-          as={ReactRouterLink}
-          to="/"
-          alignItems={"center"}
-          fontWeight={"bold"}
-          color="#028311"
-          fontSize={"52px"}
-          _hover={{ textDecoration: "none" }}
-        >
-          <Image
-            boxSize="28px"
-            src="../../src/assets/images/circle.png"
-            alt="Circle Logo"
-          />
-        </ChakraLink>
-        {MENU.map((menu) => (
-          <ChakraLink
-            key={menu.link}
-            as={ReactRouterLink}
-            to={menu.link}
-            position={"relative"}
-            display={"flex"}
-            alignItems={"center"}
-            fontWeight={"semibold"}
-            fontSize={"28px"}
-            color={"var(--circle-text)"}
-            _hover={{ color: "#949494" }}
-          >
-            {menu.icon}
-            {menu.link === "/notifications" && unreadCount > 0 && (
-              <Box
-                position="absolute"
-                top="-2px"
-                right="-4px"
-                w="10px"
-                h="10px"
-                borderRadius="full"
-                bg="#04a51e"
-              />
-            )}
-            {menu.link === "/messages" && unreadMessages > 0 && (
-              <Box
-                position="absolute"
-                top="-2px"
-                right="-4px"
-                w="10px"
-                h="10px"
-                borderRadius="full"
-                bg="#04a51e"
-              />
-            )}
-          </ChakraLink>
-        ))}
+  const hasUnread = unreadCount > 0 || unreadMessages > 0;
 
-        <PostThreadModal callback={getThread} />
-        <Component_LanguageButton compact />
-        <Component_ColorModeButton compact />
-        <Link
-          display={"flex"}
-          alignItems={"center"}
-          fontWeight={"semibold"}
-          fontSize={"28px"}
-          color={"#f31f1f"}
-          _hover={{ color: "#ff4d4d" }}
-          cursor={"pointer"}
-          onClick={onOpen}
-        >
-          <IoLogOutOutline />
-        </Link>
+  return (
+    <>
+      {/* Sticky Topbar with Left Trigger Button */}
+      <Flex
+        position="sticky"
+        top={0}
+        zIndex={30}
+        h="52px"
+        px={3}
+        align="center"
+        justify="space-between"
+        bg={surfaceBg}
+        color={surfaceColor}
+        borderBottom="1px solid var(--circle-border)"
+      >
+        <Flex align="center" gap={2}>
+          <Box position="relative" display="inline-flex">
+            <IconButton
+              aria-label="Open navigation menu"
+              icon={<IoMenuOutline size={24} />}
+              variant="ghost"
+              size="sm"
+              color="var(--circle-text)"
+              onClick={onDrawerOpen}
+            />
+            {hasUnread && (
+              <Box
+                position="absolute"
+                top="4px"
+                right="4px"
+                w="8px"
+                h="8px"
+                borderRadius="full"
+                bg="#04a51e"
+              />
+            )}
+          </Box>
+
+          <ChakraLink
+            as={ReactRouterLink}
+            to="/"
+            display="flex"
+            alignItems="center"
+            gap={2}
+            fontWeight="bold"
+            color="#04a51e"
+            fontSize="xl"
+            _hover={{ textDecoration: "none" }}
+          >
+            <Image
+              boxSize="24px"
+              src="../../src/assets/images/circle.png"
+              alt="Circle Logo"
+            />
+            <Text>Circle</Text>
+          </ChakraLink>
+        </Flex>
       </Flex>
-      <Modal_Logout isOpen={isOpen} onClose={onClose} onConfirm={handleLogout} />
-    </Box>
+
+      {/* Floating Left Drawer Sidebar */}
+      <Drawer
+        isOpen={isDrawerOpen}
+        placement="left"
+        onClose={onDrawerClose}
+        size="xs"
+      >
+        <DrawerOverlay bg="blackAlpha.700" backdropFilter="blur(4px)" />
+        <DrawerContent
+          bg={surfaceBg}
+          color={surfaceColor}
+          borderRight="1px solid var(--circle-border)"
+          maxW="260px"
+        >
+          <DrawerCloseButton mt={1} />
+          <DrawerHeader
+            display="flex"
+            alignItems="center"
+            gap={2}
+            borderBottom="1px solid var(--circle-border)"
+            py={3}
+          >
+            <Image
+              boxSize="24px"
+              src="../../src/assets/images/circle.png"
+              alt="Circle Logo"
+            />
+            <Text fontWeight="bold" fontSize="xl" color="#04a51e">
+              Circle
+            </Text>
+          </DrawerHeader>
+
+          <DrawerBody py={4} overflowY="auto">
+            <Flex flexDir="column" gap={3}>
+              {MENU.map((menu) => {
+                const isActive = location.pathname === menu.link;
+                return (
+                  <ChakraLink
+                    key={menu.link}
+                    as={ReactRouterLink}
+                    to={menu.link}
+                    onClick={onDrawerClose}
+                    display="flex"
+                    alignItems="center"
+                    gap={3}
+                    px={2}
+                    py={1.5}
+                    borderRadius="10px"
+                    fontWeight="semibold"
+                    fontSize="md"
+                    color={isActive ? "#04a51e" : "var(--circle-text)"}
+                    bg={isActive ? "whiteAlpha.100" : "transparent"}
+                    _hover={{
+                      textDecoration: "none",
+                      bg: "whiteAlpha.100",
+                    }}
+                  >
+                    <Box fontSize="22px">{menu.icon}</Box>
+                    <Text>{menu.title}</Text>
+                    {menu.link === "/notifications" && unreadCount > 0 && (
+                      <Badge
+                        ml="auto"
+                        bg="#04a51e"
+                        color="white"
+                        borderRadius="full"
+                        px={2}
+                        fontSize="xs"
+                      >
+                        {unreadCount > 99 ? "99+" : unreadCount}
+                      </Badge>
+                    )}
+                    {menu.link === "/messages" && unreadMessages > 0 && (
+                      <Badge
+                        ml="auto"
+                        bg="#04a51e"
+                        color="white"
+                        borderRadius="full"
+                        px={2}
+                        fontSize="xs"
+                      >
+                        {unreadMessages > 99 ? "99+" : unreadMessages}
+                      </Badge>
+                    )}
+                  </ChakraLink>
+                );
+              })}
+
+              <Box pt={2}>
+                <PostThreadModal callback={getThread} />
+              </Box>
+
+              <Flex flexDir="column" gap={2} pt={2}>
+                <Component_LanguageButton />
+                <Component_ColorModeButton />
+              </Flex>
+
+              <Link
+                display="flex"
+                alignItems="center"
+                gap={3}
+                px={2}
+                py={2}
+                mt={2}
+                borderRadius="10px"
+                fontWeight="semibold"
+                fontSize="md"
+                color="#f31f1f"
+                _hover={{ textDecoration: "none", bg: "whiteAlpha.100" }}
+                cursor="pointer"
+                onClick={onLogoutOpen}
+              >
+                <IoLogOutOutline size={22} />
+                <Text>{t("logout")}</Text>
+              </Link>
+            </Flex>
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
+
+      <Modal_Logout
+        isOpen={isLogoutOpen}
+        onClose={onLogoutClose}
+        onConfirm={handleLogout}
+      />
+    </>
   );
 };
 
