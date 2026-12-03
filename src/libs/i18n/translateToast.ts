@@ -45,6 +45,9 @@ export const translateBackendMessage = (
   if (lower.includes("cannot change your own role")) {
     return "Kamu tidak dapat mengubah role akun sendiri";
   }
+  if (lower.includes("banned email not found")) {
+    return "Email terban tidak ditemukan";
+  }
   if (lower.includes("invalid role")) {
     return "Role tidak valid";
   }

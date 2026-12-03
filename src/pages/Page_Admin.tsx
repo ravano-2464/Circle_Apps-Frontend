@@ -43,6 +43,7 @@ import {
   getBannedEmails,
   suspendUserAccount,
   toggleBlockedWord,
+  unbanEmail,
   unsuspendUserAccount,
   updateUserRole,
 } from "@/libs/api/call/admin";
@@ -211,6 +212,21 @@ const Page_Admin: React.FC = () => {
     onSuccess: () => {
       toast.success(t("toastUserRoleUpdated"));
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (error: unknown) => {
+      const raw = (error as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message;
+      toast.error(
+        translateBackendMessage(raw, lang, t("toastUserModerationFailed"))
+      );
+    },
+  });
+
+  const unbanEmailMutation = useMutation({
+    mutationFn: (id: number) => unbanEmail(id),
+    onSuccess: () => {
+      toast.success(t("toastEmailUnbanned"));
+      queryClient.invalidateQueries({ queryKey: ["admin-banned-emails"] });
     },
     onError: (error: unknown) => {
       const raw = (error as { response?: { data?: { message?: string } } })
@@ -681,11 +697,23 @@ const Page_Admin: React.FC = () => {
                             </Text>
                           )}
                         </Box>
-                        <Text fontSize="11px" color="gray.500">
-                          {new Date(b.createdAt).toLocaleDateString(
-                            lang === "id" ? "id-ID" : "en-US"
-                          )}
-                        </Text>
+                        <Flex align="center" gap={2}>
+                          <Text fontSize="11px" color="gray.500">
+                            {new Date(b.createdAt).toLocaleDateString(
+                              lang === "id" ? "id-ID" : "en-US"
+                            )}
+                          </Text>
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            borderColor="var(--circle-border)"
+                            color="var(--circle-text)"
+                            isLoading={unbanEmailMutation.isPending}
+                            onClick={() => unbanEmailMutation.mutate(b.id)}
+                          >
+                            {t("unbanEmailBtn")}
+                          </Button>
+                        </Flex>
                       </Flex>
                     ))}
                   </Flex>

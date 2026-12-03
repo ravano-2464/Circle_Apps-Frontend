@@ -156,3 +156,11 @@ export const updateUserRole = async (id: number, role: "USER" | "ADMIN") => {
     data: IAdminUser;
   }>(`admin/users/${id}/role`, { role }, { headers: getAuthHeaders() });
 };
+
+export const unbanEmail = async (id: number) => {
+  return await API.delete<{
+    status: boolean;
+    message: string;
+    data: IBannedEmail;
+  }>(`admin/banned-emails/${id}`, { headers: getAuthHeaders() });
+};

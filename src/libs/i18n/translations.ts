@@ -238,6 +238,8 @@ export const translations = {
     promoteToAdminBtn: "Make Admin",
     demoteToUserBtn: "Revoke Admin",
     toastUserRoleUpdated: "User role updated",
+    unbanEmailBtn: "Unban Email",
+    toastEmailUnbanned: "Email unbanned",
   },
   id: {
     // Sidebar & Navigation
@@ -476,6 +478,8 @@ export const translations = {
     promoteToAdminBtn: "Jadikan Admin",
     demoteToUserBtn: "Jadikan User",
     toastUserRoleUpdated: "Role pengguna berhasil diperbarui",
+    unbanEmailBtn: "Cabut Ban Email",
+    toastEmailUnbanned: "Ban email berhasil dicabut",
   },
 } as const;
 
