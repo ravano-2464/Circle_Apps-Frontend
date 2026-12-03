@@ -34,7 +34,7 @@ This is the frontend client for **Circle App**, a responsive, real-time thread-b
 
 - 🏠 **Infinite Scroll Feed, Polls & Link Previews**
   - Tabbed Home feed (`For You` vs `Following`) powered by **TanStack React Query** `useInfiniteQuery` and `IntersectionObserver`.
-  - Publish, **Edit** (`• Edited`), **Delete**, **Pin**, **Repost / Quote Thread**, and **Poll / Voting** (`2–4` options, `1h–7d` duration) with live percentage bars.
+  - Publish (with unlimited multi-image & video attachments, per-item preview removal, and auto-resetting polls), **Edit** (`• Edited`), **Delete**, **Pin**, **Repost / Quote Thread**, and **Poll / Voting** (`2–4` options, `1h–7d` duration) with live percentage bars.
   - **Open Graph Link Preview** cards automatically fetched for URLs in threads, plus clickable **`#hashtags`**, **`@mentions`**, and **Trending Topics**.
   - **Optimistic Updates** for **Like**, **Bookmark**, **Repost**, and **Follow** with automatic rollback on failure.
 
@@ -46,7 +46,7 @@ This is the frontend client for **Circle App**, a responsive, real-time thread-b
   - 1-on-1 Direct Messaging (`/messages`, `/messages/:userId`) with **Typing Indicator** (`typing` / `stop_typing`), **Read Receipts** (`readAt` checkmarks), and **Online / Last Seen** presence badges (`user_status`).
 
 - 🛡️ **Admin Panel, Moderation, Resilience, PWA & i18n**
-  - **Admin Panel** (`/admin`, `ADMIN` role): manage **Word Filter** (`BlockedWord`), moderate **Reported Threads** (view, dismiss, or delete thread), and manage **Users** (suspend `1d–5y`, unsuspend, permanent ban with email blocking, and promote/demote `USER` ↔ `ADMIN`).
+  - **Admin Panel** (`/admin`, `ADMIN` role): manage **Word Filter** (`BlockedWord`), moderate **Reported Threads** (view, dismiss, or delete thread), and manage **Users** (suspend `1d–5y`, unsuspend, permanent ban with email blocking, unban email, and promote/demote `USER` ↔ `ADMIN`).
   - **Block / Mute User** and **Report Thread** (`Modal_ReportThread`) from thread cards and user profiles.
   - **Floating Mobile Navigation** (`Component_SidebarMobile`): sticky mobile topbar with left drawer overlay, unread badges, Settings, and Admin links.
   - **React Error Boundary** (`Component_ErrorBoundary`) with themed fallback UI, reload, and route-reset support.
