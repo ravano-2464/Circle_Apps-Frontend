@@ -142,6 +142,9 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
         content: "",
         image: null,
       });
+      setShowPoll(false);
+      setPollOptions(["", ""]);
+      setPollDurationHours(24);
     } catch (error) {
       const raw =
         typeof error === "string"
@@ -170,6 +173,15 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
     setFormInput({
       ...formInput,
       image: null,
+    });
+  };
+
+  const removeMediaAt = (index: number) => {
+    if (!formInput.image) return;
+    const nextFiles = Array.from(formInput.image).filter((_, i) => i !== index);
+    setFormInput({
+      ...formInput,
+      image: nextFiles.length > 0 ? (nextFiles as unknown as FileList) : null,
     });
   };
 
@@ -341,28 +353,41 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
           </Flex>
           {mediaPreviews.length > 0 && (
             <Flex gap={2} flexWrap="wrap" mb={2}>
-              {mediaPreviews.map((m, idx) =>
-                m.isVideo ? (
-                  <Box
-                    key={idx}
-                    as="video"
-                    src={m.url}
-                    controls
-                    maxH="180px"
-                    borderRadius="8px"
-                    bg="black"
+              {mediaPreviews.map((m, idx) => (
+                <Box key={idx} position="relative" display="inline-block">
+                  {m.isVideo ? (
+                    <Box
+                      as="video"
+                      src={m.url}
+                      controls
+                      maxH="180px"
+                      borderRadius="8px"
+                      bg="black"
+                    />
+                  ) : (
+                    <Image
+                      src={m.url}
+                      alt={m.name}
+                      maxH="140px"
+                      borderRadius="8px"
+                      objectFit="cover"
+                    />
+                  )}
+                  <IconButton
+                    aria-label={`Remove ${m.name}`}
+                    icon={<FiX size={12} />}
+                    size="xs"
+                    borderRadius="full"
+                    position="absolute"
+                    top={1}
+                    right={1}
+                    bg="blackAlpha.700"
+                    color="white"
+                    _hover={{ bg: "red.500" }}
+                    onClick={() => removeMediaAt(idx)}
                   />
-                ) : (
-                  <Image
-                    key={idx}
-                    src={m.url}
-                    alt={m.name}
-                    maxH="140px"
-                    borderRadius="8px"
-                    objectFit="cover"
-                  />
-                )
-              )}
+                </Box>
+              ))}
             </Flex>
           )}
           {!threadId && showPoll && (
