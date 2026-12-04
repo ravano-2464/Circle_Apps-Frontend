@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Avatar,
   Box,
@@ -9,6 +9,7 @@ import {
   Heading,
   Input,
   Spinner,
+  Switch,
   Tab,
   TabList,
   TabPanel,
@@ -29,6 +30,11 @@ import {
 } from "@/libs/api/call/moderation";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 import { translateBackendMessage } from "@/libs/i18n/translateToast";
+import {
+  getPushSubscriptionStatus,
+  subscribeToPush,
+  unsubscribeFromPush,
+} from "@/libs/pushNotifications";
 
 const Page_Settings: React.FC = () => {
   const { t, lang } = useLanguage();
@@ -38,6 +44,44 @@ const Page_Settings: React.FC = () => {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [pushSupported, setPushSupported] = useState(true);
+  const [pushPermission, setPushPermission] = useState<string>("default");
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushLoading, setPushLoading] = useState(false);
+
+  useEffect(() => {
+    getPushSubscriptionStatus()
+      .then((status) => {
+        setPushSupported(status.supported);
+        setPushPermission(status.permission);
+        setPushEnabled(status.subscribed);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleTogglePush = async (checked: boolean) => {
+    setPushLoading(true);
+    try {
+      if (checked) {
+        await subscribeToPush();
+        setPushEnabled(true);
+        setPushPermission("granted");
+        toast.success(t("toastPushEnabled"));
+      } else {
+        await unsubscribeFromPush();
+        setPushEnabled(false);
+        toast.success(t("toastPushDisabled"));
+      }
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "";
+      if (msg.toLowerCase().includes("denied")) {
+        setPushPermission("denied");
+      }
+      toast.error(t("toastPushFailed"));
+    } finally {
+      setPushLoading(false);
+    }
+  };
 
   const { data: blockedList = [], isLoading: loadingBlocked } = useQuery({
     queryKey: ["blocked-users"],
@@ -166,6 +210,37 @@ const Page_Settings: React.FC = () => {
       </Box>
 
       <Box p={4}>
+        <Flex
+          mb={5}
+          p={3.5}
+          borderRadius="12px"
+          bg="var(--circle-card)"
+          border="1px solid var(--circle-border)"
+          justify="space-between"
+          align="center"
+          gap={3}
+        >
+          <Box>
+            <Text fontSize="sm" fontWeight="bold" color="var(--circle-text)">
+              {t("pushNotificationsTitle")}
+            </Text>
+            <Text fontSize="xs" color="gray.400" mt={0.5}>
+              {!pushSupported
+                ? t("pushNotSupported")
+                : pushPermission === "denied"
+                ? t("pushBlockedNotice")
+                : t("pushNotificationsDesc")}
+            </Text>
+          </Box>
+          <Switch
+            colorScheme="green"
+            isChecked={pushEnabled}
+            isDisabled={!pushSupported || pushPermission === "denied" || pushLoading}
+            onChange={(e) => handleTogglePush(e.target.checked)}
+            aria-label={t("pushNotificationsTitle")}
+          />
+        </Flex>
+
         <Tabs variant="unstyled">
           <TabList
             borderBottom="1px solid var(--circle-border)"
