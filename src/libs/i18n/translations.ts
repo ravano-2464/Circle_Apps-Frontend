@@ -250,6 +250,11 @@ export const translations = {
     pageInfo: "Page",
     uploadingMedia: "Uploading media...",
     processingMedia: "Processing on server...",
+    attachMedia: "Attach image or video",
+    deleteMessageBtn: "Unsend message",
+    toastMessageDeleted: "Message deleted",
+    toastDeleteMessageFailed: "Failed to delete message",
+    mediaAttachmentLabel: "[Media]",
     toastEmailUnbanned: "Email unbanned",
   },
   id: {
@@ -501,6 +506,11 @@ export const translations = {
     pageInfo: "Halaman",
     uploadingMedia: "Mengunggah media...",
     processingMedia: "Memproses di server...",
+    attachMedia: "Lampirkan gambar atau video",
+    deleteMessageBtn: "Hapus pesan",
+    toastMessageDeleted: "Pesan dihapus",
+    toastDeleteMessageFailed: "Gagal menghapus pesan",
+    mediaAttachmentLabel: "[Media]",
     toastEmailUnbanned: "Ban email berhasil dicabut",
   },
 } as const;

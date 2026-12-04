@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Avatar,
   AvatarBadge,
@@ -6,7 +6,10 @@ import {
   Button,
   Flex,
   Heading,
+  IconButton,
+  Image,
   Input,
+  Progress,
   Spinner,
   Text,
   useBreakpointValue,
@@ -17,14 +20,19 @@ import { io, Socket } from "socket.io-client";
 import { format, formatDistanceToNow, isToday, isYesterday } from "date-fns";
 import { enUS, id as idLocale } from "date-fns/locale";
 import { IoCheckmark, IoCheckmarkDone, IoSend } from "react-icons/io5";
+import { RiImageAddLine } from "react-icons/ri";
+import { FiX } from "react-icons/fi";
+import { FaRegTrashAlt } from "react-icons/fa";
 import { toast } from "react-toastify";
 import {
+  deleteDirectMessage,
   getConversations,
   getMessagesWithUser,
   IConversationSummary,
   IDirectMessage,
   sendDirectMessage,
 } from "@/libs/api/call/message";
+import { isVideoUrl } from "@/libs/media";
 import { searchUsers } from "@/libs/api/call/user";
 import { RootState, useAppSelector } from "@/store";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
@@ -62,7 +70,11 @@ const Page_Messages: React.FC = () => {
     paramUserId ? Number(paramUserId) : null
   );
   const [messageText, setMessageText] = useState("");
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [userSearch, setUserSearch] = useState("");
   const [searchResults, setSearchResults] = useState<IUser[]>([]);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -76,6 +88,21 @@ const Page_Messages: React.FC = () => {
   const lastTypingEmitRef = useRef<number>(0);
 
   const isMobile = useBreakpointValue({ base: true, md: false });
+
+  const mediaPreview = useMemo(() => {
+    if (!mediaFile) return null;
+    return {
+      url: URL.createObjectURL(mediaFile),
+      isVideo: mediaFile.type.startsWith("video/"),
+      name: mediaFile.name,
+    };
+  }, [mediaFile]);
+
+  useEffect(() => {
+    return () => {
+      if (mediaPreview) URL.revokeObjectURL(mediaPreview.url);
+    };
+  }, [mediaPreview]);
 
   useEffect(() => {
     if (paramUserId) {
@@ -171,6 +198,31 @@ const Page_Messages: React.FC = () => {
     );
 
     socket.on(
+      "message_deleted",
+      (payload: { messageId: number; senderId: number; receiverId: number }) => {
+        queryClient.invalidateQueries({ queryKey: ["conversations"] });
+        if (
+          selectedUserId &&
+          (payload.senderId === selectedUserId ||
+            payload.receiverId === selectedUserId)
+        ) {
+          queryClient.setQueryData<{
+            status: boolean;
+            message: string;
+            partner: IConversationSummary["partner"] | null;
+            data: IDirectMessage[];
+          }>(["messages", selectedUserId], (old) => {
+            if (!old?.data) return old;
+            return {
+              ...old,
+              data: old.data.filter((m) => m.id !== payload.messageId),
+            };
+          });
+        }
+      }
+    );
+
+    socket.on(
       "user_status",
       (payload: {
         userId: number;
@@ -235,16 +287,25 @@ const Page_Messages: React.FC = () => {
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedUserId || !messageText.trim() || sending) return;
+    if (!selectedUserId || (!messageText.trim() && !mediaFile) || sending) return;
 
     if (stopTypingEmitTimeoutRef.current) {
       clearTimeout(stopTypingEmitTimeoutRef.current);
     }
     socketRef.current?.emit("stop_typing", { receiverId: selectedUserId });
     setSending(true);
+    if (mediaFile) {
+      setUploadProgress(0);
+    }
     try {
-      await sendDirectMessage(selectedUserId, messageText.trim());
+      await sendDirectMessage(
+        selectedUserId,
+        messageText.trim(),
+        mediaFile,
+        mediaFile ? (pct) => setUploadProgress(pct) : undefined
+      );
       setMessageText("");
+      setMediaFile(null);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["messages", selectedUserId] }),
         queryClient.invalidateQueries({ queryKey: ["conversations"] }),
@@ -254,6 +315,34 @@ const Page_Messages: React.FC = () => {
       toast.error(translateBackendMessage(raw, lang, t("toastSendMessageFailed")));
     } finally {
       setSending(false);
+      setUploadProgress(null);
+    }
+  };
+
+  const handleDeleteMessage = async (messageId: number) => {
+    if (!selectedUserId) return;
+    setDeletingId(messageId);
+    try {
+      await deleteDirectMessage(messageId);
+      queryClient.setQueryData<{
+        status: boolean;
+        message: string;
+        partner: IConversationSummary["partner"] | null;
+        data: IDirectMessage[];
+      }>(["messages", selectedUserId], (old) => {
+        if (!old?.data) return old;
+        return {
+          ...old,
+          data: old.data.filter((m) => m.id !== messageId),
+        };
+      });
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      toast.success(t("toastMessageDeleted"));
+    } catch (error) {
+      const raw = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(translateBackendMessage(raw, lang, t("toastDeleteMessageFailed")));
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -402,7 +491,10 @@ const Page_Messages: React.FC = () => {
                     </Flex>
                     <Text fontSize="xs" color="gray.400" isTruncated>
                       {conv.lastMessage.senderId === myId ? t("youPrefix") : ""}
-                      {conv.lastMessage.content}
+                      {conv.lastMessage.content ||
+                        (conv.lastMessage.mediaUrl
+                          ? t("mediaAttachmentLabel")
+                          : "")}
                     </Text>
                   </Box>
                 </Flex>
@@ -533,7 +625,33 @@ const Page_Messages: React.FC = () => {
                             bg={isMine ? "#04a51e" : "var(--circle-card)"}
                             color="var(--circle-text)"
                           >
-                            <Text fontSize="sm">{msg.content}</Text>
+                            {msg.mediaUrl && (
+                              <Box mb={msg.content ? 1.5 : 0}>
+                                {isVideoUrl(msg.mediaUrl) ? (
+                                  <Box
+                                    as="video"
+                                    src={msg.mediaUrl}
+                                    controls
+                                    playsInline
+                                    preload="metadata"
+                                    maxH="240px"
+                                    borderRadius="10px"
+                                    bg="black"
+                                  />
+                                ) : (
+                                  <Image
+                                    src={msg.mediaUrl}
+                                    alt="attachment"
+                                    maxH="240px"
+                                    borderRadius="10px"
+                                    objectFit="cover"
+                                  />
+                                )}
+                              </Box>
+                            )}
+                            {msg.content && (
+                              <Text fontSize="sm">{msg.content}</Text>
+                            )}
                             <Flex align="center" justify="flex-end" gap={1} mt={0.5}>
                               <Text
                                 fontSize="10px"
@@ -544,6 +662,22 @@ const Page_Messages: React.FC = () => {
                                   locale: lang === "id" ? idLocale : enUS,
                                 })}
                               </Text>
+                              {isMine && (
+                                <IconButton
+                                  aria-label={t("deleteMessageBtn")}
+                                  title={t("deleteMessageBtn")}
+                                  icon={<FaRegTrashAlt size={11} />}
+                                  size="xs"
+                                  variant="ghost"
+                                  minW="auto"
+                                  h="auto"
+                                  p={0.5}
+                                  color="whiteAlpha.800"
+                                  _hover={{ color: "red.200", bg: "transparent" }}
+                                  isLoading={deletingId === msg.id}
+                                  onClick={() => handleDeleteMessage(msg.id)}
+                                />
+                              )}
                               {isMine && (
                                 <Flex
                                   align="center"
@@ -593,6 +727,80 @@ const Page_Messages: React.FC = () => {
                   <div ref={messagesEndRef} />
                 </Flex>
 
+                {/* Attachment Preview & Upload Progress */}
+                {(mediaPreview || uploadProgress !== null) && (
+                  <Box
+                    px={3}
+                    pt={2}
+                    pb={1}
+                    borderTop="1px solid var(--circle-border)"
+                    bg="var(--circle-bg)"
+                  >
+                    {uploadProgress !== null && (
+                      <Box mb={2}>
+                        <Flex
+                          justify="space-between"
+                          fontSize="xs"
+                          color="gray.400"
+                          mb={1}
+                        >
+                          <Text>
+                            {uploadProgress >= 100
+                              ? t("processingMedia")
+                              : t("uploadingMedia")}
+                          </Text>
+                          <Text fontWeight="bold" color="#04a51e">
+                            {uploadProgress}%
+                          </Text>
+                        </Flex>
+                        <Progress
+                          value={uploadProgress}
+                          size="xs"
+                          colorScheme="green"
+                          borderRadius="full"
+                          hasStripe
+                          isAnimated
+                        />
+                      </Box>
+                    )}
+                    {mediaPreview && (
+                      <Box position="relative" display="inline-block">
+                        {mediaPreview.isVideo ? (
+                          <Box
+                            as="video"
+                            src={mediaPreview.url}
+                            controls
+                            maxH="140px"
+                            borderRadius="8px"
+                            bg="black"
+                          />
+                        ) : (
+                          <Image
+                            src={mediaPreview.url}
+                            alt={mediaPreview.name}
+                            maxH="120px"
+                            borderRadius="8px"
+                            objectFit="cover"
+                          />
+                        )}
+                        <IconButton
+                          aria-label="Remove attachment"
+                          icon={<FiX size={12} />}
+                          size="xs"
+                          borderRadius="full"
+                          position="absolute"
+                          top={1}
+                          right={1}
+                          bg="blackAlpha.700"
+                          color="white"
+                          _hover={{ bg: "red.500" }}
+                          onClick={() => setMediaFile(null)}
+                        />
+                      </Box>
+                    )}
+                  </Box>
+                )}
+
                 {/* Message Input */}
                 <form onSubmit={handleSend}>
                   <Flex
@@ -601,6 +809,26 @@ const Page_Messages: React.FC = () => {
                     borderTop="1px solid var(--circle-border)"
                     bg="var(--circle-bg)"
                   >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*,video/*"
+                      style={{ display: "none" }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] || null;
+                        setMediaFile(file);
+                        e.target.value = "";
+                      }}
+                    />
+                    <IconButton
+                      aria-label={t("attachMedia")}
+                      title={t("attachMedia")}
+                      icon={<RiImageAddLine size={20} />}
+                      variant="ghost"
+                      color="#04a51e"
+                      borderRadius="full"
+                      onClick={() => fileInputRef.current?.click()}
+                    />
                     <Input
                       placeholder={t("writeMessage")}
                       bg="var(--circle-input)"
@@ -643,7 +871,7 @@ const Page_Messages: React.FC = () => {
                       px={5}
                       _hover={{ bg: "#05c424" }}
                       isLoading={sending}
-                      isDisabled={!messageText.trim()}
+                      isDisabled={!messageText.trim() && !mediaFile}
                     >
                       <IoSend />
                     </Button>

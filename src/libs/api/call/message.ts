@@ -3,6 +3,7 @@ import { API } from "..";
 export interface IDirectMessage {
   id: number;
   content: string;
+  mediaUrl?: string | null;
   senderId: number;
   receiverId: number;
   isRead: boolean;
@@ -30,6 +31,7 @@ export interface IConversationSummary {
   lastMessage: {
     id: number;
     content: string;
+    mediaUrl?: string | null;
     senderId: number;
     createdAt: string;
   };
@@ -64,8 +66,33 @@ export const getMessagesWithUser = async (partnerId: number) => {
 
 export const sendDirectMessage = async (
   receiverId: number,
-  content: string
+  content: string,
+  mediaFile?: File | null,
+  onUploadProgress?: (percent: number) => void
 ) => {
+  if (mediaFile) {
+    const formData = new FormData();
+    formData.append("receiverId", String(receiverId));
+    formData.append("content", content);
+    formData.append("media", mediaFile);
+
+    return await API.post("messages", formData, {
+      headers: {
+        ...getAuthHeaders(),
+        "Content-Type": "multipart/form-data",
+      },
+      onUploadProgress: (progressEvent) => {
+        if (!onUploadProgress) return;
+        const total = progressEvent.total ?? 0;
+        if (total > 0) {
+          onUploadProgress(
+            Math.min(100, Math.round((progressEvent.loaded * 100) / total))
+          );
+        }
+      },
+    });
+  }
+
   return await API.post(
     "messages",
     { receiverId, content },
@@ -73,4 +100,10 @@ export const sendDirectMessage = async (
       headers: getAuthHeaders(),
     }
   );
+};
+
+export const deleteDirectMessage = async (messageId: number) => {
+  return await API.delete(`messages/${messageId}`, {
+    headers: getAuthHeaders(),
+  });
 };

@@ -48,6 +48,15 @@ export const translateBackendMessage = (
   if (lower.includes("cannot change your own role")) {
     return "Kamu tidak dapat mengubah role akun sendiri";
   }
+  if (lower.includes("only delete your own messages")) {
+    return "Kamu hanya dapat menghapus pesan milikmu sendiri";
+  }
+  if (lower.includes("message not found")) {
+    return "Pesan tidak ditemukan";
+  }
+  if (lower.includes("message content or media is required")) {
+    return "Pesan atau media wajib diisi";
+  }
   if (lower.includes("banned email not found")) {
     return "Email terban tidak ditemukan";
   }
