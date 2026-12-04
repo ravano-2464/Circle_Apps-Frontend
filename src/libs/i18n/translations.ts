@@ -255,6 +255,9 @@ export const translations = {
     toastMessageDeleted: "Message deleted",
     toastDeleteMessageFailed: "Failed to delete message",
     mediaAttachmentLabel: "[Media]",
+    videosTab: "Videos",
+    searchVideosPlaceholder: "Filter video threads by keyword or #hashtag...",
+    noVideoThreads: "No video threads yet.",
     toastEmailUnbanned: "Email unbanned",
   },
   id: {
@@ -511,6 +514,9 @@ export const translations = {
     toastMessageDeleted: "Pesan dihapus",
     toastDeleteMessageFailed: "Gagal menghapus pesan",
     mediaAttachmentLabel: "[Media]",
+    videosTab: "Video",
+    searchVideosPlaceholder: "Filter thread video dengan kata kunci atau #hashtag...",
+    noVideoThreads: "Belum ada thread dengan video.",
     toastEmailUnbanned: "Ban email berhasil dicabut",
   },
 } as const;

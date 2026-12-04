@@ -24,7 +24,7 @@ import nav from "../../src/css/home.module.css";
 import { useAppSelector } from "@/store";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 
-type SearchTab = "users" | "threads" | "media";
+type SearchTab = "users" | "threads" | "media" | "videos";
 
 const Page_Search = () => {
   const [query, setQuery] = useState("");
@@ -93,13 +93,21 @@ const Page_Search = () => {
     setThreads([]);
     setSearchStatus("");
     try {
-      const response = await searchThreads(trimmed, tab === "media");
+      const response = await searchThreads(
+        trimmed,
+        tab === "media",
+        tab === "videos"
+      );
       if (isCancelled?.()) return;
       const foundThreads: IThread[] = response.data?.data ?? [];
       setThreads(foundThreads);
       setSearchStatus(
         foundThreads.length === 0
-          ? tab === "media"
+          ? tab === "videos"
+            ? trimmed
+              ? `Thread video dengan kata kunci "${trimmed}" tidak ditemukan.`
+              : t("noVideoThreads")
+            : tab === "media"
             ? trimmed
               ? `Thread media dengan kata kunci "${trimmed}" tidak ditemukan.`
               : "Belum ada thread dengan media."
@@ -115,7 +123,7 @@ const Page_Search = () => {
     } finally {
       if (!isCancelled?.()) setLoading(false);
     }
-  }, [loginUser]);
+  }, [loginUser, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -154,6 +162,8 @@ const Page_Search = () => {
                     ? t("searchUsersPlaceholder")
                     : activeTab === "threads"
                     ? t("searchThreadsPlaceholder")
+                    : activeTab === "videos"
+                    ? t("searchVideosPlaceholder")
                     : t("searchMediaPlaceholder")
                 }
                 color={"var(--circle-text)"}
@@ -169,10 +179,24 @@ const Page_Search = () => {
           </Box>
 
           <Tabs
-            index={activeTab === "users" ? 0 : activeTab === "threads" ? 1 : 2}
+            index={
+              activeTab === "users"
+                ? 0
+                : activeTab === "threads"
+                ? 1
+                : activeTab === "media"
+                ? 2
+                : 3
+            }
             onChange={(index) =>
               setActiveTab(
-                index === 0 ? "users" : index === 1 ? "threads" : "media"
+                index === 0
+                  ? "users"
+                  : index === 1
+                  ? "threads"
+                  : index === 2
+                  ? "media"
+                  : "videos"
               )
             }
             variant="unstyled"
@@ -181,7 +205,7 @@ const Page_Search = () => {
           >
             <TabList borderBottom="1px solid var(--circle-border)" mb={0}>
               <Tab
-                width="33.33%"
+                width="25%"
                 fontWeight="bold"
                 fontSize="14px"
                 py={3}
@@ -194,7 +218,7 @@ const Page_Search = () => {
                 {t("users")}
               </Tab>
               <Tab
-                width="33.33%"
+                width="25%"
                 fontWeight="bold"
                 fontSize="14px"
                 py={3}
@@ -207,7 +231,7 @@ const Page_Search = () => {
                 {t("threads")}
               </Tab>
               <Tab
-                width="33.33%"
+                width="25%"
                 fontWeight="bold"
                 fontSize="14px"
                 py={3}
@@ -218,6 +242,20 @@ const Page_Search = () => {
                 }}
               >
                 {t("media")}
+              </Tab>
+              <Tab
+                width="25%"
+                fontWeight="bold"
+                fontSize="14px"
+                py={3}
+                color="gray.400"
+                borderBottom="3px solid transparent"
+                _selected={{
+                  color: "var(--circle-text)",
+                  borderBottom: "3px solid #04a51e",
+                }}
+              >
+                {t("videosTab")}
               </Tab>
             </TabList>
           </Tabs>
