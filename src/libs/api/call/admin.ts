@@ -93,6 +93,7 @@ export interface IAdminUser {
   email: string;
   role: "USER" | "ADMIN";
   suspendedUntil: string | null;
+  suspendReason?: string | null;
   profile?: {
     avatar?: string | null;
   } | null;
@@ -105,21 +106,52 @@ export interface IBannedEmail {
   createdAt: string;
 }
 
-export const getAdminUsers = async (search?: string) => {
-  const query = search?.trim() ? `?search=${encodeURIComponent(search.trim())}` : "";
+export type AdminUserStatusFilter = "all" | "active" | "suspended" | "admin";
+
+export interface IAdminUsersResponse {
+  items: IAdminUser[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export const getAdminUsers = async (params?: {
+  search?: string;
+  status?: AdminUserStatusFilter;
+  page?: number;
+  limit?: number;
+}) => {
+  const query = new URLSearchParams();
+  if (params?.search?.trim()) query.set("search", params.search.trim());
+  if (params?.status && params.status !== "all") query.set("status", params.status);
+  if (params?.page) query.set("page", String(params.page));
+  if (params?.limit) query.set("limit", String(params.limit));
+  const qs = query.toString();
+
   return await API.get<{
     status: boolean;
     message: string;
-    data: IAdminUser[];
-  }>(`admin/users${query}`, { headers: getAuthHeaders() });
+    data: IAdminUsersResponse;
+  }>(`admin/users${qs ? `?${qs}` : ""}`, { headers: getAuthHeaders() });
 };
 
-export const suspendUserAccount = async (id: number, days: number) => {
+export const suspendUserAccount = async (
+  id: number,
+  days: number,
+  reason?: string
+) => {
   return await API.patch<{
     status: boolean;
     message: string;
     data: IAdminUser;
-  }>(`admin/users/${id}/suspend`, { days }, { headers: getAuthHeaders() });
+  }>(
+    `admin/users/${id}/suspend`,
+    { days, reason: reason?.trim() || undefined },
+    { headers: getAuthHeaders() }
+  );
 };
 
 export const unsuspendUserAccount = async (id: number) => {

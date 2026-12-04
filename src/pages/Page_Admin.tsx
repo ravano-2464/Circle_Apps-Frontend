@@ -31,6 +31,7 @@ import { FaRegTrashAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
+  AdminUserStatusFilter,
   IAdminUser,
   addBlockedWord,
   banUserPermanently,
@@ -63,7 +64,10 @@ const Page_Admin: React.FC = () => {
 
   const [newWord, setNewWord] = useState("");
   const [userSearch, setUserSearch] = useState("");
+  const [userStatusFilter, setUserStatusFilter] = useState<AdminUserStatusFilter>("all");
+  const [userPage, setUserPage] = useState(1);
   const [suspendDaysMap, setSuspendDaysMap] = useState<Record<number, number>>({});
+  const [suspendReasonMap, setSuspendReasonMap] = useState<Record<number, string>>({});
   const [banTarget, setBanTarget] = useState<IAdminUser | null>(null);
   const [banReason, setBanReason] = useState("");
 
@@ -76,14 +80,26 @@ const Page_Admin: React.FC = () => {
     enabled: isAdmin,
   });
 
-  const { data: users = [], isLoading: loadingUsers } = useQuery({
-    queryKey: ["admin-users", userSearch],
+  const { data: usersData, isLoading: loadingUsers } = useQuery({
+    queryKey: ["admin-users", userSearch, userStatusFilter, userPage],
     queryFn: async () => {
-      const res = await getAdminUsers(userSearch);
-      return res.data?.data ?? [];
+      const res = await getAdminUsers({
+        search: userSearch,
+        status: userStatusFilter,
+        page: userPage,
+        limit: 10,
+      });
+      return res.data?.data;
     },
     enabled: isAdmin,
   });
+  const users = usersData?.items ?? [];
+  const usersPagination = usersData?.pagination ?? {
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+  };
 
   const { data: bannedEmails = [], isLoading: loadingBannedEmails } = useQuery({
     queryKey: ["admin-banned-emails"],
@@ -156,10 +172,18 @@ const Page_Admin: React.FC = () => {
   });
 
   const suspendMutation = useMutation({
-    mutationFn: ({ id, days }: { id: number; days: number }) =>
-      suspendUserAccount(id, days),
-    onSuccess: () => {
+    mutationFn: ({
+      id,
+      days,
+      reason,
+    }: {
+      id: number;
+      days: number;
+      reason?: string;
+    }) => suspendUserAccount(id, days, reason),
+    onSuccess: (_res, vars) => {
       toast.success(t("toastUserSuspended"));
+      setSuspendReasonMap((prev) => ({ ...prev, [vars.id]: "" }));
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
     onError: (error: unknown) => {
@@ -309,7 +333,7 @@ const Page_Admin: React.FC = () => {
                 borderBottom: "2px solid #04a51e",
               }}
             >
-              {t("usersTab")} ({users.length})
+              {t("usersTab")} ({usersPagination.total})
             </Tab>
           </TabList>
 
@@ -481,14 +505,48 @@ const Page_Admin: React.FC = () => {
             {/* User Moderation (Suspend & Ban) */}
             <TabPanel p={0}>
               <Input
-                mb={4}
+                mb={3}
                 placeholder={t("adminSearchUsersPlaceholder")}
                 bg="var(--circle-input)"
                 border="none"
                 color="var(--circle-text)"
                 value={userSearch}
-                onChange={(e) => setUserSearch(e.target.value)}
+                onChange={(e) => {
+                  setUserSearch(e.target.value);
+                  setUserPage(1);
+                }}
               />
+
+              <Flex gap={2} mb={4} flexWrap="wrap">
+                {(
+                  [
+                    { key: "all", label: t("filterAll") },
+                    { key: "active", label: t("filterActive") },
+                    { key: "suspended", label: t("filterSuspended") },
+                    { key: "admin", label: t("filterAdmin") },
+                  ] as { key: AdminUserStatusFilter; label: string }[]
+                ).map((item) => {
+                  const active = userStatusFilter === item.key;
+                  return (
+                    <Button
+                      key={item.key}
+                      size="xs"
+                      borderRadius="full"
+                      bg={active ? "#04a51e" : "var(--circle-card)"}
+                      color={active ? "white" : "var(--circle-text)"}
+                      border="1px solid"
+                      borderColor={active ? "#04a51e" : "var(--circle-border)"}
+                      _hover={{ opacity: 0.9 }}
+                      onClick={() => {
+                        setUserStatusFilter(item.key);
+                        setUserPage(1);
+                      }}
+                    >
+                      {item.label}
+                    </Button>
+                  );
+                })}
+              </Flex>
 
               {loadingUsers ? (
                 <Flex justify="center" py={8}>
@@ -551,6 +609,11 @@ const Page_Admin: React.FC = () => {
                             <Text fontSize="xs" color="gray.400" mt={0.5}>
                               {u.email}
                             </Text>
+                            {isSuspended && u.suspendReason && (
+                              <Text fontSize="11px" color="orange.300" mt={0.5}>
+                                {t("suspendReasonLabel")} {u.suspendReason}
+                              </Text>
+                            )}
                           </Box>
 
                           {u.role !== "ADMIN" && (
@@ -591,6 +654,22 @@ const Page_Admin: React.FC = () => {
                                 </option>
                               </Select>
 
+                              <Input
+                                size="xs"
+                                w="170px"
+                                bg="var(--circle-input)"
+                                borderColor="var(--circle-border)"
+                                color="var(--circle-text)"
+                                placeholder={t("suspendReasonPlaceholder")}
+                                value={suspendReasonMap[u.id] ?? ""}
+                                onChange={(e) =>
+                                  setSuspendReasonMap((prev) => ({
+                                    ...prev,
+                                    [u.id]: e.target.value,
+                                  }))
+                                }
+                              />
+
                               <Button
                                 size="xs"
                                 colorScheme="orange"
@@ -599,6 +678,7 @@ const Page_Admin: React.FC = () => {
                                   suspendMutation.mutate({
                                     id: u.id,
                                     days: selectedDays,
+                                    reason: suspendReasonMap[u.id],
                                   })
                                 }
                               >
@@ -658,6 +738,38 @@ const Page_Admin: React.FC = () => {
                       </Box>
                     );
                   })}
+                </Flex>
+              )}
+
+              {usersPagination.totalPages > 1 && (
+                <Flex justify="space-between" align="center" mt={4}>
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    borderColor="var(--circle-border)"
+                    color="var(--circle-text)"
+                    isDisabled={userPage <= 1}
+                    onClick={() => setUserPage((p) => Math.max(1, p - 1))}
+                  >
+                    {t("prevPage")}
+                  </Button>
+                  <Text fontSize="xs" color="gray.400">
+                    {t("pageInfo")} {usersPagination.page} / {usersPagination.totalPages}
+                  </Text>
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    borderColor="var(--circle-border)"
+                    color="var(--circle-text)"
+                    isDisabled={userPage >= usersPagination.totalPages}
+                    onClick={() =>
+                      setUserPage((p) =>
+                        Math.min(usersPagination.totalPages, p + 1)
+                      )
+                    }
+                  >
+                    {t("nextPage")}
+                  </Button>
                 </Flex>
               )}
 

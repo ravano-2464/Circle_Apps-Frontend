@@ -18,7 +18,7 @@ export const translateBackendMessage = (
   }
 
   const suspendedMatch = msg.match(
-    /Your account is suspended until\s+(.+)/i
+    /Your account is suspended until\s+([^\s(]+)(?:\s*\(Reason:\s*(.+)\))?/i
   );
   if (suspendedMatch) {
     const untilDate = new Date(suspendedMatch[1].trim());
@@ -29,7 +29,10 @@ export const translateBackendMessage = (
           month: "short",
           year: "numeric",
         });
-    return `Akun kamu ditangguhkan hingga ${formatted}`;
+    const reason = suspendedMatch[2]?.trim();
+    return reason
+      ? `Akun kamu ditangguhkan hingga ${formatted} (Alasan: ${reason})`
+      : `Akun kamu ditangguhkan hingga ${formatted}`;
   }
 
   const lower = msg.toLowerCase();
