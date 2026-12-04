@@ -20,6 +20,7 @@ export const createThread = async (body: {
   threadId?: number;
   pollOptions?: string[];
   pollDurationHours?: number;
+  onUploadProgress?: (percent: number) => void;
 }) => {
   const formData = new FormData();
 
@@ -46,6 +47,17 @@ export const createThread = async (body: {
     headers: {
       "Content-Type": "multipart/form-data",
       Authorization: `Bearer ${localStorage.getItem("token")}`,
+    },
+    onUploadProgress: (progressEvent) => {
+      if (!body.onUploadProgress) return;
+      const total = progressEvent.total ?? 0;
+      if (total > 0) {
+        const percent = Math.min(
+          100,
+          Math.round((progressEvent.loaded * 100) / total)
+        );
+        body.onUploadProgress(percent);
+      }
     },
   });
 };

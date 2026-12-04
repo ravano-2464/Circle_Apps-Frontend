@@ -14,6 +14,7 @@ import {
   IconButton,
   Image,
   Input,
+  Progress,
   Select,
   Text,
   useBreakpointValue,
@@ -53,6 +54,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
   const [showPoll, setShowPoll] = useState(false);
   const [pollOptions, setPollOptions] = useState<string[]>(["", ""]);
   const [pollDurationHours, setPollDurationHours] = useState<number>(24);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
   const { loading } = useAppSelector(
     (state: RootState) => state.thread
@@ -113,11 +115,19 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
         ? pollOptions.map((o) => o.trim()).filter(Boolean)
         : undefined;
 
+      const hasMedia = Boolean(formInput.image && formInput.image.length > 0);
+      if (hasMedia) {
+        setUploadProgress(0);
+      }
+
       await dispatch(
         createThreadAsync({
           ...formInput,
           ...(cleanedPollOptions && cleanedPollOptions.length >= 2
             ? { pollOptions: cleanedPollOptions, pollDurationHours }
+            : {}),
+          ...(hasMedia
+            ? { onUploadProgress: (pct) => setUploadProgress(pct) }
             : {}),
         })
       ).unwrap();
@@ -151,6 +161,8 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
           ? error
           : (error as { message?: string })?.message;
       toast.error(translateBackendMessage(raw, lang, t("toastThreadPostFailed")));
+    } finally {
+      setUploadProgress(null);
     }
   };
 
@@ -340,9 +352,10 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
                 width={"100%"}
                 color="white"
                 size={{ base: "sm", md: "md" }}
+                isDisabled={loading || uploadProgress !== null}
                 _hover={{ bg: "#028311" }}
               >
-                {loading ? (
+                {loading || uploadProgress !== null ? (
                   <HashLoader color={"#fff"} loading={loading} size={24} />
                 ) : (
                   "Post Now"
@@ -351,6 +364,28 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
             </FormControl>
           </Flex>
           </Flex>
+          {uploadProgress !== null && (
+            <Box mb={3}>
+              <Flex justify="space-between" fontSize="xs" color="gray.400" mb={1}>
+                <Text>
+                  {uploadProgress >= 100
+                    ? t("processingMedia")
+                    : t("uploadingMedia")}
+                </Text>
+                <Text fontWeight="bold" color="#04a51e">
+                  {uploadProgress}%
+                </Text>
+              </Flex>
+              <Progress
+                value={uploadProgress}
+                size="xs"
+                colorScheme="green"
+                borderRadius="full"
+                hasStripe
+                isAnimated
+              />
+            </Box>
+          )}
           {mediaPreviews.length > 0 && (
             <Flex gap={2} flexWrap="wrap" mb={2}>
               {mediaPreviews.map((m, idx) => (

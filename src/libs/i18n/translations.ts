@@ -239,6 +239,8 @@ export const translations = {
     demoteToUserBtn: "Revoke Admin",
     toastUserRoleUpdated: "User role updated",
     unbanEmailBtn: "Unban Email",
+    uploadingMedia: "Uploading media...",
+    processingMedia: "Processing on server...",
     toastEmailUnbanned: "Email unbanned",
   },
   id: {
@@ -479,6 +481,8 @@ export const translations = {
     demoteToUserBtn: "Jadikan User",
     toastUserRoleUpdated: "Role pengguna berhasil diperbarui",
     unbanEmailBtn: "Cabut Ban Email",
+    uploadingMedia: "Mengunggah media...",
+    processingMedia: "Memproses di server...",
     toastEmailUnbanned: "Ban email berhasil dicabut",
   },
 } as const;

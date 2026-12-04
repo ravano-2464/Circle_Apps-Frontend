@@ -16,6 +16,7 @@ export const createThreadAsync = createAsyncThunk(
       threadId?: number;
       pollOptions?: string[];
       pollDurationHours?: number;
+      onUploadProgress?: (percent: number) => void;
     },
     thunkAPI
   ) => {
