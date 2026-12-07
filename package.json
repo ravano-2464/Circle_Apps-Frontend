@@ -9,7 +9,8 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@chakra-ui/react": "^2.8.2",
@@ -32,6 +33,7 @@
     "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "@tanstack/eslint-plugin-query": "^5.28.6",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",

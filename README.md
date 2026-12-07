@@ -113,6 +113,7 @@ This is the frontend client for **Circle App**, a responsive, real-time thread-b
 | `npm run lint` | `eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0` | Run ESLint checks (0 errors, 0 warnings) |
 | `npm test` | `vitest run` | Run Vitest + React Testing Library unit/component tests |
 | `npm run test:watch` | `vitest` | Run tests in watch mode |
+| `npm run test:e2e` | `playwright test` | Run end-to-end browser tests in Chromium (`e2e/`) |
 | `npm run preview` | `vite preview` | Preview production build locally |
 
 ---
