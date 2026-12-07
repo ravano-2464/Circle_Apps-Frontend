@@ -34,7 +34,7 @@ This is the frontend client for **Circle App**, a responsive, real-time thread-b
 
 - 🏠 **Infinite Scroll Feed, Polls & Link Previews**
   - Tabbed Home feed (`For You` vs `Following`) powered by **TanStack React Query** `useInfiniteQuery` and `IntersectionObserver`.
-  - Publish (with unlimited multi-image & video attachments, per-item preview removal, and auto-resetting polls), **Edit** (`• Edited`), **Delete**, **Pin**, **Repost / Quote Thread**, and **Poll / Voting** (`2–4` options, `1h–7d` duration) with live percentage bars.
+  - Publish (with unlimited multi-image & video attachments, real-time **`0%–100%` upload progress bar**, per-item preview removal, and auto-resetting polls), **Edit** (`• Edited`), **Delete**, **Pin**, **Repost / Quote Thread**, and **Poll / Voting** (`2–4` options, `1h–7d` duration) with live percentage bars.
   - **Open Graph Link Preview** cards automatically fetched for URLs in threads, plus clickable **`#hashtags`**, **`@mentions`**, and **Trending Topics**.
   - **Optimistic Updates** for **Like**, **Bookmark**, **Repost**, and **Follow** with automatic rollback on failure.
 
@@ -43,10 +43,11 @@ This is the frontend client for **Circle App**, a responsive, real-time thread-b
 
 - 🔔 **Real-Time Notifications & 💬 Direct Messages (`Socket.io`)**
   - Instant notification updates (`new_notification`) and live **Followers/Following** sync (`follow_updated` + **`Follow Back`**).
-  - 1-on-1 Direct Messaging (`/messages`, `/messages/:userId`) with **Typing Indicator** (`typing` / `stop_typing`), **Read Receipts** (`readAt` checkmarks), and **Online / Last Seen** presence badges (`user_status`).
+  - 1-on-1 Direct Messaging (`/messages`, `/messages/:userId`) with **Image/Video attachments & upload progress**, **Message Unsend** (`message_deleted`), **Typing Indicator** (`typing` / `stop_typing`), **Read Receipts** (`readAt` checkmarks), and **Online / Last Seen** presence badges (`user_status`).
+  - **Web Push Notifications** via `public/sw.js` and **Settings** (`/settings`) toggle for background alerts on replies, likes, follows, reposts, and DMs.
 
 - 🛡️ **Admin Panel, Moderation, Resilience, PWA & i18n**
-  - **Admin Panel** (`/admin`, `ADMIN` role): manage **Word Filter** (`BlockedWord`), moderate **Reported Threads** (view, dismiss, or delete thread), and manage **Users** (suspend `1d–5y`, unsuspend, permanent ban with email blocking, unban email, and promote/demote `USER` ↔ `ADMIN`).
+  - **Admin Panel** (`/admin`, `ADMIN` role): manage **Word Filter** (`BlockedWord`), moderate **Reported Threads** (view, dismiss, or delete thread), and manage **Users** with **status filters** (`All / Active / Suspended / Admin`), **pagination**, suspend `1d–5y` with optional reason, unsuspend, permanent ban/unban email, and promote/demote `USER` ↔ `ADMIN`.
   - **Block / Mute User** and **Report Thread** (`Modal_ReportThread`) from thread cards and user profiles.
   - **Floating Mobile Navigation** (`Component_SidebarMobile`): sticky mobile topbar with left drawer overlay, unread badges, Settings, and Admin links.
   - **React Error Boundary** (`Component_ErrorBoundary`) with themed fallback UI, reload, and route-reset support.
@@ -126,14 +127,14 @@ This is the frontend client for **Circle App**, a responsive, real-time thread-b
 | `/detail/image/:threadId` | `Page_ImageDetail` | Protected | Detailed image modal view |
 | `/profile/:userId` | `Page_ProfileDetail` | Protected | Public user profile, Message, Follow & Block/Mute menu |
 | `/my-profile` | `Page_MyProfile` | Protected | Current user profile & editor |
-| `/search` | `Page_Search` | Protected | Search Users, Threads, and Media |
+| `/search` | `Page_Search` | Protected | Search Users, Threads, Media, and **Videos** |
 | `/follow` | `Page_Follow` | Protected | Followers & Following lists |
 | `/notifications` | `Page_Notifications` | Protected | Real-time notifications feed |
 | `/bookmarks` | `Page_Bookmarks` | Protected | Saved bookmarked threads |
 | `/hashtag/:tag` | `Page_Hashtag` | Protected | Threads filtered by `#hashtag` |
 | `/messages` | `Page_Messages` | Protected | Real-time DMs with Typing, Read Receipts & Online/Last Seen |
 | `/messages/:userId` | `Page_Messages` | Protected | Open DM directly with a specific user |
-| `/settings` | `Page_Settings` | Protected | Blocked Users, Muted Users & Change Password |
+| `/settings` | `Page_Settings` | Protected | Push Notifications toggle, Blocked/Muted Users & Change Password |
 | `/admin` | `Page_Admin` | Admin Only | Word Filter (`BlockedWord`), Reported Threads, and User Suspend/Ban/Role management |
 | `/login` | `Page_Login` | Guest | User login |
 | `/register` | `Page_Register` | Guest | New account registration |
