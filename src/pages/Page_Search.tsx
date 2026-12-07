@@ -52,7 +52,7 @@ const Page_Search = () => {
     if (tab === "users") {
       if (!trimmed) {
         setUsers([]);
-        setSearchStatus("Silahkan cari user berdasarkan nama atau username");
+        setSearchStatus(t("searchPromptUsers"));
         return;
       }
       setLoading(true);
@@ -68,14 +68,14 @@ const Page_Search = () => {
         setUsers(filteredUsers);
         setSearchStatus(
           filteredUsers.length === 0
-            ? `User "${trimmed}" tidak ditemukan.`
+            ? `${t("searchUserNotFound")} "${trimmed}"${t("notFoundSuffix") ? ` ${t("notFoundSuffix")}` : "."}`
             : ""
         );
       } catch (error) {
         console.error("Error searching users:", error);
         if (!isCancelled?.()) {
           setUsers([]);
-          setSearchStatus("Gagal mencari user. Coba lagi.");
+          setSearchStatus(t("searchUsersFailed"));
         }
       } finally {
         if (!isCancelled?.()) setLoading(false);
@@ -85,7 +85,7 @@ const Page_Search = () => {
 
     if (!trimmed && tab === "threads") {
       setThreads([]);
-      setSearchStatus("Silahkan cari thread berdasarkan teks atau #hashtag");
+      setSearchStatus(t("searchPromptThreads"));
       return;
     }
 
@@ -101,24 +101,25 @@ const Page_Search = () => {
       if (isCancelled?.()) return;
       const foundThreads: IThread[] = response.data?.data ?? [];
       setThreads(foundThreads);
+      const suffix = t("notFoundSuffix") ? ` ${t("notFoundSuffix")}` : ".";
       setSearchStatus(
         foundThreads.length === 0
           ? tab === "videos"
             ? trimmed
-              ? `Thread video dengan kata kunci "${trimmed}" tidak ditemukan.`
+              ? `${t("searchVideoNotFound")} "${trimmed}"${suffix}`
               : t("noVideoThreads")
             : tab === "media"
             ? trimmed
-              ? `Thread media dengan kata kunci "${trimmed}" tidak ditemukan.`
-              : "Belum ada thread dengan media."
-            : `Thread dengan kata kunci "${trimmed}" tidak ditemukan.`
+              ? `${t("searchMediaNotFound")} "${trimmed}"${suffix}`
+              : t("noMediaThreads")
+            : `${t("searchThreadNotFound")} "${trimmed}"${suffix}`
           : ""
       );
     } catch (error) {
       console.error("Error searching threads:", error);
       if (!isCancelled?.()) {
         setThreads([]);
-        setSearchStatus("Gagal mencari thread. Coba lagi.");
+        setSearchStatus(t("searchThreadsFailed"));
       }
     } finally {
       if (!isCancelled?.()) setLoading(false);

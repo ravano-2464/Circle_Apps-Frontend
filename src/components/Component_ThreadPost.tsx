@@ -358,7 +358,7 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
                 {loading || uploadProgress !== null ? (
                   <HashLoader color={"#fff"} loading={loading} size={24} />
                 ) : (
-                  "Post Now"
+                  t("postNow")
                 )}
               </Button>
             </FormControl>

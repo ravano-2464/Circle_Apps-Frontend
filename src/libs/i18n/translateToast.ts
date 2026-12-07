@@ -96,6 +96,9 @@ export const translateBackendMessage = (
   if (lower.includes("only image and video files are allowed")) {
     return "Hanya file gambar dan video yang diperbolehkan";
   }
+  if (lower.includes("only image files are allowed")) {
+    return "Hanya file gambar yang diperbolehkan";
+  }
   if (lower.includes("file size exceeds") || lower.includes("file too large")) {
     return "Ukuran file melebihi batas maksimal 4 MB";
   }
