@@ -2,6 +2,7 @@ import React from "react";
 import { Box } from "@chakra-ui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FaBookmark, FaRegBookmark } from "react-icons/fa";
+import Component_GsapSvgIcon from "../Component_GsapSvgIcon";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 import {
@@ -88,7 +89,9 @@ const Component_BookmarkButton: React.FC<IBookmarkButtonProps> = ({
       _hover={{ color: isBookmarked ? "#05c424" : "var(--circle-text)" }}
       aria-label={isBookmarked ? "Remove bookmark" : "Save bookmark"}
     >
-      {isBookmarked ? <FaBookmark size={16} /> : <FaRegBookmark size={16} />}
+      <Component_GsapSvgIcon active={isBookmarked} triggerKey={isBookmarked}>
+        {isBookmarked ? <FaBookmark size={16} /> : <FaRegBookmark size={16} />}
+      </Component_GsapSvgIcon>
     </Box>
   );
 };

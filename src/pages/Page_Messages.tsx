@@ -33,6 +33,7 @@ import {
   sendDirectMessage,
 } from "@/libs/api/call/message";
 import { isVideoUrl } from "@/libs/media";
+import Component_GsapSvgIcon from "@/components/Component_GsapSvgIcon";
 import { searchUsers } from "@/libs/api/call/user";
 import { RootState, useAppSelector } from "@/store";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
@@ -823,7 +824,11 @@ const Page_Messages: React.FC = () => {
                     <IconButton
                       aria-label={t("attachMedia")}
                       title={t("attachMedia")}
-                      icon={<RiImageAddLine size={20} />}
+                      icon={
+                        <Component_GsapSvgIcon>
+                          <RiImageAddLine size={20} />
+                        </Component_GsapSvgIcon>
+                      }
                       variant="ghost"
                       color="#04a51e"
                       borderRadius="full"
@@ -873,7 +878,9 @@ const Page_Messages: React.FC = () => {
                       isLoading={sending}
                       isDisabled={!messageText.trim() && !mediaFile}
                     >
-                      <IoSend />
+                      <Component_GsapSvgIcon>
+                        <IoSend />
+                      </Component_GsapSvgIcon>
                     </Button>
                   </Flex>
                 </form>

@@ -3,13 +3,14 @@ import {
   Button,
   Flex,
   Heading,
-  Image,
   Input,
   Text,
 } from "@chakra-ui/react";
 import { Link as ReactRouterLink, useNavigate } from "react-router-dom";
 import { Link as ChakraLink } from "@chakra-ui/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import Component_CircleSvgMotion from "@/components/Component_CircleSvgMotion";
 import { getProfileAsync, loginAsync } from "@/store/async/auth";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import HashLoader from "react-spinners/HashLoader";
@@ -26,6 +27,20 @@ const Page_Login: React.FC = () => {
   const { errorMessage, loading } = useAppSelector(
     (state: RootState) => state.auth
   );
+
+  const formWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!formWrapRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        formWrapRef.current,
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }
+      );
+    }, formWrapRef);
+    return () => ctx.revert();
+  }, []);
 
   const [formInput, setFormInput] = useState<{
     username: string;
@@ -53,6 +68,7 @@ const Page_Login: React.FC = () => {
   return (
     <Box bg={"var(--circle-bg)"}>
       <Flex
+        ref={formWrapRef}
         minHeight={"100vh"}
         flexDir={"column"}
         width={{ base: "80%", md: "50%", lg: "30%" }}
@@ -60,11 +76,7 @@ const Page_Login: React.FC = () => {
         margin={"auto"}
       >
         <Heading color="#00a013" display={"flex"} gap={1} alignItems={"center"}>
-          <Image
-            boxSize="28px"
-            src="../../src/assets/images/circle.png"
-            alt="Circle Logo"
-          />
+          <Component_CircleSvgMotion size={34} />
           circle
         </Heading>
         <Text color={"var(--circle-text)"} fontSize={"20px"} marginBottom={3}>

@@ -1,7 +1,7 @@
 # 🎨 CIRCLE APP — FRONTEND
 
 > **Modern Real-Time Social Media & Thread-Based Web Application**  
-> Engineered with **React 18 + TypeScript + Vite**, styled with **Chakra UI & Framer Motion**, and powered by **Redux Toolkit**, **TanStack React Query**, **Socket.io Client**, and **Vitest**.
+> Engineered with **React 18 + TypeScript + Vite**, styled with **Chakra UI, GSAP SVG Motion & Framer Motion**, and powered by **Redux Toolkit**, **TanStack React Query**, **Socket.io Client**, **Vitest**, and **Playwright**.
 
 ---
 
@@ -52,6 +52,7 @@ This is the frontend client for **Circle App**, a responsive, real-time thread-b
   - **Floating Mobile Navigation** (`Component_SidebarMobile`): sticky mobile topbar with left drawer overlay, unread badges, Settings, and Admin links.
   - **React Error Boundary** (`Component_ErrorBoundary`) with themed fallback UI, reload, and route-reset support.
   - **Installable PWA** (`public/sw.js`, `public/offline.html`, `public/manifest.webmanifest`, and Open Graph / Twitter meta tags in `index.html`) and **Docker + Nginx** (`Dockerfile`, `nginx.conf`).
+  - **GSAP SVG Motion** (`Component_CircleSvgMotion`, `Component_GsapSvgIcon`, & stroke-based `Component_SidebarIcons`): animated SVG path-drawing, orbital logo motion, and interactive hover/active micro-animations across navigation, auth pages, thread actions, composer, and DMs.
   - **Light / Dark Mode** (`useColorMode` + CSS variables) and consistent **English / Indonesian (`EN` / `ID`)** i18n across all pages, modals, and toasts.
 
 ---
@@ -62,7 +63,7 @@ This is the frontend client for **Circle App**, a responsive, real-time thread-b
 |---|---|
 | **Framework** | React `18.2.0` + TypeScript `5.2.2` |
 | **Bundler** | Vite `5.2.0` (with `React.lazy`, `manualChunks`, & PWA manifest) |
-| **UI Components** | Chakra UI `2.8.2`, Framer Motion `11.0.20`, `@fontsource/raleway`, Sass |
+| **UI & Animations** | Chakra UI `2.8.2`, **GSAP `3.15.1`** (SVG Motion), Framer Motion `11.0.20`, `@fontsource/raleway`, Sass |
 | **State Management** | Redux Toolkit `2.2.3` + React Redux `9.1.0` |
 | **Server State & HTTP** | TanStack React Query `5.28.9` + Axios `1.6.8` |
 | **Real-Time** | Socket.io Client `4.8.4` |

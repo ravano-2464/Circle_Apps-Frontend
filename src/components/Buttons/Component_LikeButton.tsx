@@ -14,6 +14,7 @@ import { Box } from "@chakra-ui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { useRef } from "react";
 import { GoHeart, GoHeartFill } from "react-icons/go";
+import Component_GsapSvgIcon from "../Component_GsapSvgIcon";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
@@ -132,11 +133,13 @@ const Component_LikeButton: React.FC<ILikeButtonProps> = ({
       }}
       aria-label={liked ? "Unlike thread" : "Like thread"}
     >
-      {liked ? (
-        <GoHeartFill style={{ fontSize: "20px", color: "#f31f1f" }} />
-      ) : (
-        <GoHeart style={{ fontSize: "20px", color: "gray" }} />
-      )}
+      <Component_GsapSvgIcon active={liked} triggerKey={liked}>
+        {liked ? (
+          <GoHeartFill style={{ fontSize: "20px", color: "#f31f1f" }} />
+        ) : (
+          <GoHeart style={{ fontSize: "20px", color: "gray" }} />
+        )}
+      </Component_GsapSvgIcon>
     </Box>
   );
 };

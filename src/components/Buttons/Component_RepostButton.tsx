@@ -19,6 +19,7 @@ import {
   useDisclosure,
 } from "@chakra-ui/react";
 import { FaQuoteRight, FaRetweet } from "react-icons/fa";
+import Component_GsapSvgIcon from "../Component_GsapSvgIcon";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { repostThread } from "@/libs/api/call/thread";
@@ -103,7 +104,9 @@ const Component_RepostButton: React.FC<IRepostButtonProps> = ({
             aria-label="Repost options"
           >
             <Flex alignItems="center" gap={2}>
-              <FaRetweet size={18} />
+              <Component_GsapSvgIcon>
+                <FaRetweet size={18} />
+              </Component_GsapSvgIcon>
               <Text color="#858585" fontSize="14px">
                 {thread._count?.reposts ?? 0}
               </Text>

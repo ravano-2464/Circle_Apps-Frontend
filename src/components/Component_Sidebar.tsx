@@ -1,11 +1,20 @@
-import { Box, Flex, Text, Link, Image, useBreakpointValue, useDisclosure } from "@chakra-ui/react";
-import React, { useEffect } from "react";
-import { BiLogOut } from "react-icons/bi";
-import { BsPersonCircle } from "react-icons/bs";
-import { FiSettings } from "react-icons/fi";
-import { MdAdminPanelSettings } from "react-icons/md";
-import { FaHome, FaRegBell, FaRegBookmark, FaRegEnvelope, FaRegHeart } from "react-icons/fa";
-import { MdPersonSearch } from "react-icons/md";
+import { Box, Flex, Text, Link, useBreakpointValue, useDisclosure } from "@chakra-ui/react";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import Component_CircleSvgMotion from "./Component_CircleSvgMotion";
+import Component_GsapSvgIcon from "./Component_GsapSvgIcon";
+import {
+  AdminSvgIcon,
+  BookmarksSvgIcon,
+  FollowSvgIcon,
+  HomeSvgIcon,
+  LogoutSvgIcon,
+  MessagesSvgIcon,
+  NotificationsSvgIcon,
+  ProfileSvgIcon,
+  SearchSvgIcon,
+  SettingsSvgIcon,
+} from "./Component_SidebarIcons";
 import { Link as ReactRouterLink, useNavigate, useLocation } from "react-router-dom";
 import { Link as ChakraLink } from "@chakra-ui/react";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
@@ -30,49 +39,49 @@ const Component_Sidebar = (): React.JSX.Element => {
     {
       title: t("home"),
       link: "/",
-      icon: <FaHome />,
+      icon: <HomeSvgIcon />,
     },
     {
       title: t("search"),
       link: "/search",
-      icon: <MdPersonSearch />,
+      icon: <SearchSvgIcon />,
     },
     {
       title: t("follow"),
       link: "/follow",
-      icon: <FaRegHeart />,
+      icon: <FollowSvgIcon />,
     },
     {
       title: t("notifications"),
       link: "/notifications",
-      icon: <FaRegBell />,
+      icon: <NotificationsSvgIcon />,
     },
     {
       title: t("bookmarks"),
       link: "/bookmarks",
-      icon: <FaRegBookmark />,
+      icon: <BookmarksSvgIcon />,
     },
     {
       title: t("messages"),
       link: "/messages",
-      icon: <FaRegEnvelope />,
+      icon: <MessagesSvgIcon />,
     },
     {
       title: t("profile"),
       link: `/my-profile`,
-      icon: <BsPersonCircle />,
+      icon: <ProfileSvgIcon />,
     },
     {
       title: t("settings"),
       link: "/settings",
-      icon: <FiSettings />,
+      icon: <SettingsSvgIcon />,
     },
     ...(isAdmin
       ? [
           {
             title: t("adminPanel"),
             link: "/admin",
-            icon: <MdAdminPanelSettings />,
+            icon: <AdminSvgIcon />,
           },
         ]
       : []),
@@ -139,6 +148,20 @@ const Component_Sidebar = (): React.JSX.Element => {
   }, []);
 
   const display = useBreakpointValue({ md: "none", lg: "block" });
+  const navRef = useRef<HTMLDivElement | null>(null);
+  const [hoverTick, setHoverTick] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    if (!navRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".sidebar-nav-item",
+        { x: -16, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.45, stagger: 0.04, ease: "power2.out" }
+      );
+    }, navRef);
+    return () => ctx.revert();
+  }, []);
 
   return (
     <Box
@@ -151,7 +174,7 @@ const Component_Sidebar = (): React.JSX.Element => {
       height={"100vh"}
       borderRight={"1px solid var(--circle-border)"}
     >
-      <Flex flexDir="column" gap={4}>
+      <Flex ref={navRef} flexDir="column" gap={4}>
         <ChakraLink
           as={ReactRouterLink}
           to="/"
@@ -164,20 +187,23 @@ const Component_Sidebar = (): React.JSX.Element => {
           fontSize={"52px"}
           _hover={{ textDecoration: "none", color: "#05a355" }}
         >
-          <Image
-            boxSize="48px"
-            src="../../src/assets/images/circle.png"
-            alt="Circle Logo"
-          />
+          <Component_CircleSvgMotion size={44} />
           <Text display={display}>circle</Text>
         </ChakraLink>
         {MENU.map((menu) => {
           const isActive = location.pathname === menu.link;
           return (
             <ChakraLink
+              className="sidebar-nav-item"
               key={menu.title}
               as={ReactRouterLink}
               to={menu.link}
+              onMouseEnter={() =>
+                setHoverTick((prev) => ({
+                  ...prev,
+                  [menu.link]: (prev[menu.link] || 0) + 1,
+                }))
+              }
               ml={"12px"}
               display={"flex"}
               alignItems={"center"}
@@ -189,7 +215,12 @@ const Component_Sidebar = (): React.JSX.Element => {
                 fontWeight: isActive ? "bold" : "bold",
               }}
             >
-              {menu.icon}
+              <Component_GsapSvgIcon
+                active={isActive}
+                triggerKey={hoverTick[menu.link] || 0}
+              >
+                {menu.icon}
+              </Component_GsapSvgIcon>
               <Text marginLeft={"8px"}>{menu.title}</Text>
               {menu.link === "/notifications" && unreadCount > 0 && (
                 <Box
@@ -231,6 +262,12 @@ const Component_Sidebar = (): React.JSX.Element => {
         <Component_ColorModeButton />
         <Link
           ml={"12px"}
+          onMouseEnter={() =>
+            setHoverTick((prev) => ({
+              ...prev,
+              logout: (prev.logout || 0) + 1,
+            }))
+          }
           display={"flex"}
           alignItems={"center"}
           fontWeight={"semibold"}
@@ -240,7 +277,9 @@ const Component_Sidebar = (): React.JSX.Element => {
           cursor={"pointer"}
           onClick={onOpen}
         >
-          <BiLogOut />
+          <Component_GsapSvgIcon triggerKey={hoverTick.logout || 0}>
+            <LogoutSvgIcon />
+          </Component_GsapSvgIcon>
           <Text marginLeft={"8px"}>{t("logout")}</Text>
         </Link>
       </Box>

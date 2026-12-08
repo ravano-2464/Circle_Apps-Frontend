@@ -9,7 +9,6 @@ import {
   DrawerOverlay,
   Flex,
   IconButton,
-  Image,
   Link,
   Text,
   useColorModeValue,
@@ -23,23 +22,25 @@ import { SET_LOGOUT } from "@/store/slice/auth";
 import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
 import Component_ColorModeButton from "./Buttons/Component_ColorModeButton";
+import Component_CircleSvgMotion from "./Component_CircleSvgMotion";
+import Component_GsapSvgIcon from "./Component_GsapSvgIcon";
 import Component_LanguageButton from "./Buttons/Component_LanguageButton";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 import { toast } from "react-toastify";
 import { getThreads } from "@/libs/api/call/thread";
+import { IoMenuOutline } from "react-icons/io5";
 import {
-  IoBookmarkOutline,
-  IoHeartOutline,
-  IoHomeOutline,
-  IoLogOutOutline,
-  IoMailOutline,
-  IoMenuOutline,
-  IoNotificationsOutline,
-  IoPersonOutline,
-  IoSearchOutline,
-} from "react-icons/io5";
-import { FiSettings } from "react-icons/fi";
-import { MdAdminPanelSettings } from "react-icons/md";
+  AdminSvgIcon,
+  BookmarksSvgIcon,
+  FollowSvgIcon,
+  HomeSvgIcon,
+  LogoutSvgIcon,
+  MessagesSvgIcon,
+  NotificationsSvgIcon,
+  ProfileSvgIcon,
+  SearchSvgIcon,
+  SettingsSvgIcon,
+} from "./Component_SidebarIcons";
 import { getConversations } from "@/libs/api/call/message";
 import { getNotifications } from "@/libs/api/call/notification";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -57,49 +58,49 @@ const Component_SidebarMobile = (): React.JSX.Element => {
     {
       title: t("home"),
       link: "/",
-      icon: <IoHomeOutline />,
+      icon: <HomeSvgIcon />,
     },
     {
       title: t("search"),
       link: "/search",
-      icon: <IoSearchOutline />,
+      icon: <SearchSvgIcon />,
     },
     {
       title: t("follow"),
       link: "/follow",
-      icon: <IoHeartOutline />,
+      icon: <FollowSvgIcon />,
     },
     {
       title: t("notifications"),
       link: "/notifications",
-      icon: <IoNotificationsOutline />,
+      icon: <NotificationsSvgIcon />,
     },
     {
       title: t("bookmarks"),
       link: "/bookmarks",
-      icon: <IoBookmarkOutline />,
+      icon: <BookmarksSvgIcon />,
     },
     {
       title: t("messages"),
       link: "/messages",
-      icon: <IoMailOutline />,
+      icon: <MessagesSvgIcon />,
     },
     {
       title: t("profile"),
       link: `/my-profile`,
-      icon: <IoPersonOutline />,
+      icon: <ProfileSvgIcon />,
     },
     {
       title: t("settings"),
       link: "/settings",
-      icon: <FiSettings />,
+      icon: <SettingsSvgIcon />,
     },
     ...(isAdmin
       ? [
           {
             title: t("adminPanel"),
             link: "/admin",
-            icon: <MdAdminPanelSettings />,
+            icon: <AdminSvgIcon />,
           },
         ]
       : []),
@@ -195,7 +196,11 @@ const Component_SidebarMobile = (): React.JSX.Element => {
           <Box position="relative" display="inline-flex">
             <IconButton
               aria-label="Open navigation menu"
-              icon={<IoMenuOutline size={24} />}
+              icon={
+                <Component_GsapSvgIcon>
+                  <IoMenuOutline size={24} />
+                </Component_GsapSvgIcon>
+              }
               variant="ghost"
               size="sm"
               color="var(--circle-text)"
@@ -225,11 +230,7 @@ const Component_SidebarMobile = (): React.JSX.Element => {
             fontSize="xl"
             _hover={{ textDecoration: "none" }}
           >
-            <Image
-              boxSize="24px"
-              src="../../src/assets/images/circle.png"
-              alt="Circle Logo"
-            />
+            <Component_CircleSvgMotion size={24} />
             <Text>Circle</Text>
           </ChakraLink>
         </Flex>
@@ -257,11 +258,7 @@ const Component_SidebarMobile = (): React.JSX.Element => {
             borderBottom="1px solid var(--circle-border)"
             py={3}
           >
-            <Image
-              boxSize="24px"
-              src="../../src/assets/images/circle.png"
-              alt="Circle Logo"
-            />
+            <Component_CircleSvgMotion size={24} />
             <Text fontWeight="bold" fontSize="xl" color="#04a51e">
               Circle
             </Text>
@@ -292,7 +289,11 @@ const Component_SidebarMobile = (): React.JSX.Element => {
                       bg: "whiteAlpha.100",
                     }}
                   >
-                    <Box fontSize="22px">{menu.icon}</Box>
+                    <Box fontSize="22px">
+                      <Component_GsapSvgIcon active={isActive}>
+                        {menu.icon}
+                      </Component_GsapSvgIcon>
+                    </Box>
                     <Text>{menu.title}</Text>
                     {menu.link === "/notifications" && unreadCount > 0 && (
                       <Badge
@@ -346,7 +347,9 @@ const Component_SidebarMobile = (): React.JSX.Element => {
                 cursor="pointer"
                 onClick={onLogoutOpen}
               >
-                <IoLogOutOutline size={22} />
+                <Component_GsapSvgIcon>
+                  <LogoutSvgIcon />
+                </Component_GsapSvgIcon>
                 <Text>{t("logout")}</Text>
               </Link>
             </Flex>

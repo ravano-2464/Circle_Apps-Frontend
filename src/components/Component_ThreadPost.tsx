@@ -26,6 +26,7 @@ import { MdPoll } from "react-icons/md";
 import { FiPlus, FiX } from "react-icons/fi";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 import { translateBackendMessage } from "@/libs/i18n/translateToast";
+import Component_GsapSvgIcon from "./Component_GsapSvgIcon";
 import {
   TbCircleDashedNumber1,
   TbCircleDashedNumber2,
@@ -309,13 +310,15 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
                     />
                   </Box>
                 ) : (
-                  <RiImageAddLine
-                    style={{
-                      cursor: "pointer",
-                      color: "#00a013",
-                      fontSize: "28px",
-                    }}
-                  />
+                  <Component_GsapSvgIcon>
+                    <RiImageAddLine
+                      style={{
+                        cursor: "pointer",
+                        color: "#00a013",
+                        fontSize: "28px",
+                      }}
+                    />
+                  </Component_GsapSvgIcon>
                 )}
               </FormLabel>
               <Input
@@ -333,7 +336,11 @@ const Component_ThreadPost: React.FC<IThreadPostProps> = ({
             {!threadId && (
               <IconButton
                 aria-label={t("addPoll")}
-                icon={<MdPoll size={24} />}
+                icon={
+                  <Component_GsapSvgIcon active={showPoll} triggerKey={showPoll}>
+                    <MdPoll size={24} />
+                  </Component_GsapSvgIcon>
+                }
                 variant="ghost"
                 color={showPoll ? "#04a51e" : "#00a013"}
                 onClick={() => setShowPoll((prev) => !prev)}
