@@ -24,5 +24,8 @@ export const getLinkPreview = async (url: string) => {
     data: ILinkPreview;
   }>("link-preview", {
     params: { url },
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+    },
   });
 };

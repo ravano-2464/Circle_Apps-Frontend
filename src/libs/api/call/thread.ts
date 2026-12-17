@@ -1,4 +1,5 @@
 import {API} from "..";
+import { uploadFilesDirectToCloudinary } from "./upload";
 
 export const getThreads = async (page = 1, limit = 10) => {
   return await API.get("threads", {
@@ -22,6 +23,37 @@ export const createThread = async (body: {
   pollDurationHours?: number;
   onUploadProgress?: (percent: number) => void;
 }) => {
+  if (body.image && body.image.length > 0) {
+    const directUrls = await uploadFilesDirectToCloudinary(
+      Array.from(body.image),
+      "Threads",
+      body.onUploadProgress
+    );
+    if (directUrls) {
+      return await API.post(
+        "thread",
+        {
+          content: body.content,
+          ...(body.threadId ? { threadId: body.threadId } : {}),
+          ...(body.pollOptions && body.pollOptions.length >= 2
+            ? {
+                pollOptions: body.pollOptions,
+                ...(body.pollDurationHours
+                  ? { pollDurationHours: body.pollDurationHours }
+                  : {}),
+              }
+            : {}),
+          images: directUrls,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
+    }
+  }
+
   const formData = new FormData();
 
   if (body.image !== null) {

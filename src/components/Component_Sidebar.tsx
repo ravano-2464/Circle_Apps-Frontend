@@ -19,6 +19,7 @@ import { Link as ReactRouterLink, useNavigate, useLocation } from "react-router-
 import { Link as ChakraLink } from "@chakra-ui/react";
 import { RootState, useAppDispatch, useAppSelector } from "@/store";
 import { SET_LOGOUT } from "@/store/slice/auth";
+import { unsubscribeFromPush } from "@/libs/pushNotifications";
 import PostThreadModal from "./Modals/Modal_PostThread";
 import Modal_Logout from "./Modals/Modal_Logout";
 import Component_ColorModeButton from "./Buttons/Component_ColorModeButton";
@@ -128,8 +129,9 @@ const Component_Sidebar = (): React.JSX.Element => {
   });
   const unreadMessages = msgData?.totalUnread ?? 0;
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     onClose();
+    await unsubscribeFromPush().catch(() => {});
     dispatch(SET_LOGOUT());
     toast.success(t("toastLoggedOut"));
     navigate("/login");

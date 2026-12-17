@@ -1,4 +1,5 @@
 import { API } from "..";
+import { uploadFilesDirectToCloudinary } from "./upload";
 
 export interface IDirectMessage {
   id: number;
@@ -71,6 +72,21 @@ export const sendDirectMessage = async (
   onUploadProgress?: (percent: number) => void
 ) => {
   if (mediaFile) {
+    const directUrls = await uploadFilesDirectToCloudinary(
+      [mediaFile],
+      "Messages",
+      onUploadProgress
+    );
+    if (directUrls && directUrls[0]) {
+      return await API.post(
+        "messages",
+        { receiverId, content, mediaUrl: directUrls[0] },
+        {
+          headers: getAuthHeaders(),
+        }
+      );
+    }
+
     const formData = new FormData();
     formData.append("receiverId", String(receiverId));
     formData.append("content", content);

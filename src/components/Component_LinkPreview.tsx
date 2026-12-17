@@ -17,7 +17,7 @@ const Component_LinkPreview: React.FC<ILinkPreviewProps> = ({ url }) => {
       const res = await getLinkPreview(url);
       return res.data?.data ?? null;
     },
-    enabled: Boolean(url),
+    enabled: Boolean(url && localStorage.getItem("token")),
     staleTime: 1000 * 60 * 30,
     retry: false,
   });
