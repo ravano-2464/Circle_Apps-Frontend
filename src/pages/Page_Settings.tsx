@@ -29,6 +29,11 @@ import {
   toggleMuteUser,
 } from "@/libs/api/call/moderation";
 import { useLanguage } from "@/libs/i18n/LanguageContext";
+import {
+  AccountDataAndDangerPanel,
+  PrivacyAndRequestsPanel,
+  Security2FAAndSessionsPanel,
+} from "@/components/Settings_SecurityPrivacyTabs";
 import { translateBackendMessage } from "@/libs/i18n/translateToast";
 import {
   getPushSubscriptionStatus,
@@ -287,6 +292,45 @@ const Page_Settings: React.FC = () => {
             >
               {t("changePasswordTab")}
             </Tab>
+            <Tab
+              px={2}
+              py={2}
+              fontSize="sm"
+              fontWeight="semibold"
+              color="gray.400"
+              _selected={{
+                color: "var(--circle-text)",
+                borderBottom: "2px solid #04a51e",
+              }}
+            >
+              Privacy
+            </Tab>
+            <Tab
+              px={2}
+              py={2}
+              fontSize="sm"
+              fontWeight="semibold"
+              color="gray.400"
+              _selected={{
+                color: "var(--circle-text)",
+                borderBottom: "2px solid #04a51e",
+              }}
+            >
+              Security &amp; 2FA
+            </Tab>
+            <Tab
+              px={2}
+              py={2}
+              fontSize="sm"
+              fontWeight="semibold"
+              color="gray.400"
+              _selected={{
+                color: "var(--circle-text)",
+                borderBottom: "2px solid #04a51e",
+              }}
+            >
+              Account &amp; Data
+            </Tab>
           </TabList>
 
           <TabPanels>
@@ -396,6 +440,15 @@ const Page_Settings: React.FC = () => {
                   {t("updatePassword")}
                 </Button>
               </Box>
+            </TabPanel>
+            <TabPanel p={0}>
+              <PrivacyAndRequestsPanel />
+            </TabPanel>
+            <TabPanel p={0}>
+              <Security2FAAndSessionsPanel />
+            </TabPanel>
+            <TabPanel p={0}>
+              <AccountDataAndDangerPanel />
             </TabPanel>
           </TabPanels>
         </Tabs>

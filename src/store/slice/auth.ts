@@ -58,7 +58,7 @@ export const counterSlice = createSlice({
     builder.addCase(loginAsync.fulfilled, (state, action) => {
       // console.log(action.payload);
       state.loading = false;
-      state.token = action.payload;
+      state.token = typeof action.payload === "string" ? action.payload : "";
     });
     builder.addCase(loginAsync.rejected, (state, action) => {
       state.loading = false;

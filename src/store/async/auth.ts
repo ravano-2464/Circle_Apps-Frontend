@@ -34,8 +34,17 @@ export const loginAsync = createAsyncThunk(
   async (body: { username: string; password: string }, thunkAPI) => {
     try {
       const res = await loginApi(body);
+      const data = res.data as unknown as {
+        data?: string;
+        requiresTwoFactor?: boolean;
+        challengeToken?: string;
+      };
 
-      const token = res.data.data;
+      if (data?.requiresTwoFactor && data?.challengeToken) {
+        return { requiresTwoFactor: true, challengeToken: data.challengeToken };
+      }
+
+      const token = data.data as string;
       localStorage.setItem("token", token);
 
       return token;

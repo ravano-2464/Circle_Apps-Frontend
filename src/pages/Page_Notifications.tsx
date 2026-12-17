@@ -29,11 +29,12 @@ const Page_Notifications = (): React.JSX.Element => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const queryClient = useQueryClient();
+  const [notifCategory, setNotifCategory] = React.useState<string>("ALL");
 
   const { data, isLoading } = useQuery({
-    queryKey: ["notifications"],
+    queryKey: ["notifications", notifCategory],
     queryFn: async () => {
-      const response = await getNotifications();
+      const response = await getNotifications(notifCategory);
       return response.data;
     },
   });
@@ -60,7 +61,7 @@ const Page_Notifications = (): React.JSX.Element => {
   });
 
   const markAllMutation = useMutation({
-    mutationFn: () => markAllNotificationsAsRead(),
+    mutationFn: () => markAllNotificationsAsRead(notifCategory),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
@@ -91,6 +92,8 @@ const Page_Notifications = (): React.JSX.Element => {
         return <FaUserPlus color="#04a51e" size={16} />;
       case "REPOST":
         return <FaRetweet color="#04a51e" size={18} />;
+      default:
+        return <FaRegCommentDots color="#04a51e" size={16} />;
     }
   };
 
@@ -142,6 +145,27 @@ const Page_Notifications = (): React.JSX.Element => {
         </Box>
       </div>
 
+      <Flex gap={2} px={padding} py={2} overflowX="auto" borderBottom="1px solid var(--circle-border)">
+        {[
+          { key: "ALL", label: "All" },
+          { key: "REPLIES", label: "Replies" },
+          { key: "MENTIONS", label: "Mentions" },
+          { key: "LIKES", label: "Likes" },
+          { key: "SYSTEM", label: "System" },
+        ].map((cat) => (
+          <Button
+            key={cat.key}
+            size="xs"
+            borderRadius="full"
+            bg={notifCategory === cat.key ? "#04a51e" : "var(--circle-card)"}
+            color={notifCategory === cat.key ? "white" : "var(--circle-text)"}
+            border="1px solid var(--circle-border)"
+            onClick={() => setNotifCategory(cat.key)}
+          >
+            {cat.label}
+          </Button>
+        ))}
+      </Flex>
       {isLoading ? (
         <Component_UserListSkeleton count={5} />
       ) : notifications.length === 0 ? (

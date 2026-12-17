@@ -1,5 +1,6 @@
 import {API} from "..";
 import { uploadFilesDirectToCloudinary } from "./upload";
+import { compressImageForUpload } from "@/utils/imageCompression";
 
 export const getThreads = async (page = 1, limit = 10) => {
   return await API.get("threads", {
@@ -24,8 +25,11 @@ export const createThread = async (body: {
   onUploadProgress?: (percent: number) => void;
 }) => {
   if (body.image && body.image.length > 0) {
+    const compressedFiles = await Promise.all(
+      Array.from(body.image).map((f) => compressImageForUpload(f))
+    );
     const directUrls = await uploadFilesDirectToCloudinary(
-      Array.from(body.image),
+      compressedFiles,
       "Threads",
       body.onUploadProgress
     );

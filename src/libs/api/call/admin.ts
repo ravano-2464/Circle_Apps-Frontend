@@ -7,11 +7,15 @@ export interface IBlockedWord {
   createdAt: string;
 }
 
+export type ReportTicketStatus = "OPEN" | "REVIEWED" | "ACTIONED" | "DISMISSED";
+
 export interface IAdminReport {
   id: number;
   threadId: number;
   reason: string;
   details?: string | null;
+  status?: ReportTicketStatus;
+  resolutionNote?: string | null;
   createdAt: string;
   reporter: {
     id: number;
@@ -64,12 +68,27 @@ export const deleteBlockedWord = async (id: number) => {
   }>(`admin/blocked-words/${id}`, { headers: getAuthHeaders() });
 };
 
-export const getAdminReports = async () => {
+export const getAdminReports = async (status?: string) => {
   return await API.get<{
     status: boolean;
     message: string;
     data: IAdminReport[];
-  }>("admin/reports", { headers: getAuthHeaders() });
+  }>("admin/reports", {
+    headers: getAuthHeaders(),
+    params: status && status !== "ALL" ? { status } : undefined,
+  });
+};
+
+export const updateReportTicketStatus = async (
+  id: number,
+  status: ReportTicketStatus,
+  resolutionNote?: string
+) => {
+  return await API.patch(
+    `admin/reports/${id}/status`,
+    { status, resolutionNote },
+    { headers: getAuthHeaders() }
+  );
 };
 
 export const dismissReport = async (id: number) => {
@@ -196,3 +215,92 @@ export const unbanEmail = async (id: number) => {
     data: IBannedEmail;
   }>(`admin/banned-emails/${id}`, { headers: getAuthHeaders() });
 };
+
+export interface IAdminAppeal {
+  id: number;
+  userId: number;
+  type: "ACCOUNT_SUSPENSION" | "CONTENT_REMOVAL";
+  reason: string;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  adminResponse?: string | null;
+  createdAt: string;
+  user: {
+    id: number;
+    username: string;
+    fullname: string;
+    email: string;
+  };
+}
+
+export const getAdminAppeals = async (status = "ALL") =>
+  API.get<{ status: boolean; data: IAdminAppeal[] }>("admin/appeals", {
+    headers: getAuthHeaders(),
+    params: { status },
+  });
+
+export const resolveAdminAppeal = async (
+  id: number,
+  status: "APPROVED" | "REJECTED",
+  adminResponse?: string
+) =>
+  API.patch(
+    `admin/appeals/${id}`,
+    { status, adminResponse },
+    { headers: getAuthHeaders() }
+  );
+
+export const submitAppeal = async (payload: {
+  type: "ACCOUNT_SUSPENSION" | "CONTENT_REMOVAL";
+  reason: string;
+}) => API.post("appeals", payload, { headers: getAuthHeaders() });
+
+export const getMyAppeals = async () =>
+  API.get<{ status: boolean; data: IAdminAppeal[] }>("appeals/my", {
+    headers: getAuthHeaders(),
+  });
+
+export const getAdminAnalytics = async () =>
+  API.get<{
+    status: boolean;
+    data: {
+      summary: {
+        totalUsers: number;
+        activeUsers: number;
+        openReports: number;
+        pendingAppeals: number;
+      };
+      topHashtags: Array<{ tag: string; count: number }>;
+      dailyThreads: Array<{ date: string; count: number }>;
+      cloudinaryUsage: {
+        available: boolean;
+        plan?: string;
+        creditsUsed?: number;
+        creditsLimit?: number;
+      };
+    };
+  }>("admin/analytics", { headers: getAuthHeaders() });
+
+export const getAdminAuditLogs = async (params: {
+  action?: string;
+  targetType?: string;
+  page?: number;
+  limit?: number;
+}) =>
+  API.get<{
+    status: boolean;
+    data: {
+      items: Array<{
+        id: number;
+        action: string;
+        targetType: string;
+        targetId: number | null;
+        reason?: string | null;
+        createdAt: string;
+        actor: { id: number; username: string; fullname: string };
+      }>;
+      pagination: { page: number; limit: number; total: number; totalPages: number };
+    };
+  }>("admin/audit-logs", {
+    headers: getAuthHeaders(),
+    params,
+  });

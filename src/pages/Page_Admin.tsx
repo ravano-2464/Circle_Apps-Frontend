@@ -51,6 +51,12 @@ import {
 import { useLanguage } from "@/libs/i18n/LanguageContext";
 import { translateBackendMessage } from "@/libs/i18n/translateToast";
 import { RootState, useAppSelector } from "@/store";
+import {
+  AdminAnalyticsPanel,
+  AdminAppealsPanel,
+  AdminAuditLogsPanel,
+} from "@/components/Admin_ModerationTabs";
+import { ReportTicketStatus, updateReportTicketStatus } from "@/libs/api/call/admin";
 
 const Page_Admin: React.FC = () => {
   const { t, lang } = useLanguage();
@@ -70,6 +76,7 @@ const Page_Admin: React.FC = () => {
   const [suspendReasonMap, setSuspendReasonMap] = useState<Record<number, string>>({});
   const [banTarget, setBanTarget] = useState<IAdminUser | null>(null);
   const [banReason, setBanReason] = useState("");
+  const [reportStatusFilter, setReportStatusFilter] = useState<string>("ALL");
 
   const { data: words = [], isLoading: loadingWords } = useQuery({
     queryKey: ["admin-blocked-words"],
@@ -111,12 +118,22 @@ const Page_Admin: React.FC = () => {
   });
 
   const { data: reports = [], isLoading: loadingReports } = useQuery({
-    queryKey: ["admin-reports"],
+    queryKey: ["admin-reports", reportStatusFilter],
     queryFn: async () => {
-      const res = await getAdminReports();
+      const res = await getAdminReports(reportStatusFilter);
       return res.data?.data ?? [];
     },
     enabled: isAdmin,
+  });
+
+  const reportStatusMutation = useMutation({
+    mutationFn: ({ id, status }: { id: number; status: ReportTicketStatus }) =>
+      updateReportTicketStatus(id, status),
+    onSuccess: () => {
+      toast.success("Report status updated");
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+    },
+    onError: () => toast.error("Failed to update report status"),
   });
 
   const addMutation = useMutation({
@@ -335,6 +352,45 @@ const Page_Admin: React.FC = () => {
             >
               {t("usersTab")} ({usersPagination.total})
             </Tab>
+            <Tab
+              px={2}
+              py={2}
+              fontSize="sm"
+              fontWeight="semibold"
+              color="gray.400"
+              _selected={{
+                color: "var(--circle-text)",
+                borderBottom: "2px solid #04a51e",
+              }}
+            >
+              Appeals
+            </Tab>
+            <Tab
+              px={2}
+              py={2}
+              fontSize="sm"
+              fontWeight="semibold"
+              color="gray.400"
+              _selected={{
+                color: "var(--circle-text)",
+                borderBottom: "2px solid #04a51e",
+              }}
+            >
+              Analytics
+            </Tab>
+            <Tab
+              px={2}
+              py={2}
+              fontSize="sm"
+              fontWeight="semibold"
+              color="gray.400"
+              _selected={{
+                color: "var(--circle-text)",
+                borderBottom: "2px solid #04a51e",
+              }}
+            >
+              Audit Log
+            </Tab>
           </TabList>
 
           <TabPanels>
@@ -431,6 +487,21 @@ const Page_Admin: React.FC = () => {
 
             {/* Reported Threads */}
             <TabPanel p={0}>
+              <Flex gap={2} mb={3} flexWrap="wrap">
+                {["ALL", "OPEN", "REVIEWED", "ACTIONED", "DISMISSED"].map((st) => (
+                  <Button
+                    key={st}
+                    size="xs"
+                    borderRadius="full"
+                    bg={reportStatusFilter === st ? "#04a51e" : "var(--circle-card)"}
+                    color={reportStatusFilter === st ? "white" : "var(--circle-text)"}
+                    border="1px solid var(--circle-border)"
+                    onClick={() => setReportStatusFilter(st)}
+                  >
+                    {st}
+                  </Button>
+                ))}
+              </Flex>
               {loadingReports ? (
                 <Flex justify="center" py={8}>
                   <Spinner color="#04a51e" />
@@ -450,9 +521,14 @@ const Page_Admin: React.FC = () => {
                       border="1px solid var(--circle-border)"
                     >
                       <Flex justify="space-between" align="center" mb={1.5}>
-                        <Badge colorScheme="orange" borderRadius="full" px={2}>
-                          {rep.reason}
-                        </Badge>
+                        <Flex gap={2} align="center">
+                          <Badge colorScheme="orange" borderRadius="full" px={2}>
+                            {rep.reason}
+                          </Badge>
+                          <Badge colorScheme={rep.status === "OPEN" ? "red" : rep.status === "ACTIONED" ? "green" : "gray"}>
+                            {rep.status || "OPEN"}
+                          </Badge>
+                        </Flex>
                         <Button
                           size="xs"
                           variant="link"
@@ -475,7 +551,24 @@ const Page_Admin: React.FC = () => {
                         <Text fontSize="11px" color="gray.500">
                           {t("reportedBy")} @{rep.reporter?.username}
                         </Text>
-                        <Flex gap={2}>
+                        <Flex gap={2} flexWrap="wrap">
+                          {rep.status !== "REVIEWED" && (
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              borderColor="var(--circle-border)"
+                              color="var(--circle-text)"
+                              isLoading={reportStatusMutation.isPending}
+                              onClick={() =>
+                                reportStatusMutation.mutate({
+                                  id: rep.id,
+                                  status: "REVIEWED",
+                                })
+                              }
+                            >
+                              Mark Reviewed
+                            </Button>
+                          )}
                           <Button
                             size="xs"
                             variant="outline"
@@ -831,6 +924,15 @@ const Page_Admin: React.FC = () => {
                   </Flex>
                 )}
               </Box>
+            </TabPanel>
+            <TabPanel p={0}>
+              <AdminAppealsPanel />
+            </TabPanel>
+            <TabPanel p={0}>
+              <AdminAnalyticsPanel />
+            </TabPanel>
+            <TabPanel p={0}>
+              <AdminAuditLogsPanel />
             </TabPanel>
           </TabPanels>
         </Tabs>

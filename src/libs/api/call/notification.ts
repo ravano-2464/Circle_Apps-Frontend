@@ -2,7 +2,7 @@ import { API } from "..";
 
 export interface INotificationItem {
   id: number;
-  type: "LIKE" | "REPLY" | "FOLLOW" | "REPOST";
+  type: "LIKE" | "REPLY" | "FOLLOW" | "REPOST" | "FOLLOW_REQUEST" | "MENTION" | "SYSTEM";
   isRead: boolean;
   recipientId: number;
   actorId: number;
@@ -33,9 +33,10 @@ const getAuthHeaders = () => ({
   Authorization: `Bearer ${localStorage.getItem("token")}`,
 });
 
-export const getNotifications = async () => {
+export const getNotifications = async (category = "ALL") => {
   return await API.get<INotificationsResponse>("notifications", {
     headers: getAuthHeaders(),
+    params: category !== "ALL" ? { category } : undefined,
   });
 };
 
@@ -49,10 +50,10 @@ export const markNotificationAsRead = async (id: number) => {
   );
 };
 
-export const markAllNotificationsAsRead = async () => {
+export const markAllNotificationsAsRead = async (category = "ALL") => {
   return await API.patch(
     "notifications/read-all",
-    {},
+    { category },
     {
       headers: getAuthHeaders(),
     }

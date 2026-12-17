@@ -26,6 +26,8 @@ const Page_Login = lazy(() => import("./pages/Page_Login"));
 const Page_ImageDetail = lazy(() => import("./pages/Page_ImageDetail"));
 const Page_Settings = lazy(() => import("@/pages/Page_Settings"));
 const Page_Admin = lazy(() => import("@/pages/Page_Admin"));
+const Page_VerifyEmail = lazy(() => import("@/pages/Page_VerifyEmail"));
+const Page_Appeal = lazy(() => import("@/pages/Page_Appeal"));
 
 const IsLogin = () => {
   if (!localStorage.token) {
@@ -73,6 +75,8 @@ const App: React.FC = () => {
     <Component_ErrorBoundary resetKey={location.pathname}>
       <Suspense fallback={<PageLoader />}>
       <Routes>
+        <Route path="/verify-email" element={<Page_VerifyEmail />} />
+        <Route path="/appeal" element={<Page_Appeal />} />
         <Route path="/" element={<IsLogin />}>
           <Route path="/" element={<Layout isFull={true} />}>
             <Route index element={<Home />} />

@@ -123,3 +123,16 @@ export const deleteDirectMessage = async (messageId: number) => {
     headers: getAuthHeaders(),
   });
 };
+
+export const toggleMessageReaction = async (messageId: number, emoji: string) =>
+  API.post(
+    `messages/${messageId}/reactions`,
+    { emoji },
+    { headers: getAuthHeaders() }
+  );
+
+export const searchConversationMessages = async (partnerId: number, q: string) =>
+  API.get<{ status: boolean; data: IDirectMessage[] }>(
+    `messages/${partnerId}/search`,
+    { headers: getAuthHeaders(), params: { q } }
+  );
